@@ -172,3 +172,62 @@ Use this template for each new candidate:
 3. Inspect Globetrotter's shared components, page structure, responsive styles and tests.
 4. Review TravelPlanner and Travel Unbounded only after the first three reviews identify gaps.
 5. Produce an approved EXPLORE MW page inventory and architecture comparison before implementation begins.
+
+## 8. Source inspection notes
+
+These findings come from a limited inspection of selected source files on the repositories' default branches. They are review leads, not a full security audit.
+
+### Smart Tourism Mapping System
+
+**Confirmed structure:** Separate Django apps for accounts, common functionality and tourism; the tourism app contains models, serializers, views, permissions, migrations and a test module. The frontend has dedicated map components and map pages.
+
+**Useful patterns to study:**
+- Separate place, category, district, image and review models.
+- A status-based place approval workflow with approver and approval timestamp.
+- Public read filtering to approved and active places.
+- Explicit geospatial location field for distance queries.
+- Map interactions split into focused components.
+
+**Risks and limitations observed:**
+- The inspected tourism `tests.py` contains only the Django test import and placeholder comment. The README's feature claims therefore should not be interpreted as evidence of meaningful automated coverage.
+- The inspected `TouristPlaceSerializer` exposes workflow fields such as status, approver and approval timestamp without declaring them read-only in the shown serializer. This needs a careful write-permission review before copying the pattern.
+- The `TouristPlace.save()` override calls the parent save only inside a truthiness check for latitude and longitude. A missing or zero coordinate may prevent the record from being saved. This is a pattern to avoid.
+- The radius endpoint converts query parameters directly to floats in the inspected view. EXPLORE MW should validate coordinate ranges and radius limits through serializers before querying.
+- The inspected review permission class restricts writes to selected administrative roles. Confirm intended traveller review behaviour before adopting it.
+- The repository tree did not show a top-level licence file. Treat reuse rights as unconfirmed.
+
+**Decision:** Study its domain separation and geospatial approach. Do not copy its implementation as-is. Use serializer-level validation, explicit read-only workflow fields, object-level permissions and real automated tests in EXPLORE MW.
+
+### MyHoliday
+
+**Confirmed structure:** Next.js App Router, Supabase migrations, destination API, itinerary planner and dedicated admin routes for travellers, guides and marketplace operations.
+
+**Useful patterns to study:**
+- Destination queries that combine user-selected filters with stored traveller-interest signals.
+- A distinct itinerary workspace with chat, itinerary and map views.
+- Coordinate sanitisation before placing generated itinerary items on a map.
+- A consolidated SQL migration and explicit row-level security policies (review the full policies before relying on them).
+
+**Risks and limitations observed:**
+- The inspected destination route uses saved itineraries, interaction history and planner sessions to infer preferences. This is a potentially useful later personalisation pattern, but it requires clear consent, data minimisation and transparent controls.
+- The inspected profile schema includes date of birth, nationality and dietary information. EXPLORE MW should not collect such data unless a defined feature genuinely requires it.
+- The destination route includes a weighted-random fallback. We should prefer clear, explainable ordering for the initial destination catalogue rather than introduce unexplained ranking.
+- Its database schema contains marketplace and transaction entities that are outside our initial product scope.
+- The repository tree did not show a top-level licence file. Treat reuse rights as unconfirmed.
+
+**Decision:** Study destination discovery, trip-planner layout and coordinate validation. Do not adopt the profile data collection, marketplace or transaction model as default.
+
+### Globetrotter / Travel Agency
+
+**Confirmed:** The repository includes a top-level MIT licence. The inspected licence requires retaining the copyright and permission notice in copies or substantial portions of the software.
+
+**Decision:** Interface and test-structure reference only for now. Any code reuse still requires file-level review and checking third-party assets, dependencies and data rights separately.
+
+## 9. Updated recommendation
+
+The strongest learning combination remains:
+1. Smart Tourism Mapping System for Django tourism-domain structure and geospatial concepts, while avoiding the issues noted above.
+2. MyHoliday for traveller discovery and itinerary interaction patterns, while keeping its marketplace and broad personal-data model out of scope.
+3. Globetrotter for responsive page and component patterns, with its MIT notice preserved if any code is later reused.
+
+No source code has been copied into EXPLORE MW. These repositories are learning references only.
