@@ -23,6 +23,7 @@ EXPLORE MW is a Malawi-first tourism discovery, travel-planning and experiences 
 - [Proposed Backend Architecture](docs/architecture/BACKEND-ARCHITECTURE.md)
 - [Proposed Database Schema](docs/architecture/DATABASE-SCHEMA.md)
 - [Proposed API Contract](docs/api/API-CONTRACT.md)
+- [Backend Decisions and Development Setup](docs/architecture/BACKEND-DECISIONS-AND-SETUP.md)
 
 ## Initial technology direction
 React frontend; Python, Django and Django REST Framework backend; PostgreSQL; OpenStreetMap with Leaflet; Cloudflare R2 for media, subject to validation.
