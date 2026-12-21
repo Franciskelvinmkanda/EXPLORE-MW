@@ -1,5 +1,4 @@
-import django.contrib.auth.models
-import django.contrib.auth.validators
+import apps.accounts.models
 import django.utils.timezone
 import uuid
 from django.db import migrations, models
@@ -48,6 +47,6 @@ class Migration(migrations.Migration):
                 )),
             ],
             options={"ordering": ["email"]},
-            managers=[("objects", django.contrib.auth.models.UserManager())],
+            managers=[("objects", apps.accounts.models.UserManager())],
         ),
     ]
