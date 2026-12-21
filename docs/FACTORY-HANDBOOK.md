@@ -95,6 +95,12 @@ Outputs: deployment runbooks, environment inventory, recovery checks and inciden
 Responsibilities: tourism business onboarding, partner discovery, search visibility, content distribution and traveller feedback.
 Outputs: partner pipeline, onboarding materials, growth experiments and performance reviews.
 
+### Reference Intelligence Studio
+Responsibilities: identify comparable tourism products and open-source repositories, inspect their product journeys and implementation, review licences and maintenance signals, and recommend patterns for EXPLORE MW.
+Outputs: Reference Library, product and UX teardowns, architecture comparisons, licence checks, approved pattern register and backlog recommendations.
+
+Reference projects are learning material, not automatically approved dependencies. No code, content, imagery or data may be reused until its licence and suitability have been checked and the adoption has been approved.
+
 ## 5. Standard production workflow
 
 1. **Intake:** record the problem, user, outcome and reason it matters.
