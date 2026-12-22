@@ -3,7 +3,7 @@
 import json
 
 from django.contrib.auth import authenticate, login, logout
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -65,7 +65,7 @@ def session_logout(request):
         return _error("authentication_required", "Authentication is required.", 401)
 
     logout(request)
-    return JsonResponse({}, status=204)
+    return HttpResponse(status=204)
 
 
 @csrf_protect
