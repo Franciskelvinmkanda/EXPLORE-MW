@@ -32,7 +32,7 @@ class Migration(migrations.Migration):
                 ("date_joined", models.DateTimeField(default=django.utils.timezone.now)),
                 ("groups", models.ManyToManyField(
                     blank=True,
-                    help_text="The user belongs to these groups and receives their permissions.",
+                    help_text="The user belongs to these groups. A user will get all permissions granted to each group.",
                     related_name="user_set",
                     related_query_name="user",
                     to="auth.group",
