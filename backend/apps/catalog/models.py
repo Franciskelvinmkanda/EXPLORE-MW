@@ -21,7 +21,7 @@ class Region(TimestampedModel):
     is_published = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ("name",)
 
     def __str__(self):
         return self.name
@@ -41,7 +41,7 @@ class District(TimestampedModel):
 
     class Meta:
         ordering = ["name"]
-        constraints = [
+        constraints = (
             models.UniqueConstraint(
                 fields=["region", "slug"],
                 name="catalog_unique_district_slug_per_region",
@@ -50,7 +50,7 @@ class District(TimestampedModel):
                 fields=["region", "name"],
                 name="catalog_unique_district_name_per_region",
             ),
-        ]
+        )
 
     def __str__(self):
         return f"{self.name}, {self.region.name}"
@@ -170,7 +170,7 @@ class BusinessLocation(TimestampedModel):
     is_published = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["business__name", "name"]
+        ordering = ("business__name", "name")
         constraints = [
             models.UniqueConstraint(
                 fields=["business", "slug"],
