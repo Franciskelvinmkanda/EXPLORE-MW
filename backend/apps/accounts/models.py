@@ -41,10 +41,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     objects = UserManager()
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = []  # noqa: RUF012
 
     class Meta:
-        ordering = ["email"]
+        ordering = ["email"]  # noqa: RUF012
 
     def __str__(self):
         return self.email
