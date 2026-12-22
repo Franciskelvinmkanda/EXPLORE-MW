@@ -40,7 +40,7 @@ class District(TimestampedModel):
     is_published = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["name"]  # noqa: RUF012
         constraints = (
             models.UniqueConstraint(
                 fields=["region", "slug"],
@@ -87,8 +87,8 @@ class Destination(TimestampedModel):
     published_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        ordering = ["name"]
-        constraints = [
+        ordering = ["name"]  # noqa: RUF012
+        constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 fields=["district", "slug"],
                 name="catalog_unique_destination_slug_per_district",
@@ -135,7 +135,7 @@ class Business(TimestampedModel):
     )
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["name"]  # noqa: RUF012
 
     def __str__(self):
         return self.name
@@ -171,7 +171,7 @@ class BusinessLocation(TimestampedModel):
 
     class Meta:
         ordering = ("business__name", "name")
-        constraints = [
+        constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 fields=["business", "slug"],
                 name="catalog_unique_location_slug_per_business",
