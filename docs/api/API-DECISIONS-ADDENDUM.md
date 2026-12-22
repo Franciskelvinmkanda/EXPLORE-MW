@@ -55,3 +55,12 @@ Public reviews and star ratings are deferred. No public review API or rating agg
 
 ## API implementation note
 This addendum records the decisions but does not claim that these endpoints exist. Implement each endpoint with object-level permissions, validation, tests and OpenAPI documentation.
+
+
+## Initial authentication implementation boundary
+The first authentication implementation includes:
+- POST /auth/login/ with CSRF protection and server-side session creation.
+- POST /auth/logout/ with CSRF protection and server-side session invalidation.
+- GET and PATCH /auth/me/ for the signed-in user's basic profile.
+
+Account registration, email verification and password reset are not exposed yet. Their behaviour depends on a confirmed email-verification policy, account recovery rules and an email delivery provider. Do not create active public accounts without settling those decisions. Password change and mandatory staff MFA also remain separate implementation tasks.
