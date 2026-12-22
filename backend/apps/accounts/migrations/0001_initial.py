@@ -1,17 +1,18 @@
+import uuid
+
 import apps.accounts.models
 import django.utils.timezone
-import uuid
 from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
     initial = True
 
-    dependencies = [
+    dependencies = [  # noqa: RUF012
         ("auth", "0012_alter_user_first_name_max_length"),
     ]
 
-    operations = [
+    operations = [  # noqa: RUF012
         migrations.CreateModel(
             name="User",
             fields=[
@@ -31,7 +32,7 @@ class Migration(migrations.Migration):
                 ("date_joined", models.DateTimeField(default=django.utils.timezone.now)),
                 ("groups", models.ManyToManyField(
                     blank=True,
-                    help_text="The groups this user belongs to. A user will get all permissions granted to each of their groups.",
+                    help_text="The user belongs to these groups and receives their permissions.",
                     related_name="user_set",
                     related_query_name="user",
                     to="auth.group",
