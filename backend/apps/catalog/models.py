@@ -1,0 +1,187 @@
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+
+
+class TimestampedModel(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
+class Region(TimestampedModel):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=120, unique=True)
+    slug = models.SlugField(max_length=140, unique=True)
+    description = models.TextField(blank=True)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class District(TimestampedModel):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    region = models.ForeignKey(
+        Region,
+        on_delete=models.PROTECT,
+        related_name="districts",
+    )
+    name = models.CharField(max_length=120)
+    slug = models.SlugField(max_length=140)
+    description = models.TextField(blank=True)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["region", "slug"],
+                name="catalog_unique_district_slug_per_region",
+            ),
+            models.UniqueConstraint(
+                fields=["region", "name"],
+                name="catalog_unique_district_name_per_region",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name}, {self.region.name}"
+
+
+class Destination(TimestampedModel):
+    class PublicationStatus(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PUBLISHED = "published", "Published"
+        ARCHIVED = "archived", "Archived"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    district = models.ForeignKey(
+        District,
+        on_delete=models.PROTECT,
+        related_name="destinations",
+    )
+    name = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200)
+    summary = models.CharField(max_length=280, blank=True)
+    description = models.TextField(blank=True)
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    status = models.CharField(
+        max_length=12,
+        choices=PublicationStatus.choices,
+        default=PublicationStatus.DRAFT,
+    )
+    is_featured = models.BooleanField(default=False)
+    published_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["district", "slug"],
+                name="catalog_unique_destination_slug_per_district",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Business(TimestampedModel):
+    class Category(models.TextChoices):
+        ACCOMMODATION = "accommodation", "Accommodation"
+        EXPERIENCE = "experience", "Experience"
+        TOUR_OPERATOR = "tour_operator", "Tour operator"
+        TRANSPORT = "transport", "Transport"
+        RESTAURANT = "restaurant", "Restaurant"
+        OTHER = "other", "Other"
+
+    class ReviewStatus(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PENDING = "pending", "Pending review"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="businesses",
+    )
+    name = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True)
+    category = models.CharField(max_length=24, choices=Category.choices)
+    description = models.TextField(blank=True)
+    public_email = models.EmailField(blank=True)
+    public_phone = models.CharField(max_length=40, blank=True)
+    website_url = models.URLField(blank=True)
+    booking_url = models.URLField(blank=True)
+    status = models.CharField(
+        max_length=12,
+        choices=ReviewStatus.choices,
+        default=ReviewStatus.DRAFT,
+    )
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class BusinessLocation(TimestampedModel):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    business = models.ForeignKey(
+        Business,
+        on_delete=models.CASCADE,
+        related_name="locations",
+    )
+    district = models.ForeignKey(
+        District,
+        on_delete=models.PROTECT,
+        related_name="business_locations",
+        null=True,
+        blank=True,
+    )
+    name = models.CharField(max_length=160)
+    slug = models.SlugField(max_length=180)
+    address = models.TextField()
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True
+    )
+    public_email = models.EmailField(blank=True)
+    public_phone = models.CharField(max_length=40, blank=True)
+    is_primary = models.BooleanField(default=False)
+    is_published = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["business__name", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["business", "slug"],
+                name="catalog_unique_location_slug_per_business",
+            ),
+            models.UniqueConstraint(
+                fields=["business"],
+                condition=Q(is_primary=True),
+                name="catalog_one_primary_location_per_business",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.name} ({self.business.name})"
