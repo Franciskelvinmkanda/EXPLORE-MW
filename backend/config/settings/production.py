@@ -1,13 +1,15 @@
 """Production settings with fail-closed security defaults."""
+
 import os
-from .base import *  # noqa: F403
+
+from .base import *
 
 DEBUG = False
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 if SECRET_KEY == "development-only-change-me":
     raise RuntimeError("DJANGO_SECRET_KEY must be set in production.")
 
-if not ALLOWED_HOSTS:  # noqa: F405
+if not ALLOWED_HOSTS:
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain at least one host.")
 
 SESSION_COOKIE_SECURE = True
