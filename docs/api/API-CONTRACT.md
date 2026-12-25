@@ -738,7 +738,7 @@ The API returns approved images only. The image approval flag itself is not expo
 
 ### Starter data
 
-Run `python manage.py seed_malawi_destinations` from the backend directory. The idempotent command loads eight Malawi destination drafts, sixteen source records and eight credited cover images. It does not publish destinations, set featured status or populate unverified coordinates.
+Run `python manage.py seed_malawi_destinations` from the backend directory. The idempotent command loads 43 Malawi destination drafts across all three regions, 73 source records and 27 credited cover images. It does not publish destinations or set featured status. Coordinates are only populated when a source URL and a note about the coordinate's precision are recorded.
 
 See [Destination Data and Image Provenance](../content/DESTINATION-DATA-AND-IMAGE-PROVENANCE.md) for the source register, image licensing rules and editorial review workflow.
 
