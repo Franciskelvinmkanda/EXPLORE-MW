@@ -34,6 +34,7 @@ def public_catalog():
         name="Cape Maclear",
         slug="cape-maclear",
         summary="Lake Malawi shoreline",
+        destination_type=Destination.DestinationType.LAKESHORE,
         status=Destination.PublicationStatus.PUBLISHED,
         is_featured=True,
     )
@@ -77,10 +78,10 @@ def test_public_destination_endpoint_returns_only_published_records(public_catal
 
 
 @pytest.mark.django_db
-def test_destination_filters_by_region_and_featured(public_catalog):
+def test_destination_filters_by_region_featured_and_type(public_catalog):
     client = APIClient()
     response = client.get(
-        "/api/v1/catalog/destinations/?region=southern-region&featured=true"
+        "/api/v1/catalog/destinations/?region=southern-region&featured=true&type=lakeshore"
     )
 
     assert response.status_code == 200

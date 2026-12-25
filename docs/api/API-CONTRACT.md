@@ -193,7 +193,7 @@ List query parameters:
 - `search`: name and approved summary search.
 - `region`: region slug.
 - `district`: district slug.
-- `type`: destination type.
+- `type`: controlled destination type (`nature`, `wildlife`, `lakeshore`, `mountain`, `island`, `town`, `historical_site`, `museum`, `cultural_heritage`, `religious_heritage`, `other`).
 - `featured`: optional editorial feature filter.
 - `ordering`: documented fields only, such as `name` or `-updated_at`.
 - `page`, `page_size`.
@@ -205,6 +205,7 @@ Destination response example:
   "name": "Cape Maclear",
   "slug": "cape-maclear",
   "summary": "A lakeshore destination on Lake Malawi.",
+  "destination_type": "lakeshore",
   "description": "Approved destination description.",
   "destination_type": "lakeshore",
   "region": {

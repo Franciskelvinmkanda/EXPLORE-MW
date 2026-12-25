@@ -58,6 +58,19 @@ class District(TimestampedModel):
 
 
 class Destination(TimestampedModel):
+    class DestinationType(models.TextChoices):
+        NATURE = "nature", "Nature"
+        WILDLIFE = "wildlife", "Wildlife"
+        LAKESHORE = "lakeshore", "Lakeshore"
+        MOUNTAIN = "mountain", "Mountain"
+        ISLAND = "island", "Island"
+        TOWN = "town", "Town"
+        HISTORICAL_SITE = "historical_site", "Historical site"
+        MUSEUM = "museum", "Museum"
+        CULTURAL_HERITAGE = "cultural_heritage", "Cultural heritage"
+        RELIGIOUS_HERITAGE = "religious_heritage", "Religious heritage"
+        OTHER = "other", "Other"
+
     class PublicationStatus(models.TextChoices):
         DRAFT = "draft", "Draft"
         PUBLISHED = "published", "Published"
@@ -71,6 +84,7 @@ class Destination(TimestampedModel):
     )
     name = models.CharField(max_length=180)
     slug = models.SlugField(max_length=200)
+    destination_type = models.CharField(max_length=24, choices=DestinationType.choices, default=DestinationType.OTHER)
     summary = models.CharField(max_length=280, blank=True)
     description = models.TextField(blank=True)
     latitude = models.DecimalField(

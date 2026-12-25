@@ -60,12 +60,13 @@ class DestinationAdmin(admin.ModelAdmin):
         "name",
         "district",
         "region_name",
+        "destination_type",
         "status",
         "is_featured",
         "published_at",
         "updated_at",
     )
-    list_filter = ("status", "is_featured", "district__region")
+    list_filter = ("status", "destination_type", "is_featured", "district__region")
     search_fields = (
         "name",
         "slug",

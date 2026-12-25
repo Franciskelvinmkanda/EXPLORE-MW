@@ -69,6 +69,7 @@ class DestinationViewSet(PublicReadOnlyViewSet):
         district_slug = self.request.query_params.get("district")
         region_slug = self.request.query_params.get("region")
         featured = self.request.query_params.get("featured")
+        destination_type = self.request.query_params.get("type")
         search_term = self.request.query_params.get("search", "").strip()
         if district_slug:
             queryset = queryset.filter(district__slug=district_slug)
@@ -76,6 +77,8 @@ class DestinationViewSet(PublicReadOnlyViewSet):
             queryset = queryset.filter(district__region__slug=region_slug)
         if featured in {"true", "false"}:
             queryset = queryset.filter(is_featured=(featured == "true"))
+        if destination_type:
+            queryset = queryset.filter(destination_type=destination_type)
         if search_term:
             queryset = queryset.filter(
                 Q(name__icontains=search_term)

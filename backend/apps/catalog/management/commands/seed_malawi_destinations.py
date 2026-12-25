@@ -491,7 +491,221 @@ STARTER_DESTINATIONS = [
             (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
         ],
     },
+    {
+        "name": "Mandala House and Museum", "slug": "mandala-house-museum",
+        "region": "Southern Region", "district": "Blantyre",
+        "destination_type": "museum",
+        "summary": "Historic building housing collections on Malawi's history.",
+        "description": "Mandala House is a historic building in Blantyre and home to the Society of Malawi. It preserves books, records and other materials relating to the country's history.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+            ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
+        ],
+    },
+    {
+        "name": "Chichiri Museum", "slug": "chichiri-museum",
+        "region": "Southern Region", "district": "Blantyre",
+        "destination_type": "museum",
+        "summary": "Malawi's national museum in Blantyre.",
+        "description": "Chichiri Museum is a purpose-built museum at Chichiri Hill. Its collections cover natural history, ethnography, history and archaeology, with additional open-air exhibits.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "St Michael and All Angels Church", "slug": "st-michael-and-all-angels-church",
+        "region": "Southern Region", "district": "Blantyre",
+        "destination_type": "religious_heritage",
+        "summary": "A landmark church associated with Blantyre's early history.",
+        "description": "St Michael and All Angels Church is one of Blantyre's notable historic landmarks.",
+        "sources": [
+            ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
+        ],
+    },
+    {
+        "name": "Independence Arch", "slug": "independence-arch",
+        "region": "Southern Region", "district": "Blantyre",
+        "destination_type": "historical_site",
+        "summary": "A monument commemorating Malawi's independence in 1964.",
+        "description": "The Independence Arch in Blantyre commemorates Malawi's independence from Britain in 1964.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Mangochi Historic Monuments", "slug": "mangochi-historic-monuments",
+        "region": "Southern Region", "district": "Mangochi",
+        "destination_type": "historical_site",
+        "summary": "Lakeshore monuments reflecting Mangochi's colonial and maritime history.",
+        "description": "Mangochi contains historic monuments including a clock tower, a naval gun associated with the Gwendolen and a memorial to the MV Viphya disaster. Confirm public access locally.",
+        "sources": [
+            ("https://www.malawitourism.com/regions/south-malawi/mangochi/", "Mangochi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Lake Malawi Museum", "slug": "lake-malawi-museum",
+        "region": "Southern Region", "district": "Mangochi",
+        "destination_type": "museum",
+        "summary": "A museum exploring the people, environment and transport history of Lake Malawi.",
+        "description": "The Lake Malawi Museum in Mangochi presents natural history, archaeology, ethnography and lake transport history, including displays connected with the Gwendolen gunboat.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Mtengatenga Postal Hut Museum", "slug": "mtengatenga-postal-hut-museum",
+        "region": "Southern Region", "district": "Chiradzulu",
+        "destination_type": "museum",
+        "summary": "A restored postal rest hut interpreting early mail services.",
+        "description": "The museum at Namaka interprets early postal services and foot-based mail routes between Blantyre and Zomba.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Zomba Historic Town", "slug": "zomba-historic-town",
+        "region": "Southern Region", "district": "Zomba",
+        "destination_type": "town",
+        "summary": "Malawi's former capital, with historic administrative buildings.",
+        "description": "Zomba served as the colonial administrative capital and later the capital of independent Malawi until 1975. Historic places include the former Governor's Residence and old Parliament building.",
+        "sources": [
+            ("https://visitmalawi.mw/zomba/", "Zomba", "Visit Malawi", "official_tourism"),
+        ],
+    },
+    {
+        "name": "Zomba War Memorial", "slug": "zomba-war-memorial",
+        "region": "Southern Region", "district": "Zomba",
+        "destination_type": "historical_site",
+        "summary": "A memorial to East African Forces personnel who died during the Second World War.",
+        "description": "The Zomba War Memorial is within the Kings African Rifles Cantonment Cemetery at Cobbe Barracks. Confirm access because the site is within a military barracks.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Khulubvi and Mbona Sacred Shrines", "slug": "khulubvi-mbona-sacred-shrines",
+        "region": "Southern Region", "district": "Nsanje",
+        "destination_type": "cultural_heritage",
+        "summary": "Living sacred heritage sites associated with the Mbona rainmaking tradition.",
+        "description": "The Khulubvi and Mbona shrines in the Lower Shire Valley are living cultural and spiritual heritage sites. Visits must be arranged respectfully with recognised local custodians.",
+        "sources": [
+            ("https://www.malawitourism.com/news-blogs/malawi-home-to-three-unesco-world-heritage-sites-and-counting/", "Malawi's heritage sites", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "National Memorial Tower", "slug": "national-memorial-tower",
+        "region": "Central Region", "district": "Lilongwe",
+        "destination_type": "historical_site",
+        "summary": "A monument honouring those who died in the World Wars and other military operations.",
+        "description": "The National Memorial Tower in central Lilongwe commemorates soldiers and civilians who died in the First and Second World Wars and other military operations.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Kamuzu Mausoleum", "slug": "kamuzu-mausoleum",
+        "region": "Central Region", "district": "Lilongwe",
+        "destination_type": "historical_site",
+        "summary": "The mausoleum of Malawi's first president in Lilongwe.",
+        "description": "The Kamuzu Mausoleum is the final resting place of Malawi's first president, Hastings Kamuzu Banda.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Nkhotakota Historic Heritage Sites", "slug": "nkhotakota-historic-heritage-sites",
+        "region": "Central Region", "district": "Nkhotakota",
+        "destination_type": "historical_site",
+        "summary": "Lakeshore sites connected with the slave trade and David Livingstone's journeys.",
+        "description": "Nkhotakota has important history connected with the nineteenth-century slave trade. Heritage points include the Livingstone Tree and remains associated with an early mosque. Use knowledgeable local guides and approach this history with care.",
+        "sources": [
+            ("https://www.malawitourism.com/regions/central-malawi/nkhotakota/", "Nkhotakota", "Malawi Tourism", "other"),
+            ("https://www.malawitourism.com/news-blogs/in-the-footsteps-of-david-livingstone-discovering-nkhotakotas-historic-past/", "David Livingstone in Nkhotakota", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Kungoni Centre of Culture and Art", "slug": "kungoni-centre-of-culture-and-art",
+        "region": "Central Region", "district": "Dedza",
+        "destination_type": "museum",
+        "summary": "A cultural centre and ethnographic museum at Mua Mission.",
+        "description": "The Kungoni Centre at Mua Mission preserves and interprets Malawi's cultural and artistic traditions through its ethnographic museum and wood-carving collections.",
+        "sources": [
+            ("https://www.kungoni.org/", "Kungoni Centre", "Kungoni Centre", "heritage"),
+            ("https://www.malawitourism.com/regions/central-malawi/mua-mission/", "Mua Mission", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Culture and Museum Centre Karonga", "slug": "culture-museum-centre-karonga",
+        "region": "Northern Region", "district": "Karonga",
+        "destination_type": "museum",
+        "summary": "A museum presenting northern Malawi's history from prehistory to democracy.",
+        "description": "The Culture and Museum Centre Karonga preserves and presents the area's natural and cultural heritage. Its exhibition theme, 'From Stone Age to Democracy', includes dinosaur fossils and prehistoric human remains.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+            ("https://www.malawitourism.com/regions/north-malawi/karonga/", "Karonga", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Livingstonia Mission Stone House Museum", "slug": "livingstonia-stone-house-museum",
+        "region": "Northern Region", "district": "Rumphi",
+        "destination_type": "museum",
+        "summary": "A museum in the former home of Livingstonia Mission founder Dr Robert Laws.",
+        "description": "The Stone House Museum at Livingstonia interprets the history of the mission and early missionary activity. The building was once the home of Dr Robert Laws and is recognised as a national monument.",
+        "sources": [
+            ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+        ],
+    },
+    {
+        "name": "Bandawe Mission Historic Site", "slug": "bandawe-mission-historic-site",
+        "region": "Northern Region", "district": "Nkhata Bay",
+        "destination_type": "historical_site",
+        "summary": "A lakeshore site associated with an early Livingstonia mission settlement.",
+        "description": "Bandawe near Chintheche is associated with an early phase of the Livingstonia mission before it moved farther north. Confirm access with local custodians.",
+        "sources": [
+            ("https://www.malawitourism.com/experiences/culture/", "Culture", "Malawi Tourism", "other"),
+            ("https://visitmalawi.mw/northern-region/", "Northern Region", "Visit Malawi", "official_tourism"),
+        ],
+    },
+    {
+        "name": "Chizumulu Island", "slug": "chizumulu-island",
+        "region": "Northern Region", "district": "Likoma",
+        "destination_type": "island",
+        "summary": "One of the two inhabited islands in Lake Malawi.",
+        "description": "Chizumulu is one of the two inhabited islands in Lake Malawi. Transport and visitor arrangements should be checked before travel.",
+        "sources": [
+            ("https://visitmalawi.mw/likoma-and-chizumulu-islands/", "Likoma and Chizumulu Islands", "Visit Malawi", "official_tourism"),
+        ],
+    },
 ]
+
+
+DESTINATION_TYPE_BY_SLUG = {
+    "cape-maclear": "lakeshore",
+    "liwonde-national-park": "wildlife",
+    "mount-mulanje": "mountain",
+    "nyika-national-park": "wildlife",
+    "zomba-plateau": "mountain",
+    "majete-wildlife-reserve": "wildlife",
+    "nkhata-bay": "lakeshore",
+    "likoma-island": "island",
+    "livingstonia": "historical_site",
+    "viphya-highlands": "nature",
+    "vwaza-marsh-wildlife-reserve": "wildlife",
+    "chintheche": "lakeshore",
+    "karonga": "town",
+    "kasungu-national-park": "wildlife",
+    "nkhotakota-wildlife-reserve": "wildlife",
+    "chongoni-rock-art-area": "cultural_heritage",
+    "senga-bay": "lakeshore",
+    "dzalanyama-forest-reserve": "nature",
+    "mua-mission": "cultural_heritage",
+    "lengwe-national-park": "wildlife",
+    "thyolo-tea-estates": "cultural_heritage",
+    "blantyre": "town",
+    "lake-chilwa": "nature",
+    "mangochi-lakeshore": "lakeshore",
+    "monkey-bay": "lakeshore"
+}
 
 
 class Command(BaseCommand):
@@ -515,6 +729,7 @@ class Command(BaseCommand):
                 slug=item["slug"],
                 defaults={
                     "name": item["name"],
+                    "destination_type": item.get("destination_type", DESTINATION_TYPE_BY_SLUG.get(item["slug"], "other")),
                     "summary": item["summary"],
                     "description": item["description"],
                 },
