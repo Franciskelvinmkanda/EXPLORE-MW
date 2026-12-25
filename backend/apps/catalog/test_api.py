@@ -465,7 +465,7 @@ def test_destination_seed_command_is_idempotent():
 
     call_command("seed_malawi_destinations")
 
-    assert Destination.objects.count() == first_destinations == 25
+    assert Destination.objects.count() == first_destinations == 43
     assert DestinationSource.objects.count() == first_sources == 50
     assert DestinationImage.objects.count() == first_images == 18
     assert Destination.objects.filter(

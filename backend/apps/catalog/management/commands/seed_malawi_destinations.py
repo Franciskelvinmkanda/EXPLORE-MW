@@ -497,6 +497,10 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "Historic building housing collections on Malawi's history.",
         "description": "Mandala House is a historic building in Blantyre and home to the Society of Malawi. It preserves books, records and other materials relating to the country's history.",
+        "image": (
+            "Mandala Manager's House, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/", "Wandumi, CC BY-SA 3.0", "Historic Mandala Manager's House in Blantyre.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
@@ -508,6 +512,10 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "Malawi's national museum in Blantyre.",
         "description": "Chichiri Museum is a purpose-built museum at Chichiri Hill. Its collections cover natural history, ethnography, history and archaeology, with additional open-air exhibits.",
+        "image": (
+            "Chichiri Museum, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/", "Wandumi, CC BY-SA 3.0", "The Chichiri Museum building in Blantyre.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -640,6 +648,10 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "A museum presenting northern Malawi's history from prehistory to democracy.",
         "description": "The Culture and Museum Centre Karonga preserves and presents the area's natural and cultural heritage. Its exhibition theme, 'From Stone Age to Democracy', includes dinosaur fossils and prehistoric human remains.",
+        "image": (
+            "Karonga Museum.jpg", "Michaelphoya", "CC BY-SA 4.0",
+            "https://creativecommons.org/licenses/by-sa/4.0/", "Michaelphoya, CC BY-SA 4.0", "The Culture and Museum Centre Karonga building.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ("https://www.malawitourism.com/regions/north-malawi/karonga/", "Karonga", "Malawi Tourism", "other"),

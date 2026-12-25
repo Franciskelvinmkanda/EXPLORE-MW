@@ -1,13 +1,14 @@
 import pytest
 from django.core.management import call_command
 
-from apps.catalog.models import Destination
+from apps.catalog.models import Destination, DestinationImage
 
 
 @pytest.mark.django_db
 def test_seed_command_loads_classified_destinations_across_all_regions():
     call_command("seed_malawi_destinations")
     assert Destination.objects.count() == 43
+    assert DestinationImage.objects.count() == 21
     assert Destination.objects.filter(destination_type="museum").count() == 7
     assert Destination.objects.filter(
         district__region__slug="northern-region"
@@ -26,4 +27,5 @@ def test_seed_command_is_idempotent():
     call_command("seed_malawi_destinations")
     call_command("seed_malawi_destinations")
     assert Destination.objects.count() == 43
+    assert DestinationImage.objects.count() == 21
     assert Destination.objects.filter(slug="chichiri-museum").count() == 1
