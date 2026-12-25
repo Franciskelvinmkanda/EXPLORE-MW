@@ -98,3 +98,8 @@ Additional Commons image file pages:
 5. Publish only after factual, access and image review.
 
 Historical material about slavery, colonialism, religious missions and political history must be presented accurately and respectfully. Draft and archived destinations remain hidden from public API responses. Internal source notes and unapproved images are not exposed.
+
+
+Additional heritage image records added in the latest catalogue update:
+- St Michael and All Angels Church, Blantyre: AndrewDressel, CC BY-SA 3.0. Source: https://commons.wikimedia.org/wiki/File:St_Michael_and_All_Angels_Church_facade,_Blantyre,_Malawi.JPG
+- Government House, Zomba: National Archives of Malawi, CC BY-SA 4.0. Source: https://commons.wikimedia.org/wiki/File:Government_House_Zomba-Nyasaland.jpg

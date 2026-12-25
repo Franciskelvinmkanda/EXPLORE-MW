@@ -8,7 +8,7 @@ from apps.catalog.models import Destination, DestinationImage
 def test_seed_command_loads_classified_destinations_across_all_regions():
     call_command("seed_malawi_destinations")
     assert Destination.objects.count() == 43
-    assert DestinationImage.objects.count() == 21
+    assert DestinationImage.objects.count() == 23
     assert Destination.objects.filter(destination_type="museum").count() == 7
     assert Destination.objects.filter(
         district__region__slug="northern-region"

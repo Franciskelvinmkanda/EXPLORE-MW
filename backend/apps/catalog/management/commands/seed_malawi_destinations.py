@@ -526,6 +526,11 @@ STARTER_DESTINATIONS = [
         "destination_type": "religious_heritage",
         "summary": "A landmark church associated with Blantyre's early history.",
         "description": "St Michael and All Angels Church is one of Blantyre's notable historic landmarks.",
+        "image": (
+            "St Michael and All Angels Church facade, Blantyre, Malawi.JPG", "AndrewDressel", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/", "AndrewDressel, CC BY-SA 3.0",
+            "Facade of St Michael and All Angels Church in Blantyre.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
         ],
@@ -576,6 +581,11 @@ STARTER_DESTINATIONS = [
         "destination_type": "town",
         "summary": "Malawi's former capital, with historic administrative buildings.",
         "description": "Zomba served as the colonial administrative capital and later the capital of independent Malawi until 1975. Historic places include the former Governor's Residence and old Parliament building.",
+        "image": (
+            "Government House Zomba-Nyasaland.jpg", "National Archives of Malawi", "CC BY-SA 4.0",
+            "https://creativecommons.org/licenses/by-sa/4.0/", "National Archives of Malawi, CC BY-SA 4.0",
+            "Historic Government House in Zomba, Malawi.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/zomba/", "Zomba", "Visit Malawi", "official_tourism"),
         ],
