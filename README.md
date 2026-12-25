@@ -2,32 +2,103 @@
 
 **Discover Malawi. Experience more.**
 
-EXPLORE MW is a Malawi-first tourism discovery, travel-planning and experiences platform. It helps domestic and international travellers discover destinations, find places to stay and things to do, plan trips, and connect with tourism providers. The long-term ambition is to expand into other African markets after establishing a trusted product in Malawi.
+EXPLORE MW is a Malawi-first destination discovery and trip-planning platform for travellers and tourism businesses.
 
-## Product principles
-- Traveller usefulness comes before feature volume.
-- Information must be accurate, sourced and kept current.
-- Free basic business listings support broad participation.
-- Premium placement must be transparent and must not imply verification.
-- External booking providers remain the booking source of truth.
-- Mobile performance and accessibility are core requirements.
-- AI assists the team; humans approve product decisions and production releases.
+## Repository structure
 
-## Factory documentation
-- [Factory Handbook](docs/FACTORY-HANDBOOK.md)
-- [Operating Model](docs/OPERATING-MODEL.md)
-- [AI Toolchain](docs/AI-TOOLCHAIN.md)
-- [Decision Log](docs/DECISION-LOG.md)
-- [Reference Library](docs/REFERENCE-LIBRARY.md)
-- [Proposed MVP Page Inventory and User Journeys](docs/product/MVP-PAGE-INVENTORY.md)
-- [Proposed Backend Architecture](docs/architecture/BACKEND-ARCHITECTURE.md)
-- [Proposed Database Schema](docs/architecture/DATABASE-SCHEMA.md)
-- [Proposed API Contract](docs/api/API-CONTRACT.md)
-- [Backend Decisions and Development Setup](docs/architecture/BACKEND-DECISIONS-AND-SETUP.md)
+- `frontend/`: React, TypeScript, Vite and Leaflet. The frontend consumes the Django API and is deployed as Cloudflare Workers Static Assets.
+- `backend/`: Django REST Framework API, PostgreSQL and server-side session authentication.
+- `docs/`: product decisions, architecture, API contract and operating handbook.
 
-## Initial technology direction
-React frontend; Python, Django and Django REST Framework backend; PostgreSQL; OpenStreetMap with Leaflet; Cloudflare R2 for media, subject to validation.
+## Local development
 
-Google AI Studio Build mode may generate React and Node.js prototypes. Those prototypes must not silently replace the approved Django backend architecture.
+### Frontend
 
-This repository is the source of truth for approved product and engineering documentation.
+```bash
+cd frontend
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+Copy `frontend/.env.example` to `frontend/.env.local`. Set `VITE_API_BASE_URL` to the local API URL if it is not served on the same origin. Set `VITE_HERO_IMAGE_URL` to the approved EXPLORE MW Lake Malawi hero photograph when the licensed original asset is added.
+
+### Backend
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Start PostgreSQL from the repository root:
+
+```bash
+docker compose up -d db
+```
+
+Then run the API:
+
+```bash
+cd backend
+python manage.py migrate --run-syncdb
+python manage.py runserver
+pytest
+ruff check --select F .
+```
+
+The backend defaults to PostgreSQL. Automated tests use SQLite only when `DJANGO_TEST_SQLITE=true` is set. Never use SQLite as the production database.
+
+## API foundation
+
+Base path: `/api/v1/`
+
+- `GET /health/`
+- `GET /regions/`, `GET /districts/`
+- `GET /destinations/`, `GET /destinations/{slug}/`
+- `GET /accommodation/`, `GET /experiences/`
+- `GET /guides/`, `GET /guides/{slug}/`, `GET /search/?q=...`
+- `POST /auth/register/`, `POST /auth/login/`, `POST /auth/logout/`, `GET /auth/me/`
+- `POST /trips/`, `GET|PATCH|DELETE /trips/{id}/`, `POST /trips/{id}/days/`, `POST /trips/{id}/items/`
+- `GET|POST /businesses/`, `GET /businesses/me/`, branch and enquiry management endpoints
+- `POST /enquiries/`
+
+Public catalogue endpoints return published content only. A trip created without an account receives a one-time access token; the API stores only a password hash of that token. Keep the token private.
+
+## Data integrity
+
+- Do not seed sample listings, invented reviews, prices, opening hours or availability.
+- Map pins are returned only for coordinates marked as verified by an editor.
+- Accommodation prices are returned only when amount, currency and check date are all present.
+- Business listing approval, verification and premium status are independent.
+- Branches belong to a business and can be managed by authorised BusinessMember users.
+- Booking and availability remain with external providers. EXPLORE MW does not confirm reservations.
+
+## Deployment
+
+### Cloudflare frontend
+
+The root `wrangler.jsonc` serves `frontend/dist` as a single-page application. The manual GitHub Actions workflow `.github/workflows/deploy-cloudflare.yml` builds and deploys the frontend when manually dispatched.
+
+Configure these GitHub repository secrets before deploying:
+
+- `CLOUDFLARE_API_TOKEN`: scoped to the target account and Workers deployment.
+- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+
+Optional repository variables:
+
+- `VITE_API_BASE_URL`: full HTTPS URL to the Django API base path, for example `https://api.example.com/api/v1`.
+- `VITE_HERO_IMAGE_URL`: URL of the approved, licensed Lake Malawi hero photograph.
+
+### Django API
+
+Django is not deployed inside the static-assets Worker. Deploy `backend/` to a Python container host that supports Django and PostgreSQL. Set `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`. Configure the frontend and API on the same site/domain family for secure session cookies.
+
+Do not deploy the public frontend until the API origin, CORS/CSRF origins, database and required secrets are configured and the production smoke tests pass.
+
+## Quality gates
+
+Pull requests and implementation pushes are configured to run frontend tests/build and backend tests/lint in GitHub Actions. A green local or CI result must be observed before claiming the build is verified. Do not merge the implementation branch into `main` without explicit approval.
