@@ -648,3 +648,38 @@ The following read-only endpoints are implemented in the backend foundation bran
 A profile is publicly visible only when its business is approved, its business category matches the profile type, its branch is published and its district and region are published. The API does not imply live availability, confirmed pricing or booking capability.
 
 Accommodation fields include accommodation type, optional check-in/check-out times, room count, amenities and accessibility information. Experience fields include type, duration, participant limits, minimum age, optional starting price/currency, inclusions, preparation information and accessibility information. Missing commercial or operational information remains blank rather than being invented.
+
+
+## 13. Implemented business-owner listing management
+
+The backend now provides authenticated owner-management endpoints using the existing Django server-side session and CSRF protections.
+
+### Routes
+
+| Method | Route | Behaviour |
+|---|---|---|
+| GET | `/api/v1/catalog/my/businesses/` | List the current user's businesses |
+| POST | `/api/v1/catalog/my/businesses/` | Create a business listing in draft status |
+| GET | `/api/v1/catalog/my/businesses/{id}/` | Retrieve one owned listing |
+| PUT/PATCH | `/api/v1/catalog/my/businesses/{id}/` | Update an owned listing |
+| GET | `/api/v1/catalog/my/locations/` | List branches owned by the current user |
+| POST | `/api/v1/catalog/my/locations/` | Add a branch to a business the user owns |
+| GET | `/api/v1/catalog/my/locations/{id}/` | Retrieve one owned branch |
+| PUT/PATCH | `/api/v1/catalog/my/locations/{id}/` | Update an owned branch |
+
+The branch collection accepts an optional `?business={uuid}` filter.
+
+### Permission and publication rules
+
+- All owner-management routes require an authenticated account.
+- Business ownership is assigned from the authenticated session. Clients cannot assign or transfer ownership.
+- Owners can only list or retrieve their own businesses and branches. Attempts to access another owner's records return not found.
+- A business created by an owner starts in `draft` status. The owner cannot set or change review status.
+- New branches are unpublished. Publication status is controlled by the platform review process and is not writable through owner endpoints.
+- A branch cannot be moved to another business through an update.
+- Owner endpoints do not expose deletion. A future archive/closure workflow must preserve enquiry and audit history.
+- Business creation and branch management do not constitute verification, approval, a booking or a payment.
+
+### Deferred work
+
+This implementation does not yet include a dedicated staff moderation queue, verification evidence workflow, accommodation/experience profile editing through the owner portal, business team members, or enquiry inbox. Those require separate permission, privacy and retention decisions before release.
