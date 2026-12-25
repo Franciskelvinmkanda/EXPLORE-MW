@@ -211,3 +211,160 @@ def test_experience_endpoint_hides_unapproved_business(public_catalog):
     response = APIClient().get("/api/v1/catalog/experiences/")
     assert response.status_code == 200
     assert response.data["count"] == 0
+
+
+@pytest.mark.django_db
+def test_business_owner_can_create_and_update_own_listing():
+    owner = User.objects.create_user(
+        email="owner-create@example.com",
+        password="A-strong-test-password-2026",
+    )
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    created = client.post(
+        "/api/v1/catalog/my/businesses/",
+        {
+            "name": "Mulanje Trails",
+            "slug": "mulanje-trails",
+            "category": "experience",
+            "description": "Guided mountain experiences.",
+            "public_phone": "+265 888 000 000",
+        },
+        format="json",
+    )
+    assert created.status_code == 201
+    business_id = created.data["id"]
+    business = Business.objects.get(pk=business_id)
+    assert business.owner == owner
+    assert business.status == Business.ReviewStatus.DRAFT
+
+    updated = client.patch(
+        f"/api/v1/catalog/my/businesses/{business_id}/",
+        {"description": "Guided hikes and nature experiences."},
+        format="json",
+    )
+    assert updated.status_code == 200
+    business.refresh_from_db()
+    assert business.description == "Guided hikes and nature experiences."
+
+
+@pytest.mark.django_db
+def test_business_owner_cannot_read_another_owners_listing():
+    owner = User.objects.create_user(
+        email="listing-owner-a@example.com",
+        password="A-strong-test-password-2026",
+    )
+    other_owner = User.objects.create_user(
+        email="listing-owner-b@example.com",
+        password="A-strong-test-password-2026",
+    )
+    business = Business.objects.create(
+        owner=other_owner,
+        name="Other Owner Lodge",
+        slug="other-owner-lodge",
+        category=Business.Category.ACCOMMODATION,
+    )
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.get(f"/api/v1/catalog/my/businesses/{business.pk}/")
+    assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_business_owner_cannot_change_review_status():
+    owner = User.objects.create_user(
+        email="status-owner@example.com",
+        password="A-strong-test-password-2026",
+    )
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.post(
+        "/api/v1/catalog/my/businesses/",
+        {
+            "name": "Self Approved Lodge",
+            "slug": "self-approved-lodge",
+            "category": "accommodation",
+            "status": "approved",
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+    assert not Business.objects.filter(slug="self-approved-lodge").exists()
+
+
+@pytest.mark.django_db
+def test_business_owner_can_create_and_list_own_branches():
+    owner = User.objects.create_user(
+        email="branch-owner@example.com",
+        password="A-strong-test-password-2026",
+    )
+    business = Business.objects.create(
+        owner=owner,
+        name="Lake Adventures",
+        slug="lake-adventures-owner",
+        category=Business.Category.EXPERIENCE,
+    )
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    created = client.post(
+        "/api/v1/catalog/my/locations/",
+        {
+            "business": str(business.pk),
+            "name": "Cape Maclear Base",
+            "slug": "cape-maclear-base",
+            "address": "Cape Maclear, Mangochi",
+            "is_primary": True,
+        },
+        format="json",
+    )
+    assert created.status_code == 201
+    assert created.data["business"] == str(business.pk)
+    assert created.data["is_primary"] is True
+    assert created.data.get("is_published") is None
+
+    listed = client.get("/api/v1/catalog/my/locations/")
+    assert listed.status_code == 200
+    assert listed.data["count"] == 1
+
+
+@pytest.mark.django_db
+def test_business_owner_cannot_create_branch_for_another_owner():
+    owner = User.objects.create_user(
+        email="branch-owner-a@example.com",
+        password="A-strong-test-password-2026",
+    )
+    other_owner = User.objects.create_user(
+        email="branch-owner-b@example.com",
+        password="A-strong-test-password-2026",
+    )
+    other_business = Business.objects.create(
+        owner=other_owner,
+        name="Private Lodge",
+        slug="private-lodge",
+        category=Business.Category.ACCOMMODATION,
+    )
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.post(
+        "/api/v1/catalog/my/locations/",
+        {
+            "business": str(other_business.pk),
+            "name": "Unauthorised Branch",
+            "slug": "unauthorised-branch",
+            "address": "Mangochi",
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+    assert BusinessLocation.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_anonymous_user_cannot_access_owner_management_endpoints():
+    response = APIClient().get("/api/v1/catalog/my/businesses/")
+    assert response.status_code == 401
