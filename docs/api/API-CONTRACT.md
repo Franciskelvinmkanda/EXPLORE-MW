@@ -742,3 +742,6 @@ Run `python manage.py seed_malawi_destinations` from the backend directory. The 
 See [Destination Data and Image Provenance](../content/DESTINATION-DATA-AND-IMAGE-PROVENANCE.md) for the source register, image licensing rules and editorial review workflow.
 
 The earlier proposed endpoint sections remain proposals unless explicitly described as implemented above or in the implementation sections that follow.
+
+
+Allowed `source_type` values are `official_tourism`, `tourism_council`, `conservation`, `heritage` and `other`. These labels describe the publisher/source category and do not imply government endorsement. Each image record's licence and creator must be checked against its own Commons file page.
