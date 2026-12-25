@@ -353,6 +353,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+            ["https://whc.unesco.org/en/list/476/maps","Chongoni Rock-Art Area map and coordinates","UNESCO World Heritage Centre","heritage"],
         ],
         "image": (
             "Chongoni rock art.jpg", "Malawi", "Public domain",
@@ -550,6 +551,7 @@ STARTER_DESTINATIONS = [
         "access_notes": "Opening hours are reproduced from a published embassy cultural guide and have not been independently confirmed as current. Contact the Department of Museums and Monuments before visiting, especially on public holidays.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+            ["https://www.malawiembassy.de/.cm4all/uproc.php/0/Experience%20the%20Cultural%20Heritage.pdf?_=18a9842bbec&cdp=a","Experience the Cultural Heritage guide","Malawi Embassy","other"],
         ],
     },
     {
@@ -699,6 +701,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://www.kungoni.org/", "Kungoni Centre", "Kungoni Centre", "heritage"),
             ("https://www.malawitourism.com/regions/central-malawi/mua-mission/", "Mua Mission", "Malawi Tourism", "other"),
+            ["https://kungoni.org/location-contact.html","Location, contact and opening hours","Kungoni Centre of Culture and Art","heritage"],
         ],
     },
     {
@@ -717,6 +720,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ("https://www.malawitourism.com/regions/north-malawi/karonga/", "Karonga", "Malawi Tourism", "other"),
+            ["https://www.warmheartofmalawi.org/","Visitor information","Cultural & Museum Centre Karonga","heritage"],
         ],
     },
     {

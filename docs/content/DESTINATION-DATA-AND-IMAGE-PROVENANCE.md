@@ -8,7 +8,7 @@ Every destination has a controlled `destination_type`: nature, wildlife, lakesho
 
 Run from the backend directory: `python manage.py seed_malawi_destinations`.
 
-The idempotent command creates or updates **43 destination records** across all three regions, with **73 source records** and **27 credited cover images**. Records remain drafts and have no coordinates unless verified.
+The idempotent command creates or updates **43 destination records** across all three regions, with **77 source records** and **27 credited cover images**. Records remain drafts and have no coordinates unless verified.
 
 ### Northern Region (12)
 - Nyika National Park
