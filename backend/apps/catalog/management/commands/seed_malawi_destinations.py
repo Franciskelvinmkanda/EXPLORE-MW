@@ -823,6 +823,16 @@ class Command(BaseCommand):
                     ),
                     "summary": item["summary"],
                     "description": item["description"],
+                    "visitor_information": item.get("visitor_information", ""),
+                    "access_notes": item.get("access_notes", ""),
+                    "opening_hours": item.get("opening_hours", ""),
+                    "best_visit_period": item.get("best_visit_period", ""),
+                    "suggested_duration_minutes": item.get("suggested_duration_minutes"),
+                    "access_status": item.get("access_status", "confirm_before_visit"),
+                    "latitude": item.get("latitude"),
+                    "longitude": item.get("longitude"),
+                    "coordinate_source_url": item.get("coordinate_source_url", ""),
+                    "coordinate_note": item.get("coordinate_note", ""),
                 },
             )
             created_destinations += int(created)
