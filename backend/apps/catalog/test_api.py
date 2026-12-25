@@ -323,7 +323,7 @@ def test_business_owner_can_create_and_list_own_branches():
         format="json",
     )
     assert created.status_code == 201
-    assert created.data["business"] == str(business.pk)
+    assert created.data["business"] == business.pk
     assert created.data["is_primary"] is True
     assert created.data.get("is_published") is None
 
