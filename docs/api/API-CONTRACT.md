@@ -193,7 +193,7 @@ List query parameters:
 - `search`: name and approved summary search.
 - `region`: region slug.
 - `district`: district slug.
-- `type`: destination type.
+- `type`: controlled destination type (`nature`, `wildlife`, `lakeshore`, `mountain`, `island`, `town`, `historical_site`, `museum`, `cultural_heritage`, `religious_heritage`, `other`).
 - `featured`: optional editorial feature filter.
 - `ordering`: documented fields only, such as `name` or `-updated_at`.
 - `page`, `page_size`.
@@ -205,6 +205,7 @@ Destination response example:
   "name": "Cape Maclear",
   "slug": "cape-maclear",
   "summary": "A lakeshore destination on Lake Malawi.",
+  "destination_type": "lakeshore",
   "description": "Approved destination description.",
   "destination_type": "lakeshore",
   "region": {
@@ -632,3 +633,125 @@ For each group: implement models/serializers/views/permissions, add tests, docum
 - [ ] Automated test expectations are included in engineering tasks.
 
 **Implementation status:** Not implemented. This document defines the proposed API contract only.
+
+
+## 12. Implemented public accommodation and experience catalogue
+
+The following read-only endpoints are implemented in the backend foundation branch:
+
+| Endpoint | Purpose | Supported filters |
+|---|---|---|
+| `GET /api/v1/catalog/accommodations/` | Published accommodation profiles | `district`, `region`, `type` |
+| `GET /api/v1/catalog/accommodations/{id}/` | One published accommodation profile | UUID detail lookup |
+| `GET /api/v1/catalog/experiences/` | Published experience profiles | `district`, `region`, `type` |
+| `GET /api/v1/catalog/experiences/{id}/` | One published experience profile | UUID detail lookup |
+
+A profile is publicly visible only when its business is approved, its business category matches the profile type, its branch is published and its district and region are published. The API does not imply live availability, confirmed pricing or booking capability.
+
+Accommodation fields include accommodation type, optional check-in/check-out times, room count, amenities and accessibility information. Experience fields include type, duration, participant limits, minimum age, optional starting price/currency, inclusions, preparation information and accessibility information. Missing commercial or operational information remains blank rather than being invented.
+
+
+## 13. Implemented business-owner listing management
+
+The backend now provides authenticated owner-management endpoints using the existing Django server-side session and CSRF protections.
+
+### Routes
+
+| Method | Route | Behaviour |
+|---|---|---|
+| GET | `/api/v1/catalog/my/businesses/` | List the current user's businesses |
+| POST | `/api/v1/catalog/my/businesses/` | Create a business listing in draft status |
+| GET | `/api/v1/catalog/my/businesses/{id}/` | Retrieve one owned listing |
+| PUT/PATCH | `/api/v1/catalog/my/businesses/{id}/` | Update an owned listing |
+| GET | `/api/v1/catalog/my/locations/` | List branches owned by the current user |
+| POST | `/api/v1/catalog/my/locations/` | Add a branch to a business the user owns |
+| GET | `/api/v1/catalog/my/locations/{id}/` | Retrieve one owned branch |
+| PUT/PATCH | `/api/v1/catalog/my/locations/{id}/` | Update an owned branch |
+
+The branch collection accepts an optional `?business={uuid}` filter.
+
+### Permission and publication rules
+
+- All owner-management routes require an authenticated account.
+- Business ownership is assigned from the authenticated session. Clients cannot assign or transfer ownership.
+- Owners can only list or retrieve their own businesses and branches. Attempts to access another owner's records return not found.
+- A business created by an owner starts in `draft` status. The owner cannot set or change review status.
+- New branches are unpublished. Publication status is controlled by the platform review process and is not writable through owner endpoints.
+- A branch cannot be moved to another business through an update.
+- Owner endpoints do not expose deletion. A future archive/closure workflow must preserve enquiry and audit history.
+- Business creation and branch management do not constitute verification, approval, a booking or a payment.
+
+### Deferred work
+
+This implementation does not yet include a dedicated staff moderation queue, verification evidence workflow, accommodation/experience profile editing through the owner portal, business team members, or enquiry inbox. Those require separate permission, privacy and retention decisions before release.
+
+
+
+## 14. Implemented destination catalogue search and coordinate validation
+
+The public destination collection supports the following filters:
+
+| Parameter | Behaviour |
+|---|---|
+| `search` | Case-insensitive search across destination name, summary and description |
+| `region` | Filter by the region slug |
+| `district` | Filter by the district slug |
+| `featured` | Filter by `true` or `false` |
+
+Search terms are trimmed. An empty or whitespace-only search does not restrict results. The endpoint continues to return only published destinations whose district and region are published. Pagination remains enabled.
+
+Destination coordinates are optional, but latitude and longitude must be supplied together. Latitude must be between -90 and 90 and longitude between -180 and 180. These rules are checked by model validation and database constraints so invalid coordinates cannot be persisted through normal admin forms or direct database writes.
+
+The Django Admin destination workspace supports searching by destination and geographic hierarchy, filtering by publication status, region and featured status, and bulk publish/archive actions. Publishing records the publication timestamp. Archiving preserves the previous publication timestamp.
+
+These controls support catalogue data management. They do not replace the editorial source-checking and approval process. Coordinates and destination facts must still be verified before publication.
+
+
+
+## 16. Implemented destination provenance and image galleries
+
+The destination detail and list serializers now include nested `sources` and `images` collections.
+
+### Source record fields
+
+- `source_type`
+- `title`
+- `publisher`
+- `url`
+- `created_at`
+
+Internal editorial notes are not exposed publicly.
+
+### Image record fields
+
+- `image_url`
+- `source_url`
+- `creator`
+- `license_name`
+- `license_url`
+- `attribution_text`
+- `alt_text`
+- `is_cover`
+- `sort_order`
+
+The API returns approved images only. The image approval flag itself is not exposed. Draft and archived destinations remain excluded by the existing public queryset. A destination may have only one cover image. Source and image URLs must use HTTPS, and image records require creator, licence, attribution and alternative text.
+
+### Starter data
+
+Run `python manage.py seed_malawi_destinations` from the backend directory. The idempotent command loads 43 Malawi destination drafts across all three regions, 81 source records and 27 credited cover images. It does not publish destinations or set featured status. Coordinates are only populated when a source URL and a note about the coordinate's precision are recorded.
+
+See [Destination Data and Image Provenance](../content/DESTINATION-DATA-AND-IMAGE-PROVENANCE.md) for the source register, image licensing rules and editorial review workflow.
+
+The earlier proposed endpoint sections remain proposals unless explicitly described as implemented above or in the implementation sections that follow.
+
+
+Allowed `source_type` values are `official_tourism`, `tourism_council`, `conservation`, `heritage` and `other`. These labels describe the publisher/source category and do not imply government endorsement. Each image record's licence and creator must be checked against its own Commons file page.
+
+
+## 17. Implemented destination visitor information and coordinate provenance
+
+Destination responses now include optional visitor information, access notes, opening-hours text, best-visit-period guidance, suggested visit duration, and an access-status label. These are editorial fields, not live operational feeds. Blank values mean the information has not been verified; the API does not infer opening hours, admission fees or availability.
+
+Coordinates are returned with their source URL and a note describing what the point represents. A destination cannot be saved with coordinates unless an HTTPS coordinate source is recorded. Broad areas and protected landscapes must not be represented as a precise visitor entrance unless the source supports that precision.
+
+The starter seed includes a UNESCO property reference point for Chongoni Rock-Art Area. It is explicitly not a visitor entrance or navigation pin. The seed also includes sourced visitor guidance for selected parks and heritage sites. Opening schedules are only populated where a published source was found and are labelled for reconfirmation. Controlled or sacred sites carry explicit access warnings.

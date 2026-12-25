@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: explore-mw-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: explore_mw
+      POSTGRES_USER: explore_mw
+      POSTGRES_PASSWORD: explore_mw_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - explore_mw_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U explore_mw -d explore_mw"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  explore_mw_postgres_data:
