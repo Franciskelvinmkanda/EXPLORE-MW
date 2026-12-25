@@ -699,7 +699,7 @@ STARTER_DESTINATIONS = [
         "summary": "A lakeshore site associated with an early Livingstonia mission settlement.",
         "description": "Bandawe near Chintheche is associated with an early phase of the Livingstonia mission before it moved farther north. Confirm access with local custodians.",
         "image": (
-            ""Old Mission Station, Bandawe, Livingstonia", Malawi, ca.1910 (imp-cswc-GB-237-CSWC47-LS4-1-003).jpg", "Unknown photographer; Centre for the Study of World Christianity collection", "Public Domain Mark 1.0",
+            '"Old Mission Station, Bandawe, Livingstonia", Malawi, ca.1910 (imp-cswc-GB-237-CSWC47-LS4-1-003).jpg', "Unknown photographer; Centre for the Study of World Christianity collection", "Public Domain Mark 1.0",
             "https://creativecommons.org/publicdomain/mark/1.0/", "Unknown photographer, International Mission Photography Archive, Public Domain Mark 1.0",
             "Archival photograph of the old Bandawe Mission station, circa 1910.",
         ),
