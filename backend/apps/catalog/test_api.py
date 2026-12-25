@@ -466,20 +466,20 @@ def test_destination_seed_command_is_idempotent():
     call_command("seed_malawi_destinations")
 
     assert Destination.objects.count() == first_destinations == 43
-    assert DestinationSource.objects.count() == first_sources == 50
-    assert DestinationImage.objects.count() == first_images == 18
+    assert DestinationSource.objects.count() == first_sources == 73
+    assert DestinationImage.objects.count() == first_images == 21
     assert Destination.objects.filter(
         status=Destination.PublicationStatus.DRAFT
-    ).count() == 25
+    ).count() == 43
 
     region_counts = {
         region.name: region.districts.values("destinations").count()
         for region in Region.objects.all()
     }
     assert region_counts == {
-        "Northern Region": 8,
-        "Central Region": 6,
-        "Southern Region": 11,
+        "Northern Region": 12,
+        "Central Region": 10,
+        "Southern Region": 21,
     }
     assert not Destination.objects.exclude(
         status=Destination.PublicationStatus.DRAFT
