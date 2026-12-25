@@ -51,7 +51,10 @@ class DestinationSerializer(serializers.ModelSerializer):
         model = Destination
         fields = (
             "id", "name", "slug", "destination_type", "summary", "description", "latitude",
-            "longitude", "is_featured", "district", "sources", "images",
+            "longitude", "coordinate_source_url", "coordinate_note", "is_featured",
+            "district", "sources", "images", "visitor_information", "access_notes",
+            "opening_hours", "best_visit_period", "suggested_duration_minutes",
+            "access_status",
         )
 
 
