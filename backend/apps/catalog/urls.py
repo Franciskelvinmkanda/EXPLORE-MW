@@ -6,9 +6,9 @@ from .api import (
     DestinationViewSet,
     DistrictViewSet,
     ExperienceProfileViewSet,
-    RegionViewSet,
-    OwnerBusinessViewSet,
     OwnerBusinessLocationViewSet,
+    OwnerBusinessViewSet,
+    RegionViewSet,
 )
 
 router = DefaultRouter()
