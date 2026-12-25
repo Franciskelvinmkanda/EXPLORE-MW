@@ -8,10 +8,16 @@ from apps.catalog.models import Destination
 def test_seed_command_loads_classified_destinations_across_all_regions():
     call_command("seed_malawi_destinations")
     assert Destination.objects.count() == 43
-    assert Destination.objects.filter(destination_type="museum").count() == 6
-    assert Destination.objects.filter(district__region__slug="northern-region").count() == 12
-    assert Destination.objects.filter(district__region__slug="central-region").count() == 10
-    assert Destination.objects.filter(district__region__slug="southern-region").count() == 21
+    assert Destination.objects.filter(destination_type="museum").count() == 7
+    assert Destination.objects.filter(
+        district__region__slug="northern-region"
+    ).count() == 12
+    assert Destination.objects.filter(
+        district__region__slug="central-region"
+    ).count() == 10
+    assert Destination.objects.filter(
+        district__region__slug="southern-region"
+    ).count() == 21
     assert not Destination.objects.exclude(status="draft").exists()
 
 

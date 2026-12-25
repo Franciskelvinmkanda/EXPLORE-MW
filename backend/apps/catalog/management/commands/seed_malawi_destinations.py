@@ -729,7 +729,10 @@ class Command(BaseCommand):
                 slug=item["slug"],
                 defaults={
                     "name": item["name"],
-                    "destination_type": item.get("destination_type", DESTINATION_TYPE_BY_SLUG.get(item["slug"], "other")),
+                    "destination_type": item.get(
+                        "destination_type",
+                        DESTINATION_TYPE_BY_SLUG.get(item["slug"], "other"),
+                    ),
                     "summary": item["summary"],
                     "description": item["description"],
                 },
