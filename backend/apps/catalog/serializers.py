@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Destination, Region, District, Branch, Business, Accommodation, Experience, Enquiry
+from .models import Destination, Region, District, Branch, Accommodation, Experience, Enquiry
 
 class RegionSerializer(serializers.ModelSerializer):
     class Meta: model=Region; fields=['name','slug']
@@ -19,4 +19,5 @@ class ExperienceSerializer(serializers.ModelSerializer):
     branch=BranchSerializer(read_only=True)
     class Meta: model=Experience; fields=['id','title','slug','kind','description','duration_minutes','branch']
 class EnquirySerializer(serializers.ModelSerializer):
+    branch=serializers.PrimaryKeyRelatedField(queryset=Branch.objects.filter(is_public=True,business__status='approved'))
     class Meta: model=Enquiry; fields=['id','branch','name','email','phone','message','created_at']; read_only_fields=['id','created_at']

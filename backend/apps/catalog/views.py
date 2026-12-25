@@ -1,6 +1,7 @@
 from rest_framework import filters, generics
 from rest_framework.permissions import AllowAny
-from .models import Destination, Region, District, Accommodation, Experience, Branch
+from rest_framework.throttling import ScopedRateThrottle
+from .models import Destination, Region, District, Accommodation, Experience
 from .serializers import DestinationSerializer, RegionSerializer, DistrictSerializer, AccommodationSerializer, ExperienceSerializer, EnquirySerializer
 
 class PublicList(generics.ListAPIView):
@@ -26,8 +27,5 @@ class AccommodationList(PublicList):
 class ExperienceList(PublicList):
     queryset=Experience.objects.filter(is_published=True,branch__is_public=True,branch__business__status='approved').select_related('branch','branch__business'); serializer_class=ExperienceSerializer; search_fields=['title','description','branch__locality']
 class EnquiryCreate(generics.CreateAPIView):
-    serializer_class=EnquirySerializer; permission_classes=[AllowAny]
-    def perform_create(self,serializer):
-        try: branch=Branch.objects.get(pk=self.request.data.get('branch'),is_public=True,business__status='approved')
-        except Branch.DoesNotExist: from rest_framework.exceptions import ValidationError; raise ValidationError({'branch':'Choose an available business branch.'})
-        serializer.save(branch=branch)
+    serializer_class=EnquirySerializer; permission_classes=[AllowAny]; throttle_classes=[ScopedRateThrottle]; throttle_scope='enquiry'
+    def perform_create(self,serializer): serializer.save()

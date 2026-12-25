@@ -6,11 +6,12 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.throttling import ScopedRateThrottle
 from .models import Trip, TripDay, TripItem
 from .serializers import TripSerializer, TripItemSerializer
 
 class TripCollection(APIView):
-    permission_classes=[AllowAny]
+    permission_classes=[AllowAny]; throttle_classes=[ScopedRateThrottle]; throttle_scope='trip-create'
     def post(self,request):
         title=request.data.get('title') or 'My Malawi trip'
         if not isinstance(title,str) or not title.strip() or len(title)>140: return Response({'title':'Enter a trip title of up to 140 characters.'},status=400)
@@ -18,8 +19,7 @@ class TripCollection(APIView):
         TripDay.objects.create(trip=trip,day_number=1)
         payload=TripSerializer(trip).data
         if trip.owner_id is None:
-            token=secrets.token_urlsafe(32)
-            trip.guest_token_hash=make_password(token); trip.save(update_fields=['guest_token_hash'])
+            token=secrets.token_urlsafe(32); trip.guest_token_hash=make_password(token); trip.save(update_fields=['guest_token_hash'])
             payload={**payload,'guest_access_token':token}
         return Response(payload,status=status.HTTP_201_CREATED)
 
@@ -37,13 +37,20 @@ class TripDetail(APIView):
     def delete(self,request,trip_id):
         trip=self.get_trip(request,trip_id); trip.delete(); return Response(status=status.HTTP_204_NO_CONTENT)
 
+class TripDayCollection(APIView):
+    permission_classes=[AllowAny]
+    def post(self,request,trip_id):
+        trip=TripDetail().get_trip(request,trip_id)
+        day_number=trip.days.count()+1
+        day=TripDay.objects.create(trip=trip,day_number=day_number,date=request.data.get('date') or None,notes=str(request.data.get('notes',''))[:500])
+        return Response({'id':day.id,'day_number':day.day_number,'date':day.date,'notes':day.notes,'items':[]},status=201)
+
 class TripItemCollection(APIView):
     permission_classes=[AllowAny]
     def post(self,request,trip_id):
         trip=TripDetail().get_trip(request,trip_id)
-        day_number=request.data.get('day_number',1)
-        try: day=trip.days.get(day_number=day_number)
-        except TripDay.DoesNotExist: return Response({'day_number':'That day does not exist.'},status=400)
+        try: day=trip.days.get(day_number=int(request.data.get('day_number',1)))
+        except (TripDay.DoesNotExist,ValueError,TypeError): return Response({'day_number':'Choose a valid day in this trip.'},status=400)
         serializer=TripItemSerializer(data=request.data); serializer.is_valid(raise_exception=True); item=serializer.save(day=day)
         return Response(TripItemSerializer(item).data,status=201)
     def delete(self,request,trip_id,item_id):
