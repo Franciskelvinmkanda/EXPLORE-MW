@@ -8,6 +8,8 @@ from .models import (
     Business,
     BusinessLocation,
     Destination,
+    DestinationImage,
+    DestinationSource,
     District,
     ExperienceProfile,
     Region,
@@ -404,3 +406,67 @@ def test_destination_search_ignores_whitespace_only_query(public_catalog):
 
     assert response.status_code == 200
     assert response.data["count"] == 1
+
+
+
+@pytest.mark.django_db
+def test_destination_detail_includes_sources_and_only_approved_images(public_catalog):
+    _, _, destination, _, _ = public_catalog
+    DestinationSource.objects.create(
+        destination=destination,
+        source_type=DestinationSource.SourceType.OFFICIAL_TOURISM,
+        title="Lake Malawi National Park",
+        publisher="Malawi Tourism",
+        url="https://www.malawitourism.com/regions/south-malawi/lake-malawi-national-park/",
+    )
+    DestinationImage.objects.create(
+        destination=destination,
+        image_url="https://commons.wikimedia.org/wiki/Special:FilePath/example.jpg",
+        source_url="https://commons.wikimedia.org/wiki/File:example.jpg",
+        creator="Photographer",
+        license_name="CC BY-SA 4.0",
+        license_url="https://creativecommons.org/licenses/by-sa/4.0/",
+        attribution_text="Photographer, CC BY-SA 4.0",
+        alt_text="Lake Malawi at Cape Maclear",
+        is_cover=True,
+        is_approved=True,
+    )
+    DestinationImage.objects.create(
+        destination=destination,
+        image_url="https://images.example.com/unreviewed.jpg",
+        source_url="https://commons.wikimedia.org/wiki/File:unreviewed.jpg",
+        creator="Photographer",
+        license_name="CC BY 4.0",
+        license_url="https://creativecommons.org/licenses/by/4.0/",
+        attribution_text="Photographer, CC BY 4.0",
+        alt_text="Unreviewed image",
+        is_approved=False,
+    )
+
+    response = APIClient().get(f"/api/v1/catalog/destinations/{destination.pk}/")
+
+    assert response.status_code == 200
+    assert len(response.data["sources"]) == 1
+    assert response.data["sources"][0]["publisher"] == "Malawi Tourism"
+    assert len(response.data["images"]) == 1
+    assert response.data["images"][0]["creator"] == "Photographer"
+    assert response.data["images"][0]["is_cover"] is True
+
+
+@pytest.mark.django_db
+def test_destination_seed_command_is_idempotent():
+    from django.core.management import call_command
+
+    call_command("seed_malawi_destinations")
+    first_destinations = Destination.objects.count()
+    first_sources = DestinationSource.objects.count()
+    first_images = DestinationImage.objects.count()
+
+    call_command("seed_malawi_destinations")
+
+    assert Destination.objects.count() == first_destinations == 8
+    assert DestinationSource.objects.count() == first_sources == 16
+    assert DestinationImage.objects.count() == first_images == 8
+    assert Destination.objects.filter(
+        status=Destination.PublicationStatus.DRAFT
+    ).count() == 8

@@ -5,6 +5,8 @@ from .models import (
     Business,
     BusinessLocation,
     Destination,
+    DestinationImage,
+    DestinationSource,
     District,
     ExperienceProfile,
     Region,
@@ -25,21 +27,31 @@ class DistrictSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "slug", "description", "region")
 
 
+class DestinationSourceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DestinationSource
+        fields = ("id", "source_type", "title", "publisher", "url", "created_at")
+
+
+class DestinationImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DestinationImage
+        fields = (
+            "id", "image_url", "source_url", "creator", "license_name",
+            "license_url", "attribution_text", "alt_text", "is_cover", "sort_order",
+        )
+
+
 class DestinationSerializer(serializers.ModelSerializer):
     district = DistrictSerializer(read_only=True)
+    sources = DestinationSourceSerializer(many=True, read_only=True)
+    images = DestinationImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = Destination
         fields = (
-            "id",
-            "name",
-            "slug",
-            "summary",
-            "description",
-            "latitude",
-            "longitude",
-            "is_featured",
-            "district",
+            "id", "name", "slug", "summary", "description", "latitude",
+            "longitude", "is_featured", "district", "sources", "images",
         )
 
 
@@ -49,16 +61,8 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = BusinessLocation
         fields = (
-            "id",
-            "name",
-            "slug",
-            "address",
-            "latitude",
-            "longitude",
-            "public_email",
-            "public_phone",
-            "is_primary",
-            "district",
+            "id", "name", "slug", "address", "latitude", "longitude",
+            "public_email", "public_phone", "is_primary", "district",
         )
 
 
@@ -68,16 +72,8 @@ class BusinessSerializer(serializers.ModelSerializer):
     class Meta:
         model = Business
         fields = (
-            "id",
-            "name",
-            "slug",
-            "category",
-            "description",
-            "public_email",
-            "public_phone",
-            "website_url",
-            "booking_url",
-            "locations",
+            "id", "name", "slug", "category", "description", "public_email",
+            "public_phone", "website_url", "booking_url", "locations",
         )
 
 
@@ -90,18 +86,9 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = BusinessLocation
         fields = (
-            "id",
-            "name",
-            "slug",
-            "address",
-            "latitude",
-            "longitude",
-            "public_email",
-            "public_phone",
-            "district",
-            "business_name",
-            "business_slug",
-            "business_category",
+            "id", "name", "slug", "address", "latitude", "longitude",
+            "public_email", "public_phone", "district", "business_name",
+            "business_slug", "business_category",
         )
 
 
@@ -111,14 +98,8 @@ class AccommodationProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = AccommodationProfile
         fields = (
-            "id",
-            "location",
-            "accommodation_type",
-            "check_in_time",
-            "check_out_time",
-            "room_count",
-            "amenities",
-            "accessibility_info",
+            "id", "location", "accommodation_type", "check_in_time",
+            "check_out_time", "room_count", "amenities", "accessibility_info",
         )
 
 
@@ -128,17 +109,9 @@ class ExperienceProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = ExperienceProfile
         fields = (
-            "id",
-            "location",
-            "experience_type",
-            "duration_minutes",
-            "minimum_participants",
-            "maximum_participants",
-            "minimum_age",
-            "starting_price",
-            "price_currency",
-            "what_to_bring",
-            "included",
+            "id", "location", "experience_type", "duration_minutes",
+            "minimum_participants", "maximum_participants", "minimum_age",
+            "starting_price", "price_currency", "what_to_bring", "included",
             "accessibility_info",
         )
 
@@ -147,44 +120,22 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
     class Meta:
         model = Business
         fields = (
-            "id",
-            "name",
-            "slug",
-            "category",
-            "description",
-            "public_email",
-            "public_phone",
-            "website_url",
-            "booking_url",
-            "created_at",
-            "updated_at",
+            "id", "name", "slug", "category", "description", "public_email",
+            "public_phone", "website_url", "booking_url", "created_at", "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
 
 
 class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
-    business = serializers.PrimaryKeyRelatedField(
-        queryset=Business.objects.all(),
-    )
+    business = serializers.PrimaryKeyRelatedField(queryset=Business.objects.all())
     district_name = serializers.CharField(source="district.name", read_only=True)
 
     class Meta:
         model = BusinessLocation
         fields = (
-            "id",
-            "business",
-            "district",
-            "district_name",
-            "name",
-            "slug",
-            "address",
-            "latitude",
-            "longitude",
-            "public_email",
-            "public_phone",
-            "is_primary",
-            "created_at",
-            "updated_at",
+            "id", "business", "district", "district_name", "name", "slug",
+            "address", "latitude", "longitude", "public_email", "public_phone",
+            "is_primary", "created_at", "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
 

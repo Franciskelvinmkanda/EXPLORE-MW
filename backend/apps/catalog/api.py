@@ -7,6 +7,7 @@ from .models import (
     Business,
     BusinessLocation,
     Destination,
+    DestinationImage,
     District,
     ExperienceProfile,
     Region,
@@ -53,7 +54,15 @@ class DestinationViewSet(PublicReadOnlyViewSet):
         status=Destination.PublicationStatus.PUBLISHED,
         district__is_published=True,
         district__region__is_published=True,
-    ).select_related("district", "district__region")
+    ).select_related("district", "district__region").prefetch_related(
+        "sources",
+        Prefetch(
+            "images",
+            queryset=DestinationImage.objects.filter(is_approved=True).order_by(
+                "sort_order", "created_at"
+            ),
+        ),
+    )
 
     def get_queryset(self):
         queryset = super().get_queryset()

@@ -1,0 +1,71 @@
+# Destination Data and Image Provenance
+
+**Status:** Initial implementation and starter import. Starter destinations remain drafts.
+
+## Destination sources
+
+Each destination can have multiple source records containing source type, title, publisher, HTTPS URL and internal editorial notes. Public API responses expose source title, publisher, URL and record timestamp. Internal notes are never exposed.
+
+The starter dataset uses Visit Malawi, Malawi Tourism Council and Malawi Tourism destination guidance. Sources support editorial review; they do not guarantee that every statement is current. Editors must check the cited pages before publication.
+
+## Images and reuse rights
+
+Each destination image stores:
+- HTTPS image URL and source page URL
+- creator or rights holder
+- licence name and licence URL
+- attribution text
+- descriptive alternative text
+- cover-image flag, approval state and display order
+
+The starter set uses Wikimedia Commons files. The licence stated on each individual file page is stored with the image. Attribution and licence details must remain available wherever an image is displayed. CC BY-SA and GFDL reuse may carry share-alike obligations.
+
+The seeded images have their source and licence metadata recorded and are marked approved for image metadata review. Their parent destinations remain drafts, so neither the destinations nor their galleries are returned by the public API until the destination is published.
+
+Before production, download and validate the approved original files, generate optimised derivatives and store them in controlled object storage. Commons should not be treated as the production image CDN.
+
+## Starter dataset
+
+Run from the backend directory:
+
+`python manage.py seed_malawi_destinations`
+
+The idempotent command creates or updates eight destination records:
+- Cape Maclear, Mangochi
+- Liwonde National Park, Machinga
+- Mount Mulanje, Mulanje
+- Nyika National Park, Rumphi (the park extends into Chitipa and Karonga)
+- Zomba Plateau, Zomba
+- Majete Wildlife Reserve, Chikwawa
+- Nkhata Bay, Nkhata Bay
+- Likoma Island, Likoma
+
+It also creates two source records and one credited cover image per destination. It does not publish destinations, mark them featured or add unverified coordinates. The district is a catalogue anchor; protected areas may span more than one district.
+
+## Editorial workflow
+
+1. Run the seed command in development.
+2. Review destination name, district, summary and description against source pages.
+3. Check that the image depicts the named destination.
+4. Recheck the file page, creator and licence before production reuse.
+5. Confirm alt text and visible attribution.
+6. Publish only after factual and image review.
+
+## API fields
+
+Destination responses include:
+- `sources`: source type, title, publisher, URL and record timestamp
+- `images`: approved image URL, source URL, creator, licence, attribution, alt text, cover flag and sort order
+
+Unapproved images and internal source notes are excluded from public responses. Draft and archived destinations remain hidden.
+
+## Source register
+
+- Visit Malawi, Scenery: https://visitmalawi.mw/scenery/
+- Visit Malawi, Top Destinations: https://visitmalawi.mw/top-destinations/
+- Visit Malawi, Southern Region: https://visitmalawi.mw/southern-region/
+- Malawi Tourism Council, Best Places to Visit: https://mtc.mw/best-places-to-visit/
+- Malawi Tourism, First-timers Guide: https://www.malawitourism.com/news-blogs/a-first-timers-guide-to-malawi/
+- Malawi Tourism, Lake Malawi National Park: https://www.malawitourism.com/regions/south-malawi/lake-malawi-national-park/
+
+The individual image file pages are stored in each image record's `source_url` field and control the creator and licence metadata.

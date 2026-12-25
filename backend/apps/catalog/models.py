@@ -305,3 +305,87 @@ class ExperienceProfile(TimestampedModel):
 
     def __str__(self):
         return f"{self.location.name} experience"
+
+
+
+class DestinationSource(TimestampedModel):
+    class SourceType(models.TextChoices):
+        OFFICIAL_TOURISM = "official_tourism", "Official tourism source"
+        TOURISM_COUNCIL = "tourism_council", "Tourism council or industry source"
+        CONSERVATION = "conservation", "Conservation organisation"
+        HERITAGE = "heritage", "Heritage organisation"
+        OTHER = "other", "Other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    destination = models.ForeignKey(
+        Destination, on_delete=models.CASCADE, related_name="sources"
+    )
+    source_type = models.CharField(max_length=24, choices=SourceType.choices)
+    title = models.CharField(max_length=240)
+    publisher = models.CharField(max_length=180)
+    url = models.URLField(max_length=500)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["publisher", "title"]  # noqa: RUF012
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=["destination", "url"],
+                name="catalog_unique_destination_source_url",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.url and not self.url.startswith("https://"):
+            raise ValidationError({"url": "Source URLs must use HTTPS."})
+
+    def __str__(self):
+        return f"{self.publisher}: {self.title}"
+
+
+class DestinationImage(TimestampedModel):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    destination = models.ForeignKey(
+        Destination, on_delete=models.CASCADE, related_name="images"
+    )
+    image_url = models.URLField(max_length=1000)
+    source_url = models.URLField(max_length=500)
+    creator = models.CharField(max_length=180)
+    license_name = models.CharField(max_length=120)
+    license_url = models.URLField(max_length=500)
+    attribution_text = models.CharField(max_length=500)
+    alt_text = models.CharField(max_length=240)
+    is_cover = models.BooleanField(default=False)
+    is_approved = models.BooleanField(default=False)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "created_at"]  # noqa: RUF012
+        constraints = [  # noqa: RUF012
+            models.UniqueConstraint(
+                fields=["destination", "image_url"],
+                name="catalog_unique_destination_image_url",
+            ),
+            models.UniqueConstraint(
+                fields=["destination"],
+                condition=Q(is_cover=True),
+                name="catalog_one_cover_image_per_destination",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        for field in ("image_url", "source_url", "license_url"):
+            value = getattr(self, field)
+            if value and not value.startswith("https://"):
+                errors[field] = "Image and license URLs must use HTTPS."
+        for field in ("creator", "license_name", "attribution_text", "alt_text"):
+            if not getattr(self, field).strip():
+                errors[field] = "This field is required for image reuse and accessibility."
+        if errors:
+            raise ValidationError(errors)
+
+    def __str__(self):
+        return f"{self.destination.name} image by {self.creator}"
