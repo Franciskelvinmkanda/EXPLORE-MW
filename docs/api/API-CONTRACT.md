@@ -632,3 +632,19 @@ For each group: implement models/serializers/views/permissions, add tests, docum
 - [ ] Automated test expectations are included in engineering tasks.
 
 **Implementation status:** Not implemented. This document defines the proposed API contract only.
+
+
+## 12. Implemented public accommodation and experience catalogue
+
+The following read-only endpoints are implemented in the backend foundation branch:
+
+| Endpoint | Purpose | Supported filters |
+|---|---|---|
+| `GET /api/v1/catalog/accommodations/` | Published accommodation profiles | `district`, `region`, `type` |
+| `GET /api/v1/catalog/accommodations/{id}/` | One published accommodation profile | UUID detail lookup |
+| `GET /api/v1/catalog/experiences/` | Published experience profiles | `district`, `region`, `type` |
+| `GET /api/v1/catalog/experiences/{id}/` | One published experience profile | UUID detail lookup |
+
+A profile is publicly visible only when its business is approved, its business category matches the profile type, its branch is published and its district and region are published. The API does not imply live availability, confirmed pricing or booking capability.
+
+Accommodation fields include accommodation type, optional check-in/check-out times, room count, amenities and accessibility information. Experience fields include type, duration, participant limits, minimum age, optional starting price/currency, inclusions, preparation information and accessibility information. Missing commercial or operational information remains blank rather than being invented.
