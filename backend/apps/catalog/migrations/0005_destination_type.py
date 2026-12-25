@@ -2,9 +2,9 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    dependencies = [("catalog", "0004_destination_sources_and_images")]
+    dependencies = [  # noqa: RUF012("catalog", "0004_destination_sources_and_images")]
 
-    operations = [
+    operations = [  # noqa: RUF012
         migrations.AddField(
             model_name="destination",
             name="destination_type",
