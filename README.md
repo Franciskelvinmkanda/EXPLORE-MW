@@ -95,7 +95,7 @@ Optional repository variables:
 
 ### Django API
 
-Django is not deployed inside the static-assets Worker. Deploy `backend/` to a Python container host that supports Django and PostgreSQL. Set `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`. Configure the frontend and API on the same site/domain family for secure session cookies.
+Django is not run inside the Cloudflare Worker. The Worker proxies same-origin `/api/*` requests to the Django API host, preserving the session-cookie and CSRF flow. Deploy `backend/` to a Python container host that supports Django and PostgreSQL, then set the Worker `API_ORIGIN` variable to that host. Set `DATABASE_URL`, `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`. Configure the frontend and API on the same site/domain family for secure session cookies.
 
 Do not deploy the public frontend until the API origin, CORS/CSRF origins, database and required secrets are configured and the production smoke tests pass.
 
