@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import (\n    AccommodationProfile,\n    Business,\n    BusinessLocation,\n    Destination,\n    District,\n    ExperienceProfile,\n    Region,\n)
+from .models import (
+    AccommodationProfile,
+    Business,
+    BusinessLocation,
+    Destination,
+    District,
+    ExperienceProfile,
+    Region,
+)
 
 
 @admin.register(Region)
