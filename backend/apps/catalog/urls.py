@@ -1,0 +1,3 @@
+from django.urls import path
+from .views import RegionList,DistrictList,DestinationList,DestinationDetail,AccommodationList,ExperienceList,EnquiryCreate
+urlpatterns=[path('regions/',RegionList.as_view()),path('districts/',DistrictList.as_view()),path('destinations/',DestinationList.as_view()),path('destinations/<slug:slug>/',DestinationDetail.as_view()),path('accommodation/',AccommodationList.as_view()),path('experiences/',ExperienceList.as_view()),path('enquiries/',EnquiryCreate.as_view())]
