@@ -1,4 +1,5 @@
-import {describe,expect,it,vi} from 'vitest'; import {fireEvent,render,screen} from '@testing-library/react';
+import {afterEach,describe,expect,it,vi} from 'vitest'; import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+afterEach(cleanup);
 vi.mock('react-leaflet',()=>({MapContainer:({children}:any)=><div>{children}</div>,TileLayer:()=>null,CircleMarker:({children}:any)=><div>{children}</div>,Popup:({children}:any)=><span>{children}</span>}));
 vi.mock('./api',()=>({api:vi.fn(async(path:string)=>{if(path==='/auth/me/')throw new Error('Not signed in');return []})}));
 import App from './App';

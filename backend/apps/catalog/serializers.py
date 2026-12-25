@@ -1,13 +1,12 @@
 from rest_framework import serializers
-from .models import Destination, Region, District, Branch, Accommodation, Experience, Enquiry, Guide
+from .models import Destination, Region, District, Branch, Business, Accommodation, Experience, Enquiry, Guide
 class RegionSerializer(serializers.ModelSerializer):
     class Meta: model=Region; fields=['name','slug']
 class DistrictSerializer(serializers.ModelSerializer):
     region=RegionSerializer(read_only=True)
     class Meta: model=District; fields=['name','slug','region']
 class DestinationSerializer(serializers.ModelSerializer):
-    region=RegionSerializer(read_only=True); district=DistrictSerializer(read_only=True)
-    latitude=serializers.SerializerMethodField(); longitude=serializers.SerializerMethodField()
+    region=RegionSerializer(read_only=True); district=DistrictSerializer(read_only=True); latitude=serializers.SerializerMethodField(); longitude=serializers.SerializerMethodField()
     class Meta: model=Destination; fields=['id','name','slug','summary','description','kind','region','district','locality','latitude','longitude','image_url','updated_at']
     def get_latitude(self,obj): return obj.latitude if obj.coordinates_verified else None
     def get_longitude(self,obj): return obj.longitude if obj.coordinates_verified else None
@@ -16,6 +15,9 @@ class BranchSerializer(serializers.ModelSerializer):
     class Meta: model=Branch; fields=['id','business_name','name','address','locality','district','latitude','longitude','phone','email','booking_url']
     def get_latitude(self,obj): return obj.latitude if obj.coordinates_verified else None
     def get_longitude(self,obj): return obj.longitude if obj.coordinates_verified else None
+class BusinessPublicSerializer(serializers.ModelSerializer):
+    branches=BranchSerializer(many=True,read_only=True)
+    class Meta: model=Business; fields=['id','name','slug','category','description','is_verified','is_premium','branches']
 class AccommodationSerializer(serializers.ModelSerializer):
     branch=BranchSerializer(read_only=True); kind_label=serializers.CharField(source='get_kind_display',read_only=True); price_amount=serializers.SerializerMethodField(); price_currency=serializers.SerializerMethodField(); price_checked_at=serializers.SerializerMethodField()
     class Meta: model=Accommodation; fields=['id','branch','kind','kind_label','amenities','price_amount','price_currency','price_checked_at']
