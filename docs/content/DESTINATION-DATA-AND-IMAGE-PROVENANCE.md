@@ -69,3 +69,12 @@ Unapproved images and internal source notes are excluded from public responses. 
 - Malawi Tourism, Lake Malawi National Park: https://www.malawitourism.com/regions/south-malawi/lake-malawi-national-park/
 
 The individual image file pages are stored in each image record's `source_url` field and control the creator and licence metadata.
+
+
+## Starter source-type mapping
+
+- Visit Malawi is recorded as `official_tourism`.
+- Malawi Tourism Council is recorded as `tourism_council`.
+- Malawi Tourism editorial guides are recorded as `other`, not as a government or tourism-council publisher.
+
+The seed command records one image for each starter destination. Image credits and licence names are preserved verbatim as reuse metadata, and the image file page remains the authority for the exact licence conditions.
