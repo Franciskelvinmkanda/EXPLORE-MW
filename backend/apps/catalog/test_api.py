@@ -291,8 +291,9 @@ def test_business_owner_cannot_change_review_status():
         },
         format="json",
     )
-    assert response.status_code == 400
-    assert not Business.objects.filter(slug="self-approved-lodge").exists()
+    assert response.status_code == 201
+    business = Business.objects.get(slug="self-approved-lodge")
+    assert business.status == Business.ReviewStatus.DRAFT
 
 
 @pytest.mark.django_db
