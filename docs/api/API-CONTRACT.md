@@ -704,3 +704,41 @@ Destination coordinates are optional, but latitude and longitude must be supplie
 The Django Admin destination workspace supports searching by destination and geographic hierarchy, filtering by publication status, region and featured status, and bulk publish/archive actions. Publishing records the publication timestamp. Archiving preserves the previous publication timestamp.
 
 These controls support catalogue data management. They do not replace the editorial source-checking and approval process. Coordinates and destination facts must still be verified before publication.
+
+
+
+## 16. Implemented destination provenance and image galleries
+
+The destination detail and list serializers now include nested `sources` and `images` collections.
+
+### Source record fields
+
+- `source_type`
+- `title`
+- `publisher`
+- `url`
+- `created_at`
+
+Internal editorial notes are not exposed publicly.
+
+### Image record fields
+
+- `image_url`
+- `source_url`
+- `creator`
+- `license_name`
+- `license_url`
+- `attribution_text`
+- `alt_text`
+- `is_cover`
+- `sort_order`
+
+The API returns approved images only. The image approval flag itself is not exposed. Draft and archived destinations remain excluded by the existing public queryset. A destination may have only one cover image. Source and image URLs must use HTTPS, and image records require creator, licence, attribution and alternative text.
+
+### Starter data
+
+Run `python manage.py seed_malawi_destinations` from the backend directory. The idempotent command loads eight Malawi destination drafts, sixteen source records and eight credited cover images. It does not publish destinations, set featured status or populate unverified coordinates.
+
+See [Destination Data and Image Provenance](../content/DESTINATION-DATA-AND-IMAGE-PROVENANCE.md) for the source register, image licensing rules and editorial review workflow.
+
+The earlier proposed endpoint sections remain proposals unless explicitly described as implemented above or in the implementation sections that follow.
