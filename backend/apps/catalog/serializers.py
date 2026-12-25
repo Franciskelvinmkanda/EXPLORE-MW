@@ -141,3 +141,68 @@ class ExperienceProfileSerializer(serializers.ModelSerializer):
             "included",
             "accessibility_info",
         )
+
+
+class OwnerBusinessSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Business
+        fields = (
+            "id",
+            "name",
+            "slug",
+            "category",
+            "description",
+            "public_email",
+            "public_phone",
+            "website_url",
+            "booking_url",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "created_at", "updated_at")
+
+
+class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
+    business = serializers.PrimaryKeyRelatedField(
+        queryset=Business.objects.all(),
+    )
+    district_name = serializers.CharField(source="district.name", read_only=True)
+
+    class Meta:
+        model = BusinessLocation
+        fields = (
+            "id",
+            "business",
+            "district",
+            "district_name",
+            "name",
+            "slug",
+            "address",
+            "latitude",
+            "longitude",
+            "public_email",
+            "public_phone",
+            "is_primary",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "created_at", "updated_at")
+
+    def validate_business(self, business):
+        user = self.context["request"].user
+        if business.owner_id != user.pk:
+            raise serializers.ValidationError(
+                "You can only add branches to a business you own."
+            )
+        return business
+
+    def validate(self, attrs):
+        business = attrs.get("business")
+        if business is None and self.instance is not None:
+            business = self.instance.business
+        if business is not None and self.instance is not None:
+            if business.pk != self.instance.business_id:
+                raise serializers.ValidationError(
+                    {"business": "A branch cannot be moved to another business."}
+                )
+        return attrs
