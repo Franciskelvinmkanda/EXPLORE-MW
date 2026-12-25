@@ -200,9 +200,12 @@ class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
         business = attrs.get("business")
         if business is None and self.instance is not None:
             business = self.instance.business
-        if business is not None and self.instance is not None:
-            if business.pk != self.instance.business_id:
-                raise serializers.ValidationError(
-                    {"business": "A branch cannot be moved to another business."}
-                )
+        if (
+            business is not None
+            and self.instance is not None
+            and business.pk != self.instance.business_id
+        ):
+            raise serializers.ValidationError(
+                {"business": "A branch cannot be moved to another business."}
+            )
         return attrs
