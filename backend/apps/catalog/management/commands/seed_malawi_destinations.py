@@ -1,8 +1,5 @@
 from urllib.parse import quote
 
-from django.core.management.base import BaseCommand
-from django.utils.text import slugify
-
 from apps.catalog.models import (
     Destination,
     DestinationImage,
@@ -10,6 +7,8 @@ from apps.catalog.models import (
     District,
     Region,
 )
+from django.core.management.base import BaseCommand
+from django.utils.text import slugify
 
 
 VISIT_SCENERY = "https://visitmalawi.mw/scenery/"
@@ -34,7 +33,7 @@ STARTER_DESTINATIONS = [
         ),
         "sources": [
             (VISIT_SCENERY, "Scenery", "Visit Malawi", "official_tourism"),
-            (LAKE_PARK, "Lake Malawi National Park", "Malawi Tourism", "tourism_council"),
+            (LAKE_PARK, "Lake Malawi National Park", "Malawi Tourism", "other"),
         ],
         "image": (
             "Sunset at Cape Macclear (Malawi).jpg", "Hans Hillewaert",
@@ -154,7 +153,7 @@ STARTER_DESTINATIONS = [
             "Lake Malawi's shoreline and lake-based travel experiences."
         ),
         "sources": [
-            (MALAWI_GUIDE, "A first-timers guide to Malawi", "Malawi Tourism", "tourism_council"),
+            (MALAWI_GUIDE, "A first-timers guide to Malawi", "Malawi Tourism", "other"),
             (VISIT_SCENERY, "Scenery", "Visit Malawi", "official_tourism"),
         ],
         "image": (
