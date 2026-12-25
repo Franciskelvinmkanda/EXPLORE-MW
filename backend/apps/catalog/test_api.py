@@ -368,4 +368,4 @@ def test_business_owner_cannot_create_branch_for_another_owner():
 @pytest.mark.django_db
 def test_anonymous_user_cannot_access_owner_management_endpoints():
     response = APIClient().get("/api/v1/catalog/my/businesses/")
-    assert response.status_code == 401
+    assert response.status_code == 403
