@@ -20,6 +20,10 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         district__region__slug="southern-region"
     ).count() == 21
     assert not Destination.objects.exclude(status="draft").exists()
+    lake_chilwa = Destination.objects.get(slug="lake-chilwa")
+    assert str(lake_chilwa.latitude) == "-15.300000"
+    assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
+    assert "not a public access point" in lake_chilwa.access_notes
     chongoni = Destination.objects.get(slug="chongoni-rock-art-area")
     assert str(chongoni.latitude) == "-14.218521"
     assert str(chongoni.longitude) == "34.207074"

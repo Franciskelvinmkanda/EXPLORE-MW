@@ -8,7 +8,7 @@ Every destination has a controlled `destination_type`: nature, wildlife, lakesho
 
 Run from the backend directory: `python manage.py seed_malawi_destinations`.
 
-The idempotent command creates or updates **43 destination records** across all three regions, with **77 source records** and **27 credited cover images**. Records remain drafts and have no coordinates unless verified.
+The idempotent command creates or updates **43 destination records** across all three regions, with **81 source records** and **27 credited cover images**. Records remain drafts and have no coordinates unless verified.
 
 ### Northern Region (12)
 - Nyika National Park
@@ -125,3 +125,9 @@ Verified or source-attributed visitor notes added to the seed include:
 - **Liwonde, Majete and Nkhotakota:** official African Parks pages provide park context and contact routes. The catalogue instructs visitors to confirm entry, accommodation and activities with the park before travel. Sources: https://www.africanparks.org/the-parks/liwonde, https://www.africanparks.org/the-parks/majete, https://www.africanparks.org/the-parks/nkhotakota
 
 Mount Mulanje, Nyika and Zomba Plateau carry practical preparation notes based on official tourism guidance. No invented admission prices, exact journey times, opening hours or fixed visit durations have been added.
+
+Additional mapped and contact-source records:
+- **Lake Chilwa:** Malawi's UNESCO Tentative List entry provides a wetland reference coordinate of -15.3000, 35.7000 and identifies the wetland across Machinga, Phalombe and Zomba. The coordinate is explicitly not a visitor access point. Source: https://whc.unesco.org/en/tentativelists/6906/
+- **Liwonde National Park:** official African Parks visitor contact page: https://www.africanparks.org/the-parks/liwonde/contact
+- **Majete Wildlife Reserve:** official African Parks visitor contact page: https://www.africanparks.org/the-parks/majete/contact
+- **Nkhotakota Wildlife Reserve:** official African Parks visitor contact page: https://www.africanparks.org/the-parks/nkhotakota/contact

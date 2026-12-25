@@ -61,6 +61,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
+            ["https://www.africanparks.org/the-parks/liwonde/contact","Liwonde visitor contact","African Parks","conservation"],
         ],
         "image": (
             "Liwonde-Park.jpg", "Dr. Ferdinand Groeger",
@@ -151,6 +152,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            ["https://www.africanparks.org/the-parks/majete/contact","Majete visitor contact","African Parks","conservation"],
         ],
         "image": (
             "Majete wildlife reserve.jpg", "David Davies", "CC BY-SA 2.0",
@@ -325,6 +327,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+            ["https://www.africanparks.org/the-parks/nkhotakota/contact","Nkhotakota visitor contact","African Parks","conservation"],
         ],
         "image": (
             "Nkhotakota Wildlife Reserve, Malawi (2499240070).jpg",
@@ -480,9 +483,17 @@ STARTER_DESTINATIONS = [
             "It is a significant wetland landscape with ecological and "
             "birdlife interest."
         ),
+        "latitude": "-15.300000",
+        "longitude": "35.700000",
+        "coordinate_source_url": "https://whc.unesco.org/en/tentativelists/6906/",
+        "coordinate_note": "Reference coordinate in Malawi's UNESCO Tentative List entry for the Lake Chilwa wetland, not a visitor entrance or boat launch.",
+        "visitor_information": "Lake Chilwa is a shallow closed-basin wetland in southern Malawi. Malawi's UNESCO Tentative List entry describes open water, marshes, Typha swamps, floodplains and surrounding cultivated areas across Machinga, Phalombe and Zomba districts.",
+        "access_notes": "The coordinate is a wetland reference point, not a public access point. Confirm a suitable local access location and community arrangements before visiting. Water levels and wetland conditions vary.",
+        "access_status": "confirm_before_visit",
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+            ["https://whc.unesco.org/en/tentativelists/6906/","Lake Chilwa Wetland tentative list entry","UNESCO World Heritage Centre","heritage"],
         ],
         "image": (
             "Chilwa.jpg", "NASA", "Public domain",
