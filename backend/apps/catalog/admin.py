@@ -64,6 +64,8 @@ class DestinationAdmin(admin.ModelAdmin):
         "status",
         "is_featured",
         "published_at",
+        "access_status",
+        "opening_hours",
         "updated_at",
     )
     list_filter = ("status", "destination_type", "is_featured", "district__region")
@@ -72,11 +74,20 @@ class DestinationAdmin(admin.ModelAdmin):
         "slug",
         "summary",
         "description",
+        "visitor_information",
+        "access_notes",
         "district__name",
         "district__region__name",
     )
     list_select_related = ("district", "district__region")
     readonly_fields = ("created_at", "updated_at", "published_at")
+    fieldsets = (
+        ("Catalogue content", {"fields": ("district", "name", "slug", "destination_type", "summary", "description")}),
+        ("Visitor information", {"fields": ("visitor_information", "access_status", "access_notes", "opening_hours", "best_visit_period", "suggested_duration_minutes")}),
+        ("Map location and provenance", {"fields": ("latitude", "longitude", "coordinate_source_url", "coordinate_note")}),
+        ("Publication", {"fields": ("status", "is_featured", "published_at")}),
+        ("Timestamps", {"fields": ("created_at", "updated_at")}),
+    )
     date_hierarchy = "created_at"
     actions = ("publish_selected", "archive_selected")
     inlines = (DestinationSourceInline, DestinationImageInline)

@@ -110,3 +110,18 @@ Further destination-specific heritage images added:
 - Bandawe Mission historic station: Unknown photographer, International Mission Photography Archive, Public Domain Mark 1.0. https://commons.wikimedia.org/wiki/File:%22Old_Mission_Station,_Bandawe,_Livingstonia%22,_Malawi,_ca.1910_(imp-cswc-GB-237-CSWC47-LS4-1-003).jpg
 - Independence Arch, Blantyre: Wandumi, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Independence_Arch,_Blantyre.jpg
 - Mua Mission: Moongateclimber, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Mua_mission_malawi.jpg
+
+
+## Visitor information, access and map data
+
+Visitor information is deliberately incomplete where authoritative current details were not available. Blank opening hours, fees, visit duration and best-season fields mean **not verified**, not that a site is closed or free. Editors must confirm operational details with the responsible museum, park authority, local guide association or recognised custodians before publication.
+
+Verified or source-attributed visitor notes added to the seed include:
+- **Chongoni Rock-Art Area:** UNESCO lists the property reference coordinates as 14°13′06.675″S, 34°12′25.466″E. The stored decimal point is -14.218521, 34.207074. This represents the UNESCO property reference point, not an entrance. Malawi Tourism reports no visitor facilities or reception and recommends seeking local guidance. UNESCO notes that some sites are active ceremonial places and that formal access arrangements with traditional leaders and the Department of Forestry are important. Treat visits as permission-led and never assume unrestricted public access. Sources: https://whc.unesco.org/en/list/476/maps and https://www.malawitourism.com/regions/central-malawi/chongoni-rock-art/
+- **Kungoni Centre / Chamare Museum:** the centre publishes Monday–Saturday 08:00–16:00, closed Sunday, with special arrangements possible by email; groups and cultural-course visitors should be arranged in advance. Confirm public and church holiday hours. Source: https://kungoni.org/location-contact.html
+- **Culture & Museum Centre Karonga:** the centre publishes Monday–Saturday 08:30–17:00 and Sunday 13:00–17:00. Confirm directly before travel. Source: https://www.warmheartofmalawi.org/
+- **Chichiri Museum:** a Malawi Embassy cultural guide publishes 08:00–16:00 daily. This is secondary, not a live museum notice, so the catalogue explicitly tells visitors to confirm with the Department of Museums and Monuments. Source: https://www.malawiembassy.de/.cm4all/uproc.php/0/Experience%20the%20Cultural%20Heritage.pdf?_=18a9842bbec&cdp=a
+- **Zomba War Memorial:** Visit Malawi places it inside Cobbe Barracks. The catalogue flags restricted access and requires permission rather than suggesting walk-in access. Source: https://visitmalawi.mw/museums-and-monuments/
+- **Liwonde, Majete and Nkhotakota:** official African Parks pages provide park context and contact routes. The catalogue instructs visitors to confirm entry, accommodation and activities with the park before travel. Sources: https://www.africanparks.org/the-parks/liwonde, https://www.africanparks.org/the-parks/majete, https://www.africanparks.org/the-parks/nkhotakota
+
+Mount Mulanje, Nyika and Zomba Plateau carry practical preparation notes based on official tourism guidance. No invented admission prices, exact journey times, opening hours or fixed visit durations have been added.

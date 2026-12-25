@@ -91,6 +91,14 @@ class Destination(TimestampedModel):
     )
     summary = models.CharField(max_length=280, blank=True)
     description = models.TextField(blank=True)
+    visitor_information = models.TextField(blank=True)
+    access_notes = models.TextField(blank=True)
+    opening_hours = models.CharField(max_length=500, blank=True)
+    best_visit_period = models.CharField(max_length=240, blank=True)
+    suggested_duration_minutes = models.PositiveSmallIntegerField(null=True, blank=True)
+    access_status = models.CharField(max_length=24, choices=(("confirm_before_visit", "Confirm before visit"), ("scheduled_visit", "Scheduled visit required"), ("restricted", "Restricted access"), ("seasonal", "Seasonal access"), ("closed", "Closed")), default="confirm_before_visit")
+    coordinate_source_url = models.URLField(max_length=500, blank=True)
+    coordinate_note = models.CharField(max_length=300, blank=True)
     latitude = models.DecimalField(
         max_digits=9, decimal_places=6, null=True, blank=True
     )
@@ -120,6 +128,10 @@ class Destination(TimestampedModel):
                 name="catalog_destination_coordinates_pair",
             ),
             models.CheckConstraint(
+                condition=(Q(latitude__isnull=True, coordinate_source_url="") | (Q(latitude__isnull=False) & ~Q(coordinate_source_url=""))),
+                name="catalog_destination_coordinate_source",
+            ),
+            models.CheckConstraint(
                 condition=(
                     Q(latitude__isnull=True)
                     | Q(latitude__gte=-90, latitude__lte=90)
@@ -147,6 +159,10 @@ class Destination(TimestampedModel):
             )
         if self.latitude is not None and not -90 <= self.latitude <= 90:
             errors["latitude"] = "Latitude must be between -90 and 90."
+        if self.latitude is not None and not self.coordinate_source_url.startswith("https://"):
+            errors["coordinate_source_url"] = "Coordinates require an HTTPS source URL."
+        if self.coordinate_source_url and not self.coordinate_source_url.startswith("https://"):
+            errors["coordinate_source_url"] = "Coordinate source URLs must use HTTPS."
         if self.longitude is not None and not -180 <= self.longitude <= 180:
             errors["longitude"] = "Longitude must be between -180 and 180."
         if errors:

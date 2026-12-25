@@ -20,6 +20,14 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         district__region__slug="southern-region"
     ).count() == 21
     assert not Destination.objects.exclude(status="draft").exists()
+    chongoni = Destination.objects.get(slug="chongoni-rock-art-area")
+    assert str(chongoni.latitude) == "-14.218521"
+    assert str(chongoni.longitude) == "34.207074"
+    assert chongoni.coordinate_source_url == "https://whc.unesco.org/en/list/476/maps"
+    assert chongoni.access_status == "confirm_before_visit"
+    assert "127 rock-art sites" in chongoni.access_notes
+    assert Destination.objects.get(slug="zomba-war-memorial").access_status == "restricted"
+    assert Destination.objects.get(slug="kungoni-centre-of-culture-and-art").opening_hours.startswith("Monday–Saturday 08:00")
 
 
 @pytest.mark.django_db

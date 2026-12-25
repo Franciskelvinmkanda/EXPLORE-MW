@@ -56,6 +56,8 @@ STARTER_DESTINATIONS = [
             "Tourism information highlights the Shire River landscape and "
             "wildlife viewing, including boat-based experiences."
         ),
+        "visitor_information": "African Parks describes boat safaris on the Shire River, game drives and walking experiences. Park accommodation and activities are arranged through park operators.",
+        "access_notes": "Contact the park or an authorised accommodation operator to arrange entry, activities and accommodation. Wildlife activities are guided; do not enter restricted areas independently.",
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
@@ -77,6 +79,9 @@ STARTER_DESTINATIONS = [
             "Tourism sources identify the massif as a destination for hiking "
             "and outdoor exploration."
         ),
+        "visitor_information": "The massif has a network of hiking routes and mountain huts. Options range from short walks to multi-day treks. Guides and porters can be arranged at the foot of the mountain.",
+        "access_notes": "Use a qualified local guide for unfamiliar or multi-day routes. Confirm hut availability, guide arrangements, weather and route conditions before departure.",
+        "best_visit_period": "Check current mountain weather and trail conditions with local guides before choosing dates.",
         "sources": [
             (VISIT_TOP, "Top destinations", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
@@ -97,6 +102,8 @@ STARTER_DESTINATIONS = [
             "Rumphi, Chitipa and Karonga districts. Official tourism information "
             "describes plateau scenery, grasslands, forests, waterfalls and rivers."
         ),
+        "visitor_information": "The high plateau supports hiking, wildlife viewing and scenic drives. The park spans Rumphi, Chitipa and Karonga districts.",
+        "access_notes": "This is a remote highland park. Confirm road conditions, park entry arrangements, accommodation and transport with the park authority before travelling.",
         "sources": [
             (VISIT_SCENERY, "Scenery", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
@@ -117,6 +124,8 @@ STARTER_DESTINATIONS = [
             "information highlights its views and forest activities, including "
             "walking, trekking and mountain biking."
         ),
+        "visitor_information": "The plateau can be explored by road, on foot and by mountain bike. Viewpoints, forest, streams and waterfalls are among the features described by Visit Malawi.",
+        "access_notes": "Local tourism guidance recommends exploring Zomba and the plateau with a local guide. Confirm road and trail conditions before departure.",
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
@@ -137,6 +146,8 @@ STARTER_DESTINATIONS = [
             "wildlife destination. The Malawi Tourism Council highlights its "
             "safari experiences and conservation work."
         ),
+        "visitor_information": "African Parks describes Majete as a restored wildlife reserve with guided safari and community tourism experiences.",
+        "access_notes": "Contact the reserve before travel to confirm entry, accommodation, activity availability and current road conditions.",
         "sources": [
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
@@ -287,6 +298,8 @@ STARTER_DESTINATIONS = [
             "Malawi, with miombo woodland, open grassland and wildlife "
             "viewing opportunities."
         ),
+        "visitor_information": "The park contains woodland and grassland habitats with wildlife viewing and birdwatching opportunities.",
+        "access_notes": "Confirm park entry, accommodation, road conditions and available facilities before travelling. Services may be more limited than at major southern safari destinations.",
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
@@ -307,6 +320,8 @@ STARTER_DESTINATIONS = [
             "area known for miombo woodland and the Bua River landscape. "
             "Tourism sources describe its wildlife and conservation value."
         ),
+        "visitor_information": "The reserve protects a large miombo woodland and river-valley landscape. Tourism is developing alongside conservation and community programmes.",
+        "access_notes": "Contact African Parks directly before travel to confirm visitor access, accommodation, transport and available activities.",
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
@@ -328,6 +343,13 @@ STARTER_DESTINATIONS = [
             "near Dedza. It contains an important collection of rock art "
             "and is recognised as a UNESCO World Heritage Site."
         ),
+        "latitude": "-14.218521",
+        "longitude": "34.207074",
+        "coordinate_source_url": "https://whc.unesco.org/en/list/476/maps",
+        "coordinate_note": "UNESCO property reference point, not a visitor entrance or turn-by-turn navigation pin.",
+        "access_notes": "This is a dispersed landscape of 127 rock-art sites, not a single visitor attraction. Malawi Tourism reports no visitor reception or centre and advises visitors to seek local guidance. Some shelters remain active ceremonial places. Confirm permission with local custodians and the Department of Antiquities before visiting; never enter a sacred or restricted site without permission.",
+        "visitor_information": "The rock-art landscape preserves BaTwa hunter-gatherer and Chewa agriculturalist traditions and remains culturally significant. Arrange a locally knowledgeable guide before travelling to individual shelters.",
+        "access_status": "confirm_before_visit",
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
@@ -506,6 +528,8 @@ STARTER_DESTINATIONS = [
             "Mandala Manager's House, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
             "https://creativecommons.org/licenses/by-sa/3.0/", "Wandumi, CC BY-SA 3.0", "Historic Mandala Manager's House in Blantyre.",
         ),
+        "visitor_information": "Mandala House is associated with the early history of Blantyre and houses a museum collection. Visit Malawi identifies it as a key historic attraction in the city.",
+        "access_notes": "Current opening hours and admission arrangements were not confirmed in the official material reviewed. Contact the Department of Museums and Monuments before visiting.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
@@ -521,6 +545,9 @@ STARTER_DESTINATIONS = [
             "Chichiri Museum, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
             "https://creativecommons.org/licenses/by-sa/3.0/", "Wandumi, CC BY-SA 3.0", "The Chichiri Museum building in Blantyre.",
         ),
+        "opening_hours": "08:00–16:00, Monday–Sunday (published in a Malawi Embassy cultural guide; confirm directly before travel).",
+        "visitor_information": "The national museum in Blantyre presents natural history, ethnography, history and archaeology, with indoor and outdoor exhibits.",
+        "access_notes": "Opening hours are reproduced from a published embassy cultural guide and have not been independently confirmed as current. Contact the Department of Museums and Monuments before visiting, especially on public holidays.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -551,6 +578,8 @@ STARTER_DESTINATIONS = [
             "https://creativecommons.org/licenses/by-sa/3.0/", "Wandumi, CC BY-SA 3.0",
             "Independence Arch in Blantyre, Malawi.",
         ),
+        "visitor_information": "The arch in Blantyre commemorates Malawi's independence in 1964.",
+        "access_notes": "Confirm safe pedestrian access and any restrictions or event-related closures locally.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -571,6 +600,8 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "A museum exploring the people, environment and transport history of Lake Malawi.",
         "description": "The Lake Malawi Museum in Mangochi presents natural history, archaeology, ethnography and lake transport history, including displays connected with the Gwendolen gunboat.",
+        "visitor_information": "The museum's exhibition theme is the people of Lake Malawi and their environment, including natural history, archaeology, ethnography and lake transport heritage.",
+        "access_notes": "The museum is associated with the old Gymkhana Club in Mangochi. Current public opening arrangements were not confirmed in the available official material. Contact the Department of Museums and Monuments before visiting.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -581,6 +612,8 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "A restored postal rest hut interpreting early mail services.",
         "description": "The museum at Namaka interprets early postal services and foot-based mail routes between Blantyre and Zomba.",
+        "visitor_information": "The restored postal rest hut interprets early mail routes and the development of postal services in Malawi. It is located at Namaka in Chiradzulu District along the Chilembwe Highway.",
+        "access_notes": "A current public opening schedule was not found. Contact the Department of Museums and Monuments or local authorities before making a special trip.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -606,6 +639,9 @@ STARTER_DESTINATIONS = [
         "destination_type": "historical_site",
         "summary": "A memorial to East African Forces personnel who died during the Second World War.",
         "description": "The Zomba War Memorial is within the Kings African Rifles Cantonment Cemetery at Cobbe Barracks. Confirm access because the site is within a military barracks.",
+        "visitor_information": "The memorial commemorates members of the East African Forces who died in Malawi during the Second World War.",
+        "access_notes": "Visit Malawi locates the memorial inside Cobbe Barracks. This is a controlled military site. Do not attempt entry without prior permission from the relevant authorities.",
+        "access_status": "restricted",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -657,6 +693,9 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "A cultural centre and ethnographic museum at Mua Mission.",
         "description": "The Kungoni Centre at Mua Mission preserves and interprets Malawi's cultural and artistic traditions through its ethnographic museum and wood-carving collections.",
+        "opening_hours": "Monday–Saturday 08:00–16:00; closed Sunday. Public and church holiday hours should be checked.",
+        "visitor_information": "The Chamare Museum, art gallery and showroom are at Mua Mission. The centre also offers cultural courses and group visits.",
+        "access_notes": "The centre asks groups and cultural-course visitors to arrange visits in advance. Sunday visits may be arranged by email. The final approach includes a short dirt road or walk.",
         "sources": [
             ("https://www.kungoni.org/", "Kungoni Centre", "Kungoni Centre", "heritage"),
             ("https://www.malawitourism.com/regions/central-malawi/mua-mission/", "Mua Mission", "Malawi Tourism", "other"),
@@ -672,6 +711,9 @@ STARTER_DESTINATIONS = [
             "Karonga Museum.jpg", "Michaelphoya", "CC BY-SA 4.0",
             "https://creativecommons.org/licenses/by-sa/4.0/", "Michaelphoya, CC BY-SA 4.0", "The Culture and Museum Centre Karonga building.",
         ),
+        "opening_hours": "Monday–Saturday 08:30–17:00; Sunday 13:00–17:00 (hours published by the centre; confirm before travel).",
+        "visitor_information": "The From Stone Age to Democracy exhibition covers human origins and the natural and cultural history of the Karonga area, including Malawisaurus fossil material.",
+        "access_notes": "Hours are published by the centre's visitor information page. Confirm current hours, group arrangements and any holiday changes before travelling.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ("https://www.malawitourism.com/regions/north-malawi/karonga/", "Karonga", "Malawi Tourism", "other"),
@@ -688,6 +730,8 @@ STARTER_DESTINATIONS = [
             "https://creativecommons.org/licenses/by-sa/3.0/", "Michael Phoya, CC BY-SA 3.0",
             "The Stone House, built in 1903, at Livingstonia Mission.",
         ),
+        "visitor_information": "The Stone House museum at Khondowe interprets the history of the Livingstonia Mission and the life and work of Dr Robert Laws.",
+        "access_notes": "The museum is part of the Livingstonia historic mission settlement. Confirm opening arrangements and local access before travelling.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -703,6 +747,8 @@ STARTER_DESTINATIONS = [
             "https://creativecommons.org/publicdomain/mark/1.0/", "Unknown photographer, International Mission Photography Archive, Public Domain Mark 1.0",
             "Archival photograph of the old Bandawe Mission station, circa 1910.",
         ),
+        "visitor_information": "Bandawe is associated with an early phase of the Livingstonia mission before the mission moved farther north.",
+        "access_notes": "This historic site is not presented as a staffed visitor attraction. Confirm access with local custodians and community representatives before travelling.",
         "sources": [
             ("https://www.malawitourism.com/experiences/culture/", "Culture", "Malawi Tourism", "other"),
             ("https://visitmalawi.mw/northern-region/", "Northern Region", "Visit Malawi", "official_tourism"),

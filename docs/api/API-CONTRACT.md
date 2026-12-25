@@ -746,3 +746,12 @@ The earlier proposed endpoint sections remain proposals unless explicitly descri
 
 
 Allowed `source_type` values are `official_tourism`, `tourism_council`, `conservation`, `heritage` and `other`. These labels describe the publisher/source category and do not imply government endorsement. Each image record's licence and creator must be checked against its own Commons file page.
+
+
+## 17. Implemented destination visitor information and coordinate provenance
+
+Destination responses now include optional visitor information, access notes, opening-hours text, best-visit-period guidance, suggested visit duration, and an access-status label. These are editorial fields, not live operational feeds. Blank values mean the information has not been verified; the API does not infer opening hours, admission fees or availability.
+
+Coordinates are returned with their source URL and a note describing what the point represents. A destination cannot be saved with coordinates unless an HTTPS coordinate source is recorded. Broad areas and protected landscapes must not be represented as a precise visitor entrance unless the source supports that precision.
+
+The starter seed includes a UNESCO property reference point for Chongoni Rock-Art Area. It is explicitly not a visitor entrance or navigation pin. The seed also includes sourced visitor guidance for selected parks and heritage sites. Opening schedules are only populated where a published source was found and are labelled for reconfirmation. Controlled or sacred sites carry explicit access warnings.

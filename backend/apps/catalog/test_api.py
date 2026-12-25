@@ -517,3 +517,26 @@ def test_expanded_destination_seed_covers_all_regions_and_known_landmarks():
         "Central Region",
         "Southern Region",
     }
+
+
+@pytest.mark.django_db
+def test_destination_coordinates_require_a_source_url(public_catalog):
+    from django.core.exceptions import ValidationError
+    _, district, _, _, _ = public_catalog
+    destination = Destination(district=district, name="Sourced Point", slug="sourced-point", latitude="-14.218521", longitude="34.207074")
+    with pytest.raises(ValidationError):
+        destination.full_clean()
+
+
+@pytest.mark.django_db
+def test_destination_coordinates_are_returned_with_provenance(public_catalog):
+    _, district, destination, _, _ = public_catalog
+    destination.latitude = "-14.218521"
+    destination.longitude = "34.207074"
+    destination.coordinate_source_url = "https://whc.unesco.org/en/list/476/maps"
+    destination.coordinate_note = "UNESCO property reference point, not an entrance."
+    destination.save()
+    response = APIClient().get(f"/api/v1/catalog/destinations/{destination.pk}/")
+    assert response.status_code == 200
+    assert response.data["coordinate_source_url"] == destination.coordinate_source_url
+    assert response.data["coordinate_note"] == destination.coordinate_note
