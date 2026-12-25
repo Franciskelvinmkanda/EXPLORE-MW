@@ -17,9 +17,9 @@ from .serializers import (
     DestinationSerializer,
     DistrictSerializer,
     ExperienceProfileSerializer,
-    RegionSerializer,
-    OwnerBusinessSerializer,
     OwnerBusinessLocationSerializer,
+    OwnerBusinessSerializer,
+    RegionSerializer,
 )
 
 
@@ -157,7 +157,6 @@ class ExperienceProfileViewSet(PublicReadOnlyViewSet):
         if experience_type:
             queryset = queryset.filter(experience_type=experience_type)
         return queryset
-
 
 
 class OwnerBusinessViewSet(
