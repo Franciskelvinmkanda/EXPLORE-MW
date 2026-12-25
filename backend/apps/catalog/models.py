@@ -185,3 +185,84 @@ class BusinessLocation(TimestampedModel):
 
     def __str__(self):
         return f"{self.name} ({self.business.name})"
+
+
+class AccommodationProfile(TimestampedModel):
+    class AccommodationType(models.TextChoices):
+        HOTEL = "hotel", "Hotel"
+        LODGE = "lodge", "Lodge"
+        GUESTHOUSE = "guesthouse", "Guesthouse"
+        RESORT = "resort", "Resort"
+        CAMPSITE = "campsite", "Campsite"
+        HOSTEL = "hostel", "Hostel"
+        SELF_CATERING = "self_catering", "Self-catering"
+        OTHER = "other", "Other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    location = models.OneToOneField(
+        BusinessLocation,
+        on_delete=models.CASCADE,
+        related_name="accommodation_profile",
+    )
+    accommodation_type = models.CharField(
+        max_length=24,
+        choices=AccommodationType.choices,
+    )
+    check_in_time = models.TimeField(null=True, blank=True)
+    check_out_time = models.TimeField(null=True, blank=True)
+    room_count = models.PositiveSmallIntegerField(null=True, blank=True)
+    amenities = models.JSONField(default=list, blank=True)
+    accessibility_info = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["location__business__name", "location__name"]  # noqa: RUF012
+
+    def __str__(self):
+        return f"{self.location.name} accommodation"
+
+
+class ExperienceProfile(TimestampedModel):
+    class ExperienceType(models.TextChoices):
+        ADVENTURE = "adventure", "Adventure"
+        CULTURAL = "cultural", "Cultural"
+        WILDLIFE = "wildlife", "Wildlife"
+        WATER = "water", "Water"
+        HIKING = "hiking", "Hiking"
+        FOOD = "food", "Food and drink"
+        SIGHTSEEING = "sightseeing", "Sightseeing"
+        OTHER = "other", "Other"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    location = models.OneToOneField(
+        BusinessLocation,
+        on_delete=models.CASCADE,
+        related_name="experience_profile",
+    )
+    experience_type = models.CharField(
+        max_length=24,
+        choices=ExperienceType.choices,
+    )
+    duration_minutes = models.PositiveIntegerField(null=True, blank=True)
+    minimum_participants = models.PositiveSmallIntegerField(null=True, blank=True)
+    maximum_participants = models.PositiveSmallIntegerField(null=True, blank=True)
+    minimum_age = models.PositiveSmallIntegerField(null=True, blank=True)
+    starting_price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    price_currency = models.CharField(
+        max_length=3,
+        choices=(("MWK", "Malawian Kwacha"), ("USD", "US Dollar")),
+        blank=True,
+    )
+    what_to_bring = models.TextField(blank=True)
+    included = models.TextField(blank=True)
+    accessibility_info = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["location__business__name", "location__name"]  # noqa: RUF012
+
+    def __str__(self):
+        return f"{self.location.name} experience"
