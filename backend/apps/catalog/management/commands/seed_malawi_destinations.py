@@ -382,6 +382,11 @@ STARTER_DESTINATIONS = [
             "Malawi tourism sources highlight its cultural museum and "
             "wood-carving tradition."
         ),
+        "image": (
+            "Mua mission malawi.jpg", "Moongateclimber", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/", "Moongateclimber, CC BY-SA 3.0",
+            "The mission at Mua in central Malawi.",
+        ),
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
@@ -541,6 +546,11 @@ STARTER_DESTINATIONS = [
         "destination_type": "historical_site",
         "summary": "A monument commemorating Malawi's independence in 1964.",
         "description": "The Independence Arch in Blantyre commemorates Malawi's independence from Britain in 1964.",
+        "image": (
+            "Independence Arch, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/", "Wandumi, CC BY-SA 3.0",
+            "Independence Arch in Blantyre, Malawi.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -673,6 +683,11 @@ STARTER_DESTINATIONS = [
         "destination_type": "museum",
         "summary": "A museum in the former home of Livingstonia Mission founder Dr Robert Laws.",
         "description": "The Stone House Museum at Livingstonia interprets the history of the mission and early missionary activity. The building was once the home of Dr Robert Laws and is recognised as a national monument.",
+        "image": (
+            "Stone House, Livingstonia.jpg", "Michael Phoya", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/", "Michael Phoya, CC BY-SA 3.0",
+            "The Stone House, built in 1903, at Livingstonia Mission.",
+        ),
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
         ],
@@ -683,6 +698,11 @@ STARTER_DESTINATIONS = [
         "destination_type": "historical_site",
         "summary": "A lakeshore site associated with an early Livingstonia mission settlement.",
         "description": "Bandawe near Chintheche is associated with an early phase of the Livingstonia mission before it moved farther north. Confirm access with local custodians.",
+        "image": (
+            ""Old Mission Station, Bandawe, Livingstonia", Malawi, ca.1910 (imp-cswc-GB-237-CSWC47-LS4-1-003).jpg", "Unknown photographer; Centre for the Study of World Christianity collection", "Public Domain Mark 1.0",
+            "https://creativecommons.org/publicdomain/mark/1.0/", "Unknown photographer, International Mission Photography Archive, Public Domain Mark 1.0",
+            "Archival photograph of the old Bandawe Mission station, circa 1910.",
+        ),
         "sources": [
             ("https://www.malawitourism.com/experiences/culture/", "Culture", "Malawi Tourism", "other"),
             ("https://visitmalawi.mw/northern-region/", "Northern Region", "Visit Malawi", "official_tourism"),

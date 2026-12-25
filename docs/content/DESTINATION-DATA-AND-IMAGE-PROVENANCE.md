@@ -103,3 +103,10 @@ Historical material about slavery, colonialism, religious missions and political
 Additional heritage image records added in the latest catalogue update:
 - St Michael and All Angels Church, Blantyre: AndrewDressel, CC BY-SA 3.0. Source: https://commons.wikimedia.org/wiki/File:St_Michael_and_All_Angels_Church_facade,_Blantyre,_Malawi.JPG
 - Government House, Zomba: National Archives of Malawi, CC BY-SA 4.0. Source: https://commons.wikimedia.org/wiki/File:Government_House_Zomba-Nyasaland.jpg
+
+
+Further destination-specific heritage images added:
+- Livingstonia Stone House: Michael Phoya, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Stone_House,_Livingstonia.jpg
+- Bandawe Mission historic station: Unknown photographer, International Mission Photography Archive, Public Domain Mark 1.0. https://commons.wikimedia.org/wiki/File:%22Old_Mission_Station,_Bandawe,_Livingstonia%22,_Malawi,_ca.1910_(imp-cswc-GB-237-CSWC47-LS4-1-003).jpg
+- Independence Arch, Blantyre: Wandumi, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Independence_Arch,_Blantyre.jpg
+- Mua Mission: Moongateclimber, CC BY-SA 3.0. https://commons.wikimedia.org/wiki/File:Mua_mission_malawi.jpg
