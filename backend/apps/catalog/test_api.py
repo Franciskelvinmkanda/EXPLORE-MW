@@ -530,7 +530,7 @@ def test_destination_coordinates_require_a_source_url(public_catalog):
 
 @pytest.mark.django_db
 def test_destination_coordinates_are_returned_with_provenance(public_catalog):
-    _, district, destination, _, _ = public_catalog
+    _, _district, destination, _, _ = public_catalog
     destination.latitude = "-14.218521"
     destination.longitude = "34.207074"
     destination.coordinate_source_url = "https://whc.unesco.org/en/list/476/maps"
