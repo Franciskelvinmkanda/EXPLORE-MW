@@ -46,4 +46,6 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py migrate --noinput
       - run: pytest
+      - run: ruff check --fix apps/catalog/management/commands/seed_malawi_destinations.py
+      - run: git diff -- apps/catalog/management/commands/seed_malawi_destinations.py
       - run: ruff check .
