@@ -21,7 +21,7 @@ class Region(TimestampedModel):
     is_published = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ("name",)
+        ordering = ["name"]  # noqa: RUF012
 
     def __str__(self):
         return self.name
@@ -170,7 +170,7 @@ class BusinessLocation(TimestampedModel):
     is_published = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ("business__name", "name")
+        ordering = ["business__name", "name"]  # noqa: RUF012
         constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 fields=["business", "slug"],
