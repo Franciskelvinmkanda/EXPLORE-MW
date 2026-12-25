@@ -30,17 +30,40 @@ Run from the backend directory:
 
 `python manage.py seed_malawi_destinations`
 
-The idempotent command creates or updates eight destination records:
+The idempotent command now creates or updates **25 destination records** across all three regions:
+
+### Northern Region (7)
+- Nyika National Park, Rumphi (the park extends into Chitipa and Karonga)
+- Nkhata Bay, Nkhata Bay
+- Likoma Island, Likoma
+- Livingstonia, Rumphi
+- Viphya Highlands, Mzimba
+- Vwaza Marsh Wildlife Reserve, Rumphi
+- Chintheche, Nkhata Bay
+- Karonga, Karonga
+
+### Central Region (6)
+- Kasungu National Park, Kasungu
+- Nkhotakota Wildlife Reserve, Nkhotakota
+- Chongoni Rock Art Area, Dedza
+- Senga Bay, Salima
+- Dzalanyama Forest Reserve, Lilongwe
+- Mua Mission, Dedza
+
+### Southern Region (12)
 - Cape Maclear, Mangochi
 - Liwonde National Park, Machinga
 - Mount Mulanje, Mulanje
-- Nyika National Park, Rumphi (the park extends into Chitipa and Karonga)
 - Zomba Plateau, Zomba
 - Majete Wildlife Reserve, Chikwawa
-- Nkhata Bay, Nkhata Bay
-- Likoma Island, Likoma
+- Lengwe National Park, Chikwawa
+- Thyolo Tea Estates, Thyolo
+- Blantyre, Blantyre
+- Lake Chilwa, Zomba
+- Mangochi Lakeshore, Mangochi
+- Monkey Bay, Mangochi
 
-It also creates two source records and one credited cover image per destination. It does not publish destinations, mark them featured or add unverified coordinates. The district is a catalogue anchor; protected areas may span more than one district.
+The command records two regional tourism sources for each destination. It seeds credited cover images only where a destination-specific image and reuse licence have been checked; other destinations intentionally have no image record yet rather than receiving a generic or misleading photograph. The expanded set contains 17 credited images and 50 source records. It does not publish destinations, mark them featured or add unverified coordinates. The district is a catalogue anchor; protected areas may span more than one district.
 
 ## Editorial workflow
 
@@ -64,6 +87,11 @@ Unapproved images and internal source notes are excluded from public responses. 
 - Visit Malawi, Scenery: https://visitmalawi.mw/scenery/
 - Visit Malawi, Top Destinations: https://visitmalawi.mw/top-destinations/
 - Visit Malawi, Southern Region: https://visitmalawi.mw/southern-region/
+- Visit Malawi, Central Region: https://visitmalawi.mw/central-region/
+- Visit Malawi, Northern Region: https://visitmalawi.mw/northern-region/
+- Malawi Tourism, North Malawi: https://www.malawitourism.com/regions/north-malawi/
+- Malawi Tourism, Central Malawi: https://www.malawitourism.com/regions/central-malawi/
+- Malawi Tourism, South Malawi: https://www.malawitourism.com/regions/south-malawi/
 - Malawi Tourism Council, Best Places to Visit: https://mtc.mw/best-places-to-visit/
 - Malawi Tourism, First-timers Guide: https://www.malawitourism.com/news-blogs/a-first-timers-guide-to-malawi/
 - Malawi Tourism, Lake Malawi National Park: https://www.malawitourism.com/regions/south-malawi/lake-malawi-national-park/

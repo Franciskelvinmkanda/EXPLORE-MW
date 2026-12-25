@@ -464,9 +464,55 @@ def test_destination_seed_command_is_idempotent():
 
     call_command("seed_malawi_destinations")
 
-    assert Destination.objects.count() == first_destinations == 8
-    assert DestinationSource.objects.count() == first_sources == 16
-    assert DestinationImage.objects.count() == first_images == 8
+    assert Destination.objects.count() == first_destinations == 25
+    assert DestinationSource.objects.count() == first_sources == 50
+    assert DestinationImage.objects.count() == first_images == 17
     assert Destination.objects.filter(
         status=Destination.PublicationStatus.DRAFT
-    ).count() == 8
+    ).count() == 25
+
+    region_counts = {
+        region.name: region.districts.values("destinations").count()
+        for region in Region.objects.all()
+    }
+    assert region_counts == {
+        "Northern Region": 7,
+        "Central Region": 6,
+        "Southern Region": 12,
+    }
+    assert not Destination.objects.exclude(
+        status=Destination.PublicationStatus.DRAFT
+    ).exists()
+
+
+
+@pytest.mark.django_db
+def test_expanded_destination_seed_covers_all_regions_and_known_landmarks():
+    from django.core.management import call_command
+
+    call_command("seed_malawi_destinations")
+
+    expected = {
+        "livingstonia",
+        "vwaza-marsh-wildlife-reserve",
+        "chintheche",
+        "karonga",
+        "kasungu-national-park",
+        "nkhotakota-wildlife-reserve",
+        "chongoni-rock-art-area",
+        "senga-bay",
+        "dzalanyama-forest-reserve",
+        "mua-mission",
+        "lengwe-national-park",
+        "thyolo-tea-estates",
+        "blantyre",
+        "lake-chilwa",
+        "mangochi-lakeshore",
+        "monkey-bay",
+    }
+    assert expected.issubset(set(Destination.objects.values_list("slug", flat=True)))
+    assert set(Region.objects.values_list("name", flat=True)) == {
+        "Northern Region",
+        "Central Region",
+        "Southern Region",
+    }

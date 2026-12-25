@@ -17,6 +17,11 @@ VISIT_SOUTH = "https://visitmalawi.mw/southern-region/"
 MTC_BEST = "https://mtc.mw/best-places-to-visit/"
 MALAWI_GUIDE = "https://www.malawitourism.com/news-blogs/a-first-timers-guide-to-malawi/"
 LAKE_PARK = "https://www.malawitourism.com/regions/south-malawi/lake-malawi-national-park/"
+VISIT_NORTH = "https://visitmalawi.mw/northern-region/"
+VISIT_CENTRAL = "https://visitmalawi.mw/central-region/"
+MALAWI_NORTH = "https://www.malawitourism.com/regions/north-malawi/"
+MALAWI_CENTRAL = "https://www.malawitourism.com/regions/central-malawi/"
+MALAWI_SOUTH = "https://www.malawitourism.com/regions/south-malawi/"
 
 # The source district is a catalogue anchor. Some protected areas span districts.
 # Coordinates are deliberately omitted until an authoritative point is reviewed.
@@ -183,6 +188,309 @@ STARTER_DESTINATIONS = [
             "The Ilala ferry beside the shore of Likoma Island.",
         ),
     },
+
+    {
+        "name": "Livingstonia", "slug": "livingstonia",
+        "region": "Northern Region", "district": "Rumphi",
+        "summary": "A historic highland settlement overlooking Lake Malawi.",
+        "description": (
+            "Livingstonia is a historic mission settlement in the northern "
+            "highlands. Tourism information highlights its heritage buildings, "
+            "elevated setting and views over Lake Malawi."
+        ),
+        "sources": [
+            (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "The Livingstonia Mission. The manse at Livingstonia.jpg",
+            "Society of Malawi, Historical and Scientific", "CC BY-SA 4.0",
+            "https://creativecommons.org/licenses/by-sa/4.0/",
+            "Society of Malawi, Historical and Scientific, CC BY-SA 4.0",
+            "The historic manse at Livingstonia Mission.",
+        ),
+    },
+    {
+        "name": "Viphya Highlands", "slug": "viphya-highlands",
+        "region": "Northern Region", "district": "Mzimba",
+        "summary": "A forested highland plateau in northern Malawi.",
+        "description": (
+            "The Viphya Highlands form part of northern Malawi's elevated "
+            "forest landscape. Tourism sources describe opportunities for "
+            "walking, mountain biking and nature exploration."
+        ),
+        "sources": [
+            (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Viphya1.jpg", "Dr. Thomas Wagner",
+            "GNU Free Documentation License 1.2 or later",
+            "https://www.gnu.org/licenses/fdl-1.2.html",
+            "Dr. Thomas Wagner, GFDL 1.2 or later",
+            "Indigenous forest on the Viphya Plateau.",
+        ),
+    },
+    {
+        "name": "Vwaza Marsh Wildlife Reserve", "slug": "vwaza-marsh-wildlife-reserve",
+        "region": "Northern Region", "district": "Rumphi",
+        "summary": "A wetland and woodland wildlife reserve in northern Malawi.",
+        "description": (
+            "Vwaza Marsh Wildlife Reserve is a protected area in northern "
+            "Malawi. Its landscapes include marshland, open plains and the "
+            "Lake Kazuni area, supporting wildlife viewing and birdlife."
+        ),
+        "sources": [
+            (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Kazuni 1.jpg", "Dr. Thomas Wagner", "CC BY-SA 3.0",
+            "https://creativecommons.org/licenses/by-sa/3.0/",
+            "Dr. Thomas Wagner, CC BY-SA 3.0",
+            "Lake Kazuni in Vwaza Marsh Wildlife Reserve.",
+        ),
+    },
+    {
+        "name": "Chintheche", "slug": "chintheche",
+        "region": "Northern Region", "district": "Nkhata Bay",
+        "summary": "A lakeshore area known for its beaches on Lake Malawi.",
+        "description": (
+            "Chintheche is a northern lakeshore destination. Malawi tourism "
+            "guidance highlights its beaches and lakeside accommodation."
+        ),
+        "sources": [
+            (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Karonga", "slug": "karonga",
+        "region": "Northern Region", "district": "Karonga",
+        "summary": "A northern lakeshore town with archaeological and cultural heritage.",
+        "description": (
+            "Karonga is a northern Malawi town with a strong archaeological "
+            "and cultural heritage profile. Tourism sources highlight its "
+            "museum and the area's prehistoric discoveries."
+        ),
+        "sources": [
+            (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Kasungu National Park", "slug": "kasungu-national-park",
+        "region": "Central Region", "district": "Kasungu",
+        "summary": "A large protected woodland and grassland area in central Malawi.",
+        "description": (
+            "Kasungu National Park is a major protected area in central "
+            "Malawi, with miombo woodland, open grassland and wildlife "
+            "viewing opportunities."
+        ),
+        "sources": [
+            (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Buffalo herd in Kasungu National Park.jpg", "Salix Oculus",
+            "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/",
+            "Salix Oculus, CC BY-SA 4.0",
+            "A herd of buffalo in Kasungu National Park.",
+        ),
+    },
+    {
+        "name": "Nkhotakota Wildlife Reserve", "slug": "nkhotakota-wildlife-reserve",
+        "region": "Central Region", "district": "Nkhotakota",
+        "summary": "A large miombo woodland reserve crossed by the Bua River.",
+        "description": (
+            "Nkhotakota Wildlife Reserve is a central Malawi wilderness "
+            "area known for miombo woodland and the Bua River landscape. "
+            "Tourism sources describe its wildlife and conservation value."
+        ),
+        "sources": [
+            (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Nkhotakota Wildlife Reserve, Malawi (2499240070).jpg",
+            "Joachim Huber", "CC BY-SA 2.0",
+            "https://creativecommons.org/licenses/by-sa/2.0/",
+            "Joachim Huber, CC BY-SA 2.0",
+            "Landscape in Nkhotakota Wildlife Reserve.",
+        ),
+    },
+    {
+        "name": "Chongoni Rock Art Area", "slug": "chongoni-rock-art-area",
+        "region": "Central Region", "district": "Dedza",
+        "summary": "A UNESCO World Heritage landscape of ancient rock art.",
+        "description": (
+            "The Chongoni Rock Art Area lies in the forested granite hills "
+            "near Dedza. It contains an important collection of rock art "
+            "and is recognised as a UNESCO World Heritage Site."
+        ),
+        "sources": [
+            (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Chongoni rock art.jpg", "Malawi", "Public domain",
+            "https://creativecommons.org/publicdomain/mark/1.0/",
+            "Malawi, public domain",
+            "Rock painting at Mphunzi in the Chongoni Rock Art Area.",
+        ),
+    },
+    {
+        "name": "Senga Bay", "slug": "senga-bay",
+        "region": "Central Region", "district": "Salima",
+        "summary": "A popular Lake Malawi beach destination near Salima.",
+        "description": (
+            "Senga Bay is a central lakeshore destination with beaches and "
+            "lakeside accommodation. It also provides access to the Marelli "
+            "Islands in Lake Malawi National Park."
+        ),
+        "sources": [
+            (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Senga Bay Strand.JPG", "Brian Dell", "Public domain",
+            "https://creativecommons.org/publicdomain/mark/1.0/",
+            "Brian Dell, public domain",
+            "Looking northeast along the beach at Senga Bay.",
+        ),
+    },
+    {
+        "name": "Dzalanyama Forest Reserve", "slug": "dzalanyama-forest-reserve",
+        "region": "Central Region", "district": "Lilongwe",
+        "summary": "A forest reserve in the hills west of Lilongwe.",
+        "description": (
+            "Dzalanyama Forest Reserve is a natural area west of Lilongwe. "
+            "Tourism guidance identifies it as a place for nature exploration "
+            "and birdwatching."
+        ),
+        "sources": [
+            (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Mua Mission", "slug": "mua-mission",
+        "region": "Central Region", "district": "Dedza",
+        "summary": "A cultural heritage centre known for wood carving and its museum.",
+        "description": (
+            "Mua Mission is a cultural destination in the Dedza area. "
+            "Malawi tourism sources highlight its cultural museum and "
+            "wood-carving tradition."
+        ),
+        "sources": [
+            (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Lengwe National Park", "slug": "lengwe-national-park",
+        "region": "Southern Region", "district": "Chikwawa",
+        "summary": "A protected lowland park known for dry woodland and birdlife.",
+        "description": (
+            "Lengwe National Park is in the Lower Shire Valley. Tourism "
+            "information highlights its distinctive vegetation, birdlife "
+            "and wildlife viewing."
+        ),
+        "sources": [
+            (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Lengwe.jpg", "Dr. Thomas Wagner",
+            "GNU Free Documentation License 1.2 or later",
+            "https://www.gnu.org/licenses/fdl-1.2.html",
+            "Dr. Thomas Wagner, GFDL 1.2 or later",
+            "Landscape in Lengwe National Park, Malawi.",
+        ),
+    },
+    {
+        "name": "Thyolo Tea Estates", "slug": "thyolo-tea-estates",
+        "region": "Southern Region", "district": "Thyolo",
+        "summary": "A scenic tea-growing landscape in the Shire Highlands.",
+        "description": (
+            "The Thyolo area is associated with Malawi's tea-growing "
+            "landscape. Tourism sources describe the tea estates as a "
+            "distinctive part of the southern highlands scenery."
+        ),
+        "sources": [
+            (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Teeplantage bei Thyolo.jpg", "Dr. Ferdinand Groeger",
+            "GNU Free Documentation License 1.2 or later",
+            "https://www.gnu.org/licenses/fdl-1.2.html",
+            "Dr. Ferdinand Groeger, GFDL 1.2 or later",
+            "Tea plantation landscape near Thyolo.",
+        ),
+    },
+    {
+        "name": "Blantyre", "slug": "blantyre",
+        "region": "Southern Region", "district": "Blantyre",
+        "summary": "Malawi's commercial centre with historic buildings and city attractions.",
+        "description": (
+            "Blantyre is Malawi's commercial capital. Tourism sources "
+            "highlight its historic buildings, cultural attractions and "
+            "position in the southern highlands."
+        ),
+        "sources": [
+            (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Lake Chilwa", "slug": "lake-chilwa",
+        "region": "Southern Region", "district": "Zomba",
+        "summary": "A shallow inland lake and important wetland landscape.",
+        "description": (
+            "Lake Chilwa is a shallow inland lake in southern Malawi. "
+            "It is a significant wetland landscape with ecological and "
+            "birdlife interest."
+        ),
+        "sources": [
+            (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+        ],
+        "image": (
+            "Chilwa.jpg", "NASA", "Public domain",
+            "https://creativecommons.org/publicdomain/mark/1.0/",
+            "NASA, public domain",
+            "Satellite image of Lake Chilwa.",
+        ),
+    },
+    {
+        "name": "Mangochi Lakeshore", "slug": "mangochi-lakeshore",
+        "region": "Southern Region", "district": "Mangochi",
+        "summary": "A stretch of Lake Malawi shoreline with beaches and resorts.",
+        "description": (
+            "The Mangochi Lakeshore is a well-established tourism area on "
+            "the southern part of Lake Malawi, with a range of beachside "
+            "accommodation and lake activities."
+        ),
+        "sources": [
+            (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+        ],
+    },
+    {
+        "name": "Monkey Bay", "slug": "monkey-bay",
+        "region": "Southern Region", "district": "Mangochi",
+        "summary": "A Lake Malawi port town and gateway to the southern lakeshore.",
+        "description": (
+            "Monkey Bay is a port town on Lake Malawi and an important "
+            "transport point for the southern lakeshore. It is associated "
+            "with lake travel and access to nearby destinations."
+        ),
+        "sources": [
+            (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
+            (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+        ],
+    },
 ]
 
 
@@ -225,29 +533,30 @@ class Command(BaseCommand):
                 )
                 created_sources += int(was_created)
 
-            filename, creator, license_name, license_url, attribution, alt_text = item["image"]
-            encoded = quote(filename, safe="(),_-")
-            image_url = (
-                "https://commons.wikimedia.org/wiki/Special:FilePath/"
-                f"{encoded}?width=1600"
-            )
-            source_url = f"https://commons.wikimedia.org/wiki/File:{encoded}"
-            _, was_created = DestinationImage.objects.update_or_create(
-                destination=destination,
-                image_url=image_url,
-                defaults={
-                    "source_url": source_url,
-                    "creator": creator,
-                    "license_name": license_name,
-                    "license_url": license_url,
-                    "attribution_text": attribution,
-                    "alt_text": alt_text,
-                    "is_cover": True,
-                    "is_approved": True,
-                    "sort_order": 0,
-                },
-            )
-            created_images += int(was_created)
+            if image := item.get("image"):
+                filename, creator, license_name, license_url, attribution, alt_text = image
+                encoded = quote(filename, safe="(),_-")
+                image_url = (
+                    "https://commons.wikimedia.org/wiki/Special:FilePath/"
+                    f"{encoded}?width=1600"
+                )
+                source_url = f"https://commons.wikimedia.org/wiki/File:{encoded}"
+                _, was_created = DestinationImage.objects.update_or_create(
+                    destination=destination,
+                    image_url=image_url,
+                    defaults={
+                        "source_url": source_url,
+                        "creator": creator,
+                        "license_name": license_name,
+                        "license_url": license_url,
+                        "attribution_text": attribution,
+                        "alt_text": alt_text,
+                        "is_cover": True,
+                        "is_approved": True,
+                        "sort_order": 0,
+                    },
+                )
+                created_images += int(was_created)
 
         self.stdout.write(
             self.style.SUCCESS(
