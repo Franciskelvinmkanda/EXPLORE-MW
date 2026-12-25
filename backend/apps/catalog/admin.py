@@ -31,6 +31,29 @@ class DistrictAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
 
 
+class DestinationSourceInline(admin.TabularInline):
+    model = DestinationSource
+    extra = 0
+    fields = ("source_type", "title", "publisher", "url", "notes")
+
+
+class DestinationImageInline(admin.TabularInline):
+    model = DestinationImage
+    extra = 0
+    fields = (
+        "image_url",
+        "source_url",
+        "creator",
+        "license_name",
+        "license_url",
+        "attribution_text",
+        "alt_text",
+        "is_cover",
+        "is_approved",
+        "sort_order",
+    )
+
+
 @admin.register(Destination)
 class DestinationAdmin(admin.ModelAdmin):
     list_display = (
@@ -80,21 +103,6 @@ class DestinationAdmin(admin.ModelAdmin):
         self.message_user(request, f"{updated} destination(s) archived.")
 
 
-class DestinationSourceInline(admin.TabularInline):
-    model = DestinationSource
-    extra = 0
-    fields = ("source_type", "title", "publisher", "url", "notes")
-
-
-class DestinationImageInline(admin.TabularInline):
-    model = DestinationImage
-    extra = 0
-    fields = (
-        "image_url", "source_url", "creator", "license_name", "license_url",
-        "attribution_text", "alt_text", "is_cover", "is_approved", "sort_order",
-    )
-
-
 @admin.register(DestinationSource)
 class DestinationSourceAdmin(admin.ModelAdmin):
     list_display = ("title", "publisher", "destination", "source_type", "created_at")
@@ -106,7 +114,11 @@ class DestinationSourceAdmin(admin.ModelAdmin):
 @admin.register(DestinationImage)
 class DestinationImageAdmin(admin.ModelAdmin):
     list_display = (
-        "destination", "creator", "license_name", "is_cover", "is_approved",
+        "destination",
+        "creator",
+        "license_name",
+        "is_cover",
+        "is_approved",
         "updated_at",
     )
     list_filter = ("is_approved", "is_cover", "license_name")
