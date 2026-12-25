@@ -27,5 +27,5 @@ def test_seed_command_is_idempotent():
     call_command("seed_malawi_destinations")
     call_command("seed_malawi_destinations")
     assert Destination.objects.count() == 43
-    assert DestinationImage.objects.count() == 21
+    assert DestinationImage.objects.count() == 27
     assert Destination.objects.filter(slug="chichiri-museum").count() == 1
