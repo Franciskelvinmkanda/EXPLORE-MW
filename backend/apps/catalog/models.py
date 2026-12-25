@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
@@ -93,7 +94,45 @@ class Destination(TimestampedModel):
                 fields=["district", "slug"],
                 name="catalog_unique_destination_slug_per_district",
             ),
+            models.CheckConstraint(
+                condition=(
+                    Q(latitude__isnull=True, longitude__isnull=True)
+                    | Q(latitude__isnull=False, longitude__isnull=False)
+                ),
+                name="catalog_destination_coordinates_pair",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(latitude__isnull=True)
+                    | Q(latitude__gte=-90, latitude__lte=90)
+                ),
+                name="catalog_destination_latitude_range",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(longitude__isnull=True)
+                    | Q(longitude__gte=-180, longitude__lte=180)
+                ),
+                name="catalog_destination_longitude_range",
+            ),
         ]
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        if (self.latitude is None) != (self.longitude is None):
+            errors["latitude"] = (
+                "Latitude and longitude must either both be provided or both be empty."
+            )
+            errors["longitude"] = (
+                "Latitude and longitude must either both be provided or both be empty."
+            )
+        if self.latitude is not None and not -90 <= self.latitude <= 90:
+            errors["latitude"] = "Latitude must be between -90 and 90."
+        if self.longitude is not None and not -180 <= self.longitude <= 180:
+            errors["longitude"] = "Longitude must be between -180 and 180."
+        if errors:
+            raise ValidationError(errors)
 
     def __str__(self):
         return self.name

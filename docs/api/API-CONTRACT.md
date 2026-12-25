@@ -683,3 +683,24 @@ The branch collection accepts an optional `?business={uuid}` filter.
 ### Deferred work
 
 This implementation does not yet include a dedicated staff moderation queue, verification evidence workflow, accommodation/experience profile editing through the owner portal, business team members, or enquiry inbox. Those require separate permission, privacy and retention decisions before release.
+
+
+
+## 14. Implemented destination catalogue search and coordinate validation
+
+The public destination collection supports the following filters:
+
+| Parameter | Behaviour |
+|---|---|
+| `search` | Case-insensitive search across destination name, summary and description |
+| `region` | Filter by the region slug |
+| `district` | Filter by the district slug |
+| `featured` | Filter by `true` or `false` |
+
+Search terms are trimmed. An empty or whitespace-only search does not restrict results. The endpoint continues to return only published destinations whose district and region are published. Pagination remains enabled.
+
+Destination coordinates are optional, but latitude and longitude must be supplied together. Latitude must be between -90 and 90 and longitude between -180 and 180. These rules are checked by model validation and database constraints so invalid coordinates cannot be persisted through normal admin forms or direct database writes.
+
+The Django Admin destination workspace supports searching by destination and geographic hierarchy, filtering by publication status, region and featured status, and bulk publish/archive actions. Publishing records the publication timestamp. Archiving preserves the previous publication timestamp.
+
+These controls support catalogue data management. They do not replace the editorial source-checking and approval process. Coordinates and destination facts must still be verified before publication.

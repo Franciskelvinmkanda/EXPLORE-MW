@@ -83,3 +83,55 @@ def test_business_cannot_have_two_primary_locations():
             address="Zomba",
             is_primary=True,
         )
+
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("latitude", "longitude"),
+    [
+        ("-13.900000", None),
+        (None, "34.100000"),
+        ("91.000000", "34.100000"),
+        ("-13.900000", "181.000000"),
+    ],
+)
+def test_destination_rejects_incomplete_or_out_of_range_coordinates(
+    latitude, longitude
+):
+    from django.core.exceptions import ValidationError
+
+    region = Region.objects.create(name="Central Region", slug="central-region")
+    district = District.objects.create(
+        region=region,
+        name="Salima",
+        slug="salima",
+    )
+    destination = Destination(
+        district=district,
+        name="Senga Bay",
+        slug="senga-bay",
+        latitude=latitude,
+        longitude=longitude,
+    )
+
+    with pytest.raises(ValidationError):
+        destination.full_clean()
+
+
+@pytest.mark.django_db
+def test_database_rejects_destination_with_only_one_coordinate():
+    region = Region.objects.create(name="Northern Region", slug="northern-region")
+    district = District.objects.create(
+        region=region,
+        name="Nkhata Bay",
+        slug="nkhata-bay",
+    )
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        Destination.objects.create(
+            district=district,
+            name="Nkhata Bay Beach",
+            slug="nkhata-bay-beach",
+            latitude="-11.600000",
+        )

@@ -1,4 +1,4 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from rest_framework import mixins, viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
 
@@ -60,12 +60,19 @@ class DestinationViewSet(PublicReadOnlyViewSet):
         district_slug = self.request.query_params.get("district")
         region_slug = self.request.query_params.get("region")
         featured = self.request.query_params.get("featured")
+        search_term = self.request.query_params.get("search", "").strip()
         if district_slug:
             queryset = queryset.filter(district__slug=district_slug)
         if region_slug:
             queryset = queryset.filter(district__region__slug=region_slug)
         if featured in {"true", "false"}:
             queryset = queryset.filter(is_featured=(featured == "true"))
+        if search_term:
+            queryset = queryset.filter(
+                Q(name__icontains=search_term)
+                | Q(summary__icontains=search_term)
+                | Q(description__icontains=search_term)
+            )
         return queryset
 
 

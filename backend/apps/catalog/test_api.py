@@ -369,3 +369,38 @@ def test_business_owner_cannot_create_branch_for_another_owner():
 def test_anonymous_user_cannot_access_owner_management_endpoints():
     response = APIClient().get("/api/v1/catalog/my/businesses/")
     assert response.status_code == 403
+
+
+
+@pytest.mark.django_db
+def test_destination_search_matches_name_summary_and_description(public_catalog):
+    _, district, _, _, _ = public_catalog
+    Destination.objects.create(
+        district=district,
+        name="Liwonde National Park",
+        slug="liwonde-national-park",
+        summary="A wildlife destination.",
+        description="Known for safari and river experiences.",
+        status=Destination.PublicationStatus.PUBLISHED,
+    )
+
+    response = APIClient().get("/api/v1/catalog/destinations/?search=LAKE")
+
+    assert response.status_code == 200
+    assert response.data["count"] == 1
+    assert response.data["results"][0]["slug"] == "cape-maclear"
+
+    description_response = APIClient().get(
+        "/api/v1/catalog/destinations/?search=river"
+    )
+    assert description_response.status_code == 200
+    assert description_response.data["count"] == 1
+    assert description_response.data["results"][0]["slug"] == "liwonde-national-park"
+
+
+@pytest.mark.django_db
+def test_destination_search_ignores_whitespace_only_query(public_catalog):
+    response = APIClient().get("/api/v1/catalog/destinations/?search=%20%20")
+
+    assert response.status_code == 200
+    assert response.data["count"] == 1

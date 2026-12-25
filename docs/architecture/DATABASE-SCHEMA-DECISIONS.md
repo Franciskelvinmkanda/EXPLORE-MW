@@ -70,3 +70,9 @@ Public traveller reviews and star ratings are deferred. Do not include public re
 ## 5. Saved places
 
 Support destinations, BusinessLocations and Experiences. Use explicit foreign keys or a validated typed target pattern with a database constraint ensuring exactly one target is populated. Prevent duplicate saves per user/target. Guest saved places are not automatically implied by guest trip support.
+
+
+
+## 6. Destination coordinate integrity
+
+Destination coordinates are optional. When present, latitude and longitude must both be populated. Latitude is constrained to the range -90 through 90 and longitude to -180 through 180. The initial backend enforces these rules in model validation and PostgreSQL check constraints. Coordinates remain subject to source and accuracy review before a destination is published.

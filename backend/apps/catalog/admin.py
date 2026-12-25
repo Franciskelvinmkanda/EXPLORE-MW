@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import (
     AccommodationProfile,
@@ -15,21 +16,65 @@ from .models import (
 class RegionAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "is_published", "updated_at")
     list_filter = ("is_published",)
-    search_fields = ("name", "slug")
+    search_fields = ("name", "slug", "description")
+    readonly_fields = ("created_at", "updated_at")
 
 
 @admin.register(District)
 class DistrictAdmin(admin.ModelAdmin):
     list_display = ("name", "region", "is_published", "updated_at")
     list_filter = ("region", "is_published")
-    search_fields = ("name", "region__name")
+    search_fields = ("name", "slug", "region__name", "description")
+    list_select_related = ("region",)
+    readonly_fields = ("created_at", "updated_at")
 
 
 @admin.register(Destination)
 class DestinationAdmin(admin.ModelAdmin):
-    list_display = ("name", "district", "status", "is_featured", "updated_at")
+    list_display = (
+        "name",
+        "district",
+        "region_name",
+        "status",
+        "is_featured",
+        "published_at",
+        "updated_at",
+    )
     list_filter = ("status", "is_featured", "district__region")
-    search_fields = ("name", "district__name", "district__region__name")
+    search_fields = (
+        "name",
+        "slug",
+        "summary",
+        "description",
+        "district__name",
+        "district__region__name",
+    )
+    list_select_related = ("district", "district__region")
+    readonly_fields = ("created_at", "updated_at", "published_at")
+    date_hierarchy = "created_at"
+    actions = ("publish_selected", "archive_selected")
+
+    @admin.display(description="Region", ordering="district__region__name")
+    def region_name(self, obj):
+        return obj.district.region.name
+
+    @admin.action(description="Publish selected destinations")
+    def publish_selected(self, request, queryset):
+        now = timezone.now()
+        updated = queryset.update(
+            status=Destination.PublicationStatus.PUBLISHED,
+            published_at=now,
+            updated_at=now,
+        )
+        self.message_user(request, f"{updated} destination(s) published.")
+
+    @admin.action(description="Archive selected destinations")
+    def archive_selected(self, request, queryset):
+        updated = queryset.update(
+            status=Destination.PublicationStatus.ARCHIVED,
+            updated_at=timezone.now(),
+        )
+        self.message_user(request, f"{updated} destination(s) archived.")
 
 
 class BusinessLocationInline(admin.TabularInline):
