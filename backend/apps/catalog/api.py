@@ -1,6 +1,6 @@
 from django.db.models import Prefetch
-from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
+from rest_framework import mixins, viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import (
     AccommodationProfile,
@@ -18,6 +18,8 @@ from .serializers import (
     DistrictSerializer,
     ExperienceProfileSerializer,
     RegionSerializer,
+    OwnerBusinessSerializer,
+    OwnerBusinessLocationSerializer,
 )
 
 
@@ -154,4 +156,48 @@ class ExperienceProfileViewSet(PublicReadOnlyViewSet):
             )
         if experience_type:
             queryset = queryset.filter(experience_type=experience_type)
+        return queryset
+
+
+
+class OwnerBusinessViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Authenticated owners can manage only their own business listings."""
+
+    serializer_class = OwnerBusinessSerializer
+    permission_classes = (IsAuthenticated,)
+    queryset = Business.objects.all()
+
+    def get_queryset(self):
+        return Business.objects.filter(owner=self.request.user).order_by("name")
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
+class OwnerBusinessLocationViewSet(
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Manage branches belonging to businesses owned by the current user."""
+
+    serializer_class = OwnerBusinessLocationSerializer
+    permission_classes = (IsAuthenticated,)
+    queryset = BusinessLocation.objects.all()
+
+    def get_queryset(self):
+        queryset = BusinessLocation.objects.filter(
+            business__owner=self.request.user,
+        ).select_related("business", "district")
+        business_id = self.request.query_params.get("business")
+        if business_id:
+            queryset = queryset.filter(business_id=business_id)
         return queryset
