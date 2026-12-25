@@ -32,7 +32,7 @@ Run from the backend directory:
 
 The idempotent command now creates or updates **25 destination records** across all three regions:
 
-### Northern Region (7)
+### Northern Region (8)
 - Nyika National Park, Rumphi (the park extends into Chitipa and Karonga)
 - Nkhata Bay, Nkhata Bay
 - Likoma Island, Likoma
@@ -50,7 +50,7 @@ The idempotent command now creates or updates **25 destination records** across 
 - Dzalanyama Forest Reserve, Lilongwe
 - Mua Mission, Dedza
 
-### Southern Region (12)
+### Southern Region (11)
 - Cape Maclear, Mangochi
 - Liwonde National Park, Machinga
 - Mount Mulanje, Mulanje
@@ -63,7 +63,7 @@ The idempotent command now creates or updates **25 destination records** across 
 - Mangochi Lakeshore, Mangochi
 - Monkey Bay, Mangochi
 
-The command records two regional tourism sources for each destination. It seeds credited cover images only where a destination-specific image and reuse licence have been checked; other destinations intentionally have no image record yet rather than receiving a generic or misleading photograph. The expanded set contains 17 credited images and 50 source records. It does not publish destinations, mark them featured or add unverified coordinates. The district is a catalogue anchor; protected areas may span more than one district.
+The command records two regional tourism sources for each destination. It seeds credited cover images only where a destination-specific image and reuse licence have been checked; other destinations intentionally have no image record yet rather than receiving a generic or misleading photograph. The expanded set contains 18 credited images and 50 source records. It does not publish destinations, mark them featured or add unverified coordinates. The district is a catalogue anchor; protected areas may span more than one district.
 
 ## Editorial workflow
 
