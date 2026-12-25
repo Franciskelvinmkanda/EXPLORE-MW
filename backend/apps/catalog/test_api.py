@@ -53,7 +53,7 @@ def public_catalog():
 @pytest.mark.django_db
 def test_public_destination_endpoint_returns_only_published_records(public_catalog):
     client = APIClient()
-    response = client.get("/api/v1/destinations/")
+    response = client.get("/api/v1/catalog/destinations/")
 
     assert response.status_code == 200
     assert response.data["count"] == 1
@@ -64,7 +64,7 @@ def test_public_destination_endpoint_returns_only_published_records(public_catal
 def test_destination_filters_by_region_and_featured(public_catalog):
     client = APIClient()
     response = client.get(
-        "/api/v1/destinations/?region=southern-region&featured=true"
+        "/api/v1/catalog/destinations/?region=southern-region&featured=true"
     )
 
     assert response.status_code == 200
@@ -76,7 +76,7 @@ def test_public_business_endpoint_exposes_approved_listing_and_live_branch(
     public_catalog,
 ):
     client = APIClient()
-    response = client.get("/api/v1/businesses/")
+    response = client.get("/api/v1/catalog/businesses/")
 
     assert response.status_code == 200
     assert response.data["count"] == 1
@@ -100,7 +100,7 @@ def test_unapproved_business_is_not_public(public_catalog):
         status=Business.ReviewStatus.PENDING,
     )
 
-    response = APIClient().get("/api/v1/businesses/")
+    response = APIClient().get("/api/v1/catalog/businesses/")
     assert response.status_code == 200
     assert response.data["count"] == 1
     assert district.slug == "mangochi"
