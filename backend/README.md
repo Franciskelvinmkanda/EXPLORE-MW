@@ -17,7 +17,10 @@ From the repository root:
 4. Copy backend/.env.example to backend/.env and export the values in your shell before starting Django.
 5. Run initial migrations: cd backend && python manage.py migrate
 6. Create a local admin user: python manage.py createsuperuser
-7. Start the API: python manage.py runserver
+7. Load the sourced Malawi destination starter catalogue: python manage.py seed_malawi_destinations. This creates eight draft destinations with source records and credited image records. It is safe to rerun.
+8. Start the API: python manage.py runserver
+
+Seeded destinations remain drafts until reviewed and published in Django Admin. Public destination responses include approved images and source references only. Review docs/content/DESTINATION-DATA-AND-IMAGE-PROVENANCE.md before publishing or reusing images.
 
 The API health check is available at /api/v1/health/. The CSRF bootstrap endpoint is /api/v1/auth/csrf/.
 
