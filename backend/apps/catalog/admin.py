@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Business, BusinessLocation, Destination, District, Region
+from .models import (\n    AccommodationProfile,\n    Business,\n    BusinessLocation,\n    Destination,\n    District,\n    ExperienceProfile,\n    Region,\n)
 
 
 @admin.register(Region)
@@ -42,3 +42,17 @@ class BusinessLocationAdmin(admin.ModelAdmin):
     list_display = ("name", "business", "district", "is_primary", "is_published")
     list_filter = ("is_primary", "is_published", "district__region")
     search_fields = ("name", "business__name", "address")
+
+
+@admin.register(AccommodationProfile)
+class AccommodationProfileAdmin(admin.ModelAdmin):
+    list_display = ("location", "accommodation_type", "room_count", "updated_at")
+    list_filter = ("accommodation_type",)
+    search_fields = ("location__name", "location__business__name")
+
+
+@admin.register(ExperienceProfile)
+class ExperienceProfileAdmin(admin.ModelAdmin):
+    list_display = ("location", "experience_type", "duration_minutes", "updated_at")
+    list_filter = ("experience_type",)
+    search_fields = ("location__name", "location__business__name")
