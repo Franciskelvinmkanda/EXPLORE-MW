@@ -13,6 +13,17 @@ def test_guest_can_create_trip_and_retrieve_it_with_secret_token():
     assert response.data['title']=='Lake Malawi weekend'
 
 @pytest.mark.django_db
+def test_guest_can_add_published_destination_to_trip_day():
+    client=APIClient(); created=client.post('/api/v1/trips/',{'title':'Weekend'},format='json')
+    token=created.data['guest_access_token']; trip_id=created.data['id']
+    region=Region.objects.create(name='Southern Region',slug='southern-region')
+    destination=Destination.objects.create(name='Published place',slug='published-place',region=region,is_published=True)
+    response=client.post(f'/api/v1/trips/{trip_id}/items/',{'day_number':1,'destination':str(destination.id)},format='json',HTTP_X_TRIP_ACCESS_TOKEN=token)
+    assert response.status_code==201
+    detail=client.get(f'/api/v1/trips/{trip_id}/',HTTP_X_TRIP_ACCESS_TOKEN=token)
+    assert detail.data['days'][0]['items'][0]['destination_name']=='Published place'
+
+@pytest.mark.django_db
 def test_guest_cannot_add_unpublished_destination_to_trip():
     client=APIClient(); created=client.post('/api/v1/trips/',{'title':'Trip'},format='json')
     token=created.data['guest_access_token']; trip_id=created.data['id']
@@ -20,3 +31,11 @@ def test_guest_cannot_add_unpublished_destination_to_trip():
     destination=Destination.objects.create(name='Draft place',slug='draft-place',region=region,is_published=False)
     response=client.post(f'/api/v1/trips/{trip_id}/items/',{'day_number':1,'destination':str(destination.id)},format='json',HTTP_X_TRIP_ACCESS_TOKEN=token)
     assert response.status_code==400
+
+@pytest.mark.django_db
+def test_guest_can_add_a_second_itinerary_day():
+    client=APIClient(); created=client.post('/api/v1/trips/',{'title':'Two days'},format='json')
+    token=created.data['guest_access_token']; trip_id=created.data['id']
+    response=client.post(f'/api/v1/trips/{trip_id}/days/',{},format='json',HTTP_X_TRIP_ACCESS_TOKEN=token)
+    assert response.status_code==201
+    assert response.data['day_number']==2

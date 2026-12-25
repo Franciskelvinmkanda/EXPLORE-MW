@@ -42,6 +42,7 @@ class TripDayCollection(APIView):
     def post(self,request,trip_id):
         trip=TripDetail().get_trip(request,trip_id)
         day_number=trip.days.count()+1
+        if day_number>31: return Response({'detail':'Trips can contain up to 31 days.'},status=400)
         day=TripDay.objects.create(trip=trip,day_number=day_number,date=request.data.get('date') or None,notes=str(request.data.get('notes',''))[:500])
         return Response({'id':day.id,'day_number':day.day_number,'date':day.date,'notes':day.notes,'items':[]},status=201)
 
