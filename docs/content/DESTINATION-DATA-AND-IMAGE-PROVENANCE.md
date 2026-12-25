@@ -8,7 +8,7 @@ Every destination has a controlled `destination_type`: nature, wildlife, lakesho
 
 Run from the backend directory: `python manage.py seed_malawi_destinations`.
 
-The idempotent command creates or updates **43 destination records** across all three regions, with **73 source records** and **21 credited cover images**. Records remain drafts and have no coordinates unless verified.
+The idempotent command creates or updates **43 destination records** across all three regions, with **73 source records** and **27 credited cover images**. Records remain drafts and have no coordinates unless verified.
 
 ### Northern Region (12)
 - Nyika National Park
@@ -80,7 +80,7 @@ The catalogue uses Visit Malawi's Museums and Monuments, regional and city pages
 
 ## Images and reuse rights
 
-Existing credited Wikimedia Commons image records are preserved with their creator, exact file page, licence, attribution and alt text. Three additional heritage photographs are credited for Mandala House (Wandumi, CC BY-SA 3.0), Chichiri Museum (Wandumi, CC BY-SA 3.0) and Culture and Museum Centre Karonga (Michaelphoya, CC BY-SA 4.0). Other new museum and historical-site records are not assigned generic images. A destination-specific photograph must be sourced, its exact file page and licence checked, and attribution recorded before it is added. Do not publish an unrelated or unlicensed image to fill a gallery slot.
+Existing credited Wikimedia Commons image records are preserved with their creator, exact file page, licence, attribution and alt text. Three additional heritage photographs are credited for Mandala House (Wandumi, CC BY-SA 3.0), Chichiri Museum (Wandumi, CC BY-SA 3.0) and Culture and Museum Centre Karonga (Michaelphoya, CC BY-SA 4.0). Further verified destination-specific photographs now cover St Michael and All Angels Church, Government House Zomba, Livingstonia Stone House, Bandawe Mission, Independence Arch and Mua Mission. Other new museum and historical-site records are not assigned generic images. A destination-specific photograph must be sourced, its exact file page and licence checked, and attribution recorded before it is added. Do not publish an unrelated or unlicensed image to fill a gallery slot.
 
 Before production, validate and optimise approved image files and store them in controlled object storage. Commons should not be treated as the production image CDN.
 
