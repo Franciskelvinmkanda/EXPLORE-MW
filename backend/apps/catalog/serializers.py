@@ -1,6 +1,14 @@
 from rest_framework import serializers
 
-from .models import Business, BusinessLocation, Destination, District, Region
+from .models import (
+    AccommodationProfile,
+    Business,
+    BusinessLocation,
+    Destination,
+    District,
+    ExperienceProfile,
+    Region,
+)
 
 
 class RegionSerializer(serializers.ModelSerializer):
@@ -70,4 +78,66 @@ class BusinessSerializer(serializers.ModelSerializer):
             "website_url",
             "booking_url",
             "locations",
+        )
+
+
+class ProfileLocationSerializer(serializers.ModelSerializer):
+    district = DistrictSerializer(read_only=True)
+    business_name = serializers.CharField(source="business.name", read_only=True)
+    business_slug = serializers.CharField(source="business.slug", read_only=True)
+    business_category = serializers.CharField(source="business.category", read_only=True)
+
+    class Meta:
+        model = BusinessLocation
+        fields = (
+            "id",
+            "name",
+            "slug",
+            "address",
+            "latitude",
+            "longitude",
+            "public_email",
+            "public_phone",
+            "district",
+            "business_name",
+            "business_slug",
+            "business_category",
+        )
+
+
+class AccommodationProfileSerializer(serializers.ModelSerializer):
+    location = ProfileLocationSerializer(read_only=True)
+
+    class Meta:
+        model = AccommodationProfile
+        fields = (
+            "id",
+            "location",
+            "accommodation_type",
+            "check_in_time",
+            "check_out_time",
+            "room_count",
+            "amenities",
+            "accessibility_info",
+        )
+
+
+class ExperienceProfileSerializer(serializers.ModelSerializer):
+    location = ProfileLocationSerializer(read_only=True)
+
+    class Meta:
+        model = ExperienceProfile
+        fields = (
+            "id",
+            "location",
+            "experience_type",
+            "duration_minutes",
+            "minimum_participants",
+            "maximum_participants",
+            "minimum_age",
+            "starting_price",
+            "price_currency",
+            "what_to_bring",
+            "included",
+            "accessibility_info",
         )
