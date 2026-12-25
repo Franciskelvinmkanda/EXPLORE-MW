@@ -2,11 +2,21 @@ from django.db.models import Prefetch
 from rest_framework import viewsets
 from rest_framework.permissions import AllowAny
 
-from .models import Business, BusinessLocation, Destination, District, Region
+from .models import (
+    AccommodationProfile,
+    Business,
+    BusinessLocation,
+    Destination,
+    District,
+    ExperienceProfile,
+    Region,
+)
 from .serializers import (
+    AccommodationProfileSerializer,
     BusinessSerializer,
     DestinationSerializer,
     DistrictSerializer,
+    ExperienceProfileSerializer,
     RegionSerializer,
 )
 
@@ -83,3 +93,65 @@ class BusinessViewSet(PublicReadOnlyViewSet):
                 locations__district__region__slug=region_slug
             )
         return queryset.distinct()
+
+
+class AccommodationProfileViewSet(PublicReadOnlyViewSet):
+    serializer_class = AccommodationProfileSerializer
+    queryset = AccommodationProfile.objects.filter(
+        location__is_published=True,
+        location__business__status=Business.ReviewStatus.APPROVED,
+        location__business__category=Business.Category.ACCOMMODATION,
+        location__district__is_published=True,
+        location__district__region__is_published=True,
+    ).select_related(
+        "location",
+        "location__business",
+        "location__district",
+        "location__district__region",
+    )
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        district_slug = self.request.query_params.get("district")
+        region_slug = self.request.query_params.get("region")
+        accommodation_type = self.request.query_params.get("type")
+        if district_slug:
+            queryset = queryset.filter(location__district__slug=district_slug)
+        if region_slug:
+            queryset = queryset.filter(
+                location__district__region__slug=region_slug
+            )
+        if accommodation_type:
+            queryset = queryset.filter(accommodation_type=accommodation_type)
+        return queryset
+
+
+class ExperienceProfileViewSet(PublicReadOnlyViewSet):
+    serializer_class = ExperienceProfileSerializer
+    queryset = ExperienceProfile.objects.filter(
+        location__is_published=True,
+        location__business__status=Business.ReviewStatus.APPROVED,
+        location__business__category=Business.Category.EXPERIENCE,
+        location__district__is_published=True,
+        location__district__region__is_published=True,
+    ).select_related(
+        "location",
+        "location__business",
+        "location__district",
+        "location__district__region",
+    )
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        district_slug = self.request.query_params.get("district")
+        region_slug = self.request.query_params.get("region")
+        experience_type = self.request.query_params.get("type")
+        if district_slug:
+            queryset = queryset.filter(location__district__slug=district_slug)
+        if region_slug:
+            queryset = queryset.filter(
+                location__district__region__slug=region_slug
+            )
+        if experience_type:
+            queryset = queryset.filter(experience_type=experience_type)
+        return queryset
