@@ -14,7 +14,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import Trip, TripDay, TripItem
-from .serializers import TripItemSerializer, TripSerializer
+from .serializers import TripDaySerializer, TripItemSerializer, TripSerializer
 
 
 @method_decorator(csrf_protect, name="dispatch")
