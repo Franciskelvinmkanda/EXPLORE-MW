@@ -102,7 +102,7 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
     district = DistrictSerializer(read_only=True)
     business_name = serializers.CharField(source="business.name", read_only=True)
     business_slug = serializers.CharField(source="business.slug", read_only=True)
-    locality = serializers.SerializerMethodField()
+    locality = serializers.CharField(read_only=True)
     phone = serializers.CharField(source="public_phone", read_only=True)
     email = serializers.CharField(source="public_email", read_only=True)
     booking_url = serializers.SerializerMethodField()
@@ -114,9 +114,6 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
             "public_email", "public_phone", "phone", "email", "booking_url",
             "is_primary", "district", "locality", "business_name", "business_slug",
         )
-
-    def get_locality(self, obj):
-        return obj.district.name if obj.district_id else ""
 
     def get_booking_url(self, obj):
         return obj.booking_url or obj.business.booking_url
@@ -152,9 +149,6 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
             "district", "locality", "business_name", "business_slug",
             "business_category",
         )
-
-    def get_locality(self, obj):
-        return obj.district.name if obj.district_id else ""
 
     def get_booking_url(self, obj):
         return obj.booking_url or obj.business.booking_url
@@ -195,7 +189,7 @@ class ExperienceProfileSerializer(serializers.ModelSerializer):
 class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
     business = serializers.PrimaryKeyRelatedField(queryset=Business.objects.all())
     district_name = serializers.CharField(source="district.name", read_only=True)
-    locality = serializers.SerializerMethodField()
+    locality = serializers.CharField(required=False, allow_blank=True)
     phone = serializers.CharField(source="public_phone", required=False)
     email = serializers.EmailField(source="public_email", required=False)
 
@@ -208,9 +202,6 @@ class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
             "created_at", "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
-
-    def get_locality(self, obj):
-        return obj.district.name if obj.district_id else ""
 
     def validate_business(self, business):
         user = self.context["request"].user
@@ -239,6 +230,7 @@ class InitialBusinessLocationSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=160)
     slug = serializers.SlugField(max_length=180)
     address = serializers.CharField()
+    locality = serializers.CharField(max_length=160, required=False, allow_blank=True)
     district = serializers.PrimaryKeyRelatedField(
         queryset=District.objects.all(), required=False, allow_null=True
     )
