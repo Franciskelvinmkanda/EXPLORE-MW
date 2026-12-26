@@ -11,9 +11,6 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   },
-  "vars": {
-    "API_ORIGIN": "https://explore-mw-api.onrender.com"
-  },
   "observability": {
     "enabled": true,
     "redact_query_string": true,
