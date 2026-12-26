@@ -5,6 +5,9 @@
   "account_id": "c69c01d42a2957257e36dce723087062",
   "compatibility_date": "2026-12-26",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "API_ORIGIN": "https://explore-mw-api.onrender.com"
+  },
   "upload_source_maps": true,
   "assets": {
     "directory": "./frontend/dist",
