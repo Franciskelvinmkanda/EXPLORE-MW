@@ -778,8 +778,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://visitmalawi.mw/likoma-and-chizumulu-islands/", "Likoma and Chizumulu Islands", "Visit Malawi", "official_tourism"),
         ],
-    },,
-
+    },
     {
         "name": "Nankoma Island", "slug": "nankoma-island",
         "region": "Central Region", "district": "Salima",
