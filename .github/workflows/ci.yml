@@ -32,12 +32,15 @@ jobs:
         working-directory: backend
     env:
       DJANGO_TEST_SQLITE: 'true'
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DJANGO_SECRET_KEY: ci-only-not-for-production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements/dev.txt
+      - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest
       - run: ruff check --select F .
