@@ -70,3 +70,25 @@ def test_guest_can_add_and_remove_trip_days():
     assert added.status_code == 201
     assert added.data["day_number"] == 2
     assert TripDay.objects.filter(trip_id=trip_id).count() == 2
+
+
+@pytest.mark.django_db
+def test_signed_in_user_can_list_only_their_own_trips():
+    owner = User.objects.create_user(
+        email="trip-list-owner@example.com",
+        password="A-strong-test-password-2026",
+    )
+    other = User.objects.create_user(
+        email="trip-list-other@example.com",
+        password="A-strong-test-password-2026",
+    )
+    owner_client = APIClient()
+    owner_client.force_authenticate(owner)
+    created = owner_client.post("/api/v1/trips/", {"title": "My saved trip"}, format="json")
+    other_client = APIClient()
+    other_client.force_authenticate(other)
+    other_client.post("/api/v1/trips/", {"title": "Their trip"}, format="json")
+
+    response = owner_client.get("/api/v1/trips/")
+    assert response.status_code == 200
+    assert [trip["id"] for trip in response.data] == [created.data["id"]]
