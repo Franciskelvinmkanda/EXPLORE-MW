@@ -9,6 +9,9 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 if SECRET_KEY == "development-only-change-me":
     raise RuntimeError("DJANGO_SECRET_KEY must be set in production.")
 
+if not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL must be set in production.")
+
 if not ALLOWED_HOSTS:  # noqa: F405
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain at least one host.")
 
