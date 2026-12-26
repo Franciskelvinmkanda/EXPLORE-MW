@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {MapContainer,CircleMarker,Popup,GeoJSON,Marker,useMap} from 'react-leaflet';
-import {divIcon} from 'leaflet';
+import {divIcon,geoJSON} from 'leaflet';
 import type {Feature,FeatureCollection,Geometry} from 'geojson';
 import type {Destination} from './data';
 
@@ -19,7 +19,7 @@ const DISTRICT_BOUNDARY_URL='https://www.geoboundaries.org/data/snapshots/1c4233
 const LAKE_BOUNDARY_URL='https://bitacanalytics.r-universe.dev/mwmapdata/data/major_lakes/json';
 const REGION_BOUNDARY_URL='https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_1/json';
 const regionLabels=[{name:'NORTHERN REGION',position:[-10.9,33.55] as [number,number]},{name:'CENTRAL REGION',position:[-13.25,33.55] as [number,number]},{name:'SOUTHERN REGION',position:[-15.55,34.0] as [number,number]}];
-function MapBounds(){const map=useMap();useEffect(()=>{map.setMaxBounds([[-18.2,31.5],[-8.0,38.3]]);map.fitBounds([[-17.1,32.4],[-9.2,36.0]],{padding:[18,18]});},[map]);return null;}
+function MapBounds({selectedRegion,regionBoundary}:{selectedRegion:string;regionBoundary:FeatureCollection<Geometry>|null}){const map=useMap();useEffect(()=>{map.setMaxBounds([[-18.2,31.5],[-8.0,38.3]]);const region=regionBoundary?.features.find(feature=>String(feature.properties?.ADM1_EN||feature.properties?.name||'').trim().toLowerCase()===selectedRegion.toLowerCase());if(region){map.fitBounds(geoJSON(region as any).getBounds(),{padding:[45,45],maxZoom:7});}else if(!selectedRegion){map.fitBounds([[-17.1,32.4],[-9.2,36.0]],{padding:[18,18]});}},[map,selectedRegion,regionBoundary]);return null;}
 export default function MalawiMap({destinations,onDistrictSelect,selectedDistrict='',selectedRegion='',category='All places'}:Props){
  const [boundary,setBoundary]=useState<FeatureCollection<Geometry>|null>(null);
  const [lakeBoundary,setLakeBoundary]=useState<FeatureCollection<Geometry>|null>(null);
@@ -34,7 +34,7 @@ export default function MalawiMap({destinations,onDistrictSelect,selectedDistric
  return <div className="map-frame map-frame--editorial">
   <div className="map-topline"><span>EXPLORE THE COUNTRY</span><span>13° 15′ S · 34° 18′ E</span></div>
   <MapContainer center={[-13.3,34.05]} zoom={6} minZoom={5} maxZoom={9} scrollWheelZoom={false} doubleClickZoom className="leaflet-map editorial-leaflet" aria-label="Interactive geographical map of Malawi showing the three regions, district boundaries, Lake Malawi and verified destinations">
-   <MapBounds/>
+   <MapBounds selectedRegion={selectedRegion} regionBoundary={regionBoundary}/>
    {boundary&&<GeoJSON key={category+'-'+selectedDistrict} data={boundary} style={styleFeature} onEachFeature={(feature:Feature,layer:any)=>{const district=String(feature.properties?.shapeName||feature.properties?.shapeName_en||'District').replace(/\s+District$/i,'').trim();layer.bindTooltip(district,{sticky:true,direction:'auto',className:'district-tooltip'});layer.on('mouseover',()=>layer.setStyle({weight:2.2,fillOpacity:1}));layer.on('mouseout',()=>layer.setStyle(styleFeature(feature)));layer.on('click',()=>{onDistrictSelect(district);const map=layer._map;if(map)map.fitBounds(layer.getBounds(),{padding:[45,45],maxZoom:8});});}}/>}
    {regionBoundary&&<GeoJSON key={'regions-'+selectedRegion} data={regionBoundary} style={styleRegion}/>}
    {lakeBoundary&&<GeoJSON key={'lake-'+category} data={lakeBoundary} style={{color:'#0a2944',weight:1.2,fillColor:'#102f50',fillOpacity:1,opacity:1}}/>}

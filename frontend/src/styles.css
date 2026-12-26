@@ -155,3 +155,15 @@
 .map-region-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
 .map-region-controls button{border:1px solid #d5e5ed;background:#fff;color:#5c7586;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .map-region-controls button:hover,.map-region-controls button.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* Scroll-linked regional storytelling */
+.map-frame--editorial{position:sticky;top:22px}
+.map-story-list{display:grid;gap:0;margin-top:34px;border-top:1px solid #dceaf1}
+.map-region-story{display:grid;grid-template-columns:1fr;gap:8px;text-align:left;padding:22px 0 23px;border:0;border-bottom:1px solid #dceaf1;background:transparent;cursor:pointer;transition:padding .25s ease}
+.map-region-story>span{font-size:9px;font-weight:800;letter-spacing:.18em;color:#7c98a9}
+.map-region-story>strong{font:600 21px 'Plus Jakarta Sans';letter-spacing:-.045em;color:#15344b}
+.map-region-story>strong em{font-family:Georgia,serif;font-weight:400;color:var(--blue)}
+.map-region-story>p{max-width:340px;margin:0;font-size:12px;line-height:1.7;color:#6d8291}
+.map-region-story[aria-pressed=true]{padding-left:14px;border-left:3px solid var(--blue);background:linear-gradient(90deg,#eaf7fd80,transparent)}
+.theme-heritage .map-region-story[aria-pressed=true]{border-left-color:#bd8053}.theme-nature .map-region-story[aria-pressed=true]{border-left-color:#759b7b}.theme-beaches .map-region-story[aria-pressed=true]{border-left-color:#39a5b9}.theme-wildlife .map-region-story[aria-pressed=true]{border-left-color:#9a9b55}.theme-adventure .map-region-story[aria-pressed=true]{border-left-color:#718e9c}
+@media(max-width:850px){.map-frame--editorial{position:relative;top:auto}.map-story-list{margin-top:24px}.map-region-story{padding:18px 0}}
