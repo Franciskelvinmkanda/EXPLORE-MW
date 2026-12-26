@@ -7,7 +7,7 @@ from apps.catalog.models import Destination, DestinationImage
 @pytest.mark.django_db
 def test_seed_command_loads_classified_destinations_across_all_regions():
     call_command("seed_malawi_destinations")
-    assert Destination.objects.count() == 43
+    assert Destination.objects.count() == 44
     assert DestinationImage.objects.count() == 27
     assert Destination.objects.filter(destination_type="museum").count() == 7
     assert Destination.objects.filter(
@@ -15,11 +15,14 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     ).count() == 12
     assert Destination.objects.filter(
         district__region__slug="central-region"
-    ).count() == 10
+    ).count() == 11
     assert Destination.objects.filter(
         district__region__slug="southern-region"
     ).count() == 21
     assert not Destination.objects.exclude(status="draft").exists()
+    nankoma = Destination.objects.get(slug="nankoma-island")
+    assert nankoma.destination_type == "island"
+    assert "Blue Zebra Island Lodge" in nankoma.summary
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
@@ -38,6 +41,6 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
 def test_seed_command_is_idempotent():
     call_command("seed_malawi_destinations")
     call_command("seed_malawi_destinations")
-    assert Destination.objects.count() == 43
+    assert Destination.objects.count() == 44
     assert DestinationImage.objects.count() == 27
     assert Destination.objects.filter(slug="chichiri-museum").count() == 1
