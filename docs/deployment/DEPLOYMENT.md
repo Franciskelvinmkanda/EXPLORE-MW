@@ -28,6 +28,8 @@ Use HTTPS for the backend origin. The application uses secure session and CSRF c
 
 ## Cloudflare Worker
 
+The homepage hero uses the selected Lake Malawi photograph. Place the licensed original at `frontend/public/images/lake-malawi-hero.jpg` and set `VITE_HERO_IMAGE_URL=/images/lake-malawi-hero.jpg` at build time. Do not substitute an unlicensed stock image.
+
 Build the frontend and deploy the Worker from the repository root:
 
 ```bash
