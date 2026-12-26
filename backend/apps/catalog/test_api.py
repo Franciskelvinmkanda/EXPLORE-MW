@@ -240,7 +240,7 @@ def test_business_owner_can_create_and_update_own_listing():
     business_id = created.data["id"]
     business = Business.objects.get(pk=business_id)
     assert business.owner == owner
-    assert business.status == Business.ReviewStatus.DRAFT
+    assert business.status == Business.ReviewStatus.PENDING
 
     updated = client.patch(
         f"/api/v1/catalog/my/businesses/{business_id}/",
