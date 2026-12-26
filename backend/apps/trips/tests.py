@@ -8,7 +8,7 @@ from .models import Trip, TripDay
 
 
 @pytest.mark.django_db
-def test_guest_can_create_trip_and_receive_one_time_access_token():
+def test_guest_can_create_trip_and_receive_private_httponly_cookie():
     client = APIClient()
     response = client.post("/api/v1/trips/", {"title": "Lake Malawi week"}, format="json")
     assert response.status_code == 201
@@ -25,7 +25,7 @@ def test_guest_can_create_trip_and_receive_one_time_access_token():
 
 
 @pytest.mark.django_db
-def test_guest_trip_requires_access_token():
+def test_guest_trip_requires_private_cookie():
     client = APIClient()
     created = client.post("/api/v1/trips/", {"title": "Private trip"}, format="json")
     trip_id = created.data["id"]
@@ -92,3 +92,48 @@ def test_signed_in_user_can_list_only_their_own_trips():
     response = owner_client.get("/api/v1/trips/")
     assert response.status_code == 200
     assert [trip["id"] for trip in response.data] == [created.data["id"]]
+
+
+@pytest.mark.django_db
+def test_guest_trip_can_be_claimed_after_sign_in():
+    client = APIClient()
+    created = client.post("/api/v1/trips/", {"title": "Lake Malawi trip"}, format="json")
+    trip_id = created.data["id"]
+    cookie_name = f"exploremw_trip_{trip_id}"
+    owner = User.objects.create_user(
+        email="claim-trip@example.com",
+        password="A-strong-test-password-2026",
+    )
+    client.force_authenticate(owner)
+
+    response = client.post(f"/api/v1/trips/{trip_id}/claim/", {}, format="json")
+    assert response.status_code == 200
+    trip = Trip.objects.get(pk=trip_id)
+    assert trip.owner_id == owner.pk
+    assert trip.guest_token_hash == ""
+    assert trip.guest_expires_at is None
+    assert trip.claimed_at is not None
+    assert response.cookies[cookie_name]["max-age"] == 0
+    assert client.get(f"/api/v1/trips/{trip_id}/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_trip_day_rejects_invalid_date():
+    client = APIClient()
+    created = client.post("/api/v1/trips/", {}, format="json")
+    response = client.post(
+        f"/api/v1/trips/{created.data['id']}/days/",
+        {"date": "next weekend"},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert TripDay.objects.filter(trip_id=created.data["id"]).count() == 1
+
+
+@pytest.mark.django_db
+def test_trip_item_requires_exactly_one_catalogue_target():
+    from apps.trips.serializers import TripItemSerializer
+
+    serializer = TripItemSerializer(data={"note": "Visit after lunch"})
+    assert not serializer.is_valid()
+    assert "non_field_errors" in serializer.errors
