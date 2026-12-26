@@ -136,7 +136,7 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
     business_name = serializers.CharField(source="business.name", read_only=True)
     business_slug = serializers.CharField(source="business.slug", read_only=True)
     business_category = serializers.CharField(source="business.category", read_only=True)
-    locality = serializers.SerializerMethodField()
+    locality = serializers.CharField(read_only=True)
     phone = serializers.CharField(source="public_phone", read_only=True)
     email = serializers.CharField(source="public_email", read_only=True)
     booking_url = serializers.SerializerMethodField()
