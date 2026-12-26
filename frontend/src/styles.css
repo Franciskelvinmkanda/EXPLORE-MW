@@ -151,3 +151,7 @@
 .theme-heritage .map-copy h2 em{color:#bd8053}.theme-nature .map-copy h2 em{color:#759b7b}.theme-beaches .map-copy h2 em{color:#39a5b9}.theme-wildlife .map-copy h2 em{color:#9a9b55}.theme-adventure .map-copy h2 em{color:#718e9c}
 @media(max-width:850px){.map-section{padding:82px 5%}.editorial-leaflet{height:470px}.map-topline,.map-bottomline{padding:13px 14px;font-size:8px}}
 @media(max-width:520px){.map-section{padding:70px 5%}.editorial-leaflet{height:390px}.map-topline,.map-bottomline{font-size:7px;letter-spacing:.1em;padding:12px 10px}.lake-label span{font-size:9px}.region-label span{font-size:7px}.map-attribution{font-size:8px}}
+
+.map-region-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:3px}
+.map-region-controls button{border:1px solid #d5e5ed;background:#fff;color:#5c7586;padding:8px 11px;font-size:10px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.map-region-controls button:hover,.map-region-controls button.active{background:var(--navy);border-color:var(--navy);color:#fff}

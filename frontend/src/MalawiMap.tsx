@@ -4,7 +4,7 @@ import {divIcon} from 'leaflet';
 import type {Feature,FeatureCollection,Geometry} from 'geojson';
 import type {Destination} from './data';
 
-type Props={destinations:Destination[];onDistrictSelect:(name:string)=>void;selectedDistrict?:string;category?:string};
+type Props={destinations:Destination[];onDistrictSelect:(name:string)=>void;onRegionSelect?:(name:string)=>void;selectedDistrict?:string;selectedRegion?:string;category?:string};
 type MapPalette={land:string;landHover:string;line:string;pin:string;pinHalo:string;accent:string;muted:string};
 export const MAP_PALETTES:Record<string,MapPalette>={
   default:{land:'#eaf7fd',landHover:'#c9eaf8',line:'#83c5e5',pin:'#f6c76b',pinHalo:'#102f50',accent:'#56b9e9',muted:'#9fc9dc'},
@@ -17,22 +17,26 @@ export const MAP_PALETTES:Record<string,MapPalette>={
 export function getMapPalette(category='All places'):MapPalette{return MAP_PALETTES[category]||MAP_PALETTES.default;}
 const DISTRICT_BOUNDARY_URL='https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MWI/ADM2/geoBoundaries-MWI-ADM2_simplified.geojson';
 const LAKE_BOUNDARY_URL='https://bitacanalytics.r-universe.dev/mwmapdata/data/major_lakes/json';
+const REGION_BOUNDARY_URL='https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_1/json';
 const regionLabels=[{name:'NORTHERN REGION',position:[-10.9,33.55] as [number,number]},{name:'CENTRAL REGION',position:[-13.25,33.55] as [number,number]},{name:'SOUTHERN REGION',position:[-15.55,34.0] as [number,number]}];
 function MapBounds(){const map=useMap();useEffect(()=>{map.setMaxBounds([[-18.2,31.5],[-8.0,38.3]]);map.fitBounds([[-17.1,32.4],[-9.2,36.0]],{padding:[18,18]});},[map]);return null;}
-export default function MalawiMap({destinations,onDistrictSelect,selectedDistrict='',category='All places'}:Props){
+export default function MalawiMap({destinations,onDistrictSelect,onRegionSelect,selectedDistrict='',selectedRegion='',category='All places'}:Props){
  const [boundary,setBoundary]=useState<FeatureCollection<Geometry>|null>(null);
  const [lakeBoundary,setLakeBoundary]=useState<FeatureCollection<Geometry>|null>(null);
+ const [regionBoundary,setRegionBoundary]=useState<FeatureCollection<Geometry>|null>(null);
  const [boundaryError,setBoundaryError]=useState(false);
  const palette=getMapPalette(category);
- useEffect(()=>{let active=true;fetch(DISTRICT_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('District boundary unavailable');return r.json();}).then(data=>{if(active)setBoundary(data as FeatureCollection<Geometry>);}).catch(()=>{if(active)setBoundaryError(true);});fetch(LAKE_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('Lake boundary unavailable');return r.json();}).then((data:Feature[])=>{if(active)setLakeBoundary({type:'FeatureCollection',features:data} as FeatureCollection<Geometry>);}).catch(()=>{});return()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;fetch(DISTRICT_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('District boundary unavailable');return r.json();}).then(data=>{if(active)setBoundary(data as FeatureCollection<Geometry>);}).catch(()=>{if(active)setBoundaryError(true);});fetch(LAKE_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('Lake boundary unavailable');return r.json();}).then((data:Feature[])=>{if(active)setLakeBoundary({type:'FeatureCollection',features:data} as FeatureCollection<Geometry>);}).catch(()=>{});fetch(REGION_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('Region boundary unavailable');return r.json();}).then((data:Feature[])=>{if(active)setRegionBoundary({type:'FeatureCollection',features:data} as FeatureCollection<Geometry>);}).catch(()=>{});return()=>{active=false;};},[]);
  const verified=useMemo(()=>destinations.filter(p=>p.coordinates_verified&&p.latitude!==null&&p.longitude!==null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))),[destinations]);
  const districtCount=boundary?.features?.length||0;
+ const styleRegion=(feature?:Feature)=>{const name=String(feature?.properties?.ADM1_EN||feature?.properties?.name||'').trim();const selected=Boolean(selectedRegion)&&name.toLowerCase()===selectedRegion.toLowerCase();return {color:selected?palette.pinHalo:'#ffffff',weight:selected?3.2:1.4,opacity:.95,fillColor:'transparent',fillOpacity:0};};
  const styleFeature=(feature?:Feature)=>{const name=String(feature?.properties?.shapeName||feature?.properties?.shapeName_en||'').replace(/\s+District$/i,'').trim();const selected=Boolean(selectedDistrict)&&name.toLowerCase()===selectedDistrict.toLowerCase();return {color:selected?palette.pinHalo:palette.line,weight:selected?2.8:1.15,opacity:1,fillColor:selected?palette.landHover:palette.land,fillOpacity:selected ? 0.98 : 0.94,lineCap:'round' as const,lineJoin:'round' as const};};
  return <div className="map-frame map-frame--editorial">
   <div className="map-topline"><span>EXPLORE THE COUNTRY</span><span>13° 15′ S · 34° 18′ E</span></div>
-  <MapContainer center={[-13.3,34.05]} zoom={6} minZoom={5} maxZoom={9} scrollWheelZoom={false} doubleClickZoom className="leaflet-map editorial-leaflet" aria-label="Interactive geographical map of Malawi showing district boundaries and verified destinations">
+  <MapContainer center={[-13.3,34.05]} zoom={6} minZoom={5} maxZoom={9} scrollWheelZoom={false} doubleClickZoom className="leaflet-map editorial-leaflet" aria-label="Interactive geographical map of Malawi showing the three regions, district boundaries, Lake Malawi and verified destinations">
    <MapBounds/>
    {boundary&&<GeoJSON key={category+'-'+selectedDistrict} data={boundary} style={styleFeature} onEachFeature={(feature:Feature,layer:any)=>{const district=String(feature.properties?.shapeName||feature.properties?.shapeName_en||'District').replace(/\s+District$/i,'').trim();layer.bindTooltip(district,{sticky:true,direction:'auto',className:'district-tooltip'});layer.on('mouseover',()=>layer.setStyle({weight:2.2,fillOpacity:1}));layer.on('mouseout',()=>layer.setStyle(styleFeature(feature)));layer.on('click',()=>{onDistrictSelect(district);const map=layer._map;if(map)map.fitBounds(layer.getBounds(),{padding:[45,45],maxZoom:8});});}}/>}
+   {regionBoundary&&<GeoJSON key={'regions-'+selectedRegion} data={regionBoundary} style={styleRegion} onEachFeature={(feature:Feature,layer:any)=>{const name=String(feature.properties?.ADM1_EN||feature.properties?.name||'').trim();layer.bindTooltip(name,{sticky:true,className:'district-tooltip'});layer.on('click',()=>{onRegionSelect?.(name);const map=layer._map;if(map)map.fitBounds(layer.getBounds(),{padding:[40,40],maxZoom:7});});}}/>}
    {lakeBoundary&&<GeoJSON key={'lake-'+category} data={lakeBoundary} style={{color:'#0a2944',weight:1.2,fillColor:'#102f50',fillOpacity:1,opacity:1}}/>}
    {regionLabels.map(region=><Marker key={region.name} position={region.position} icon={divIcon({className:'explore-map-label region-label',html:`<span>${region.name}</span>`,iconSize:[150,24],iconAnchor:[75,12]})} interactive={false}/>)}
    <Marker position={[-12.15,34.55]} icon={divIcon({className:'explore-map-label lake-label',html:'<span>LAKE MALAWI</span>',iconSize:[130,24],iconAnchor:[65,12]})} interactive={false}/>
