@@ -118,7 +118,7 @@
 }
 
 /* Editorial, vector-first Malawi map */
-.map-section{background:linear-gradient(180deg,#fff 0%,#f3f9fc 100%);position:relative;overflow:hidden}
+.map-section{background:linear-gradient(180deg,#fff 0%,#f3f9fc 100%);position:relative;overflow:visible}
 .map-section:before{content:"";position:absolute;left:-16vw;top:10%;width:38vw;height:38vw;border:1px solid #d9edf6;border-radius:50%;pointer-events:none}
 .map-section>*{position:relative}
 .map-copy .kicker{letter-spacing:.22em}
