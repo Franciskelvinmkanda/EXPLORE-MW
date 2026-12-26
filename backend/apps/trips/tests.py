@@ -113,7 +113,7 @@ def test_guest_trip_can_be_claimed_after_sign_in():
     assert trip.guest_token_hash == ""
     assert trip.guest_expires_at is None
     assert trip.claimed_at is not None
-    assert response.cookies[cookie_name]["max-age"] == 0
+    assert int(response.cookies[cookie_name]["max-age"]) == 0
     assert client.get(f"/api/v1/trips/{trip_id}/").status_code == 200
 
 
