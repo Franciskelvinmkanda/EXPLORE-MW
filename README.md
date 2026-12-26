@@ -85,8 +85,7 @@ The root `wrangler.jsonc` serves `frontend/dist` as a single-page application. T
 
 Configure these GitHub repository secrets before deploying:
 
-- `CLOUDFLARE_API_TOKEN`: scoped to the target account and Workers deployment.
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+- `CLOUDFLARE_API_TOKEN`: scoped to the target account and Workers deployment. The account ID is already configured in `wrangler.jsonc`.
 
 Optional repository variables:
 
