@@ -44,6 +44,7 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest
       - run: ruff check --select F .
+      - run: docker build --tag explore-mw-backend ./backend
   cloudflare-worker:
     runs-on: ubuntu-latest
     steps:
