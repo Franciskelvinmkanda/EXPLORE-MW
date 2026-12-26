@@ -12,7 +12,9 @@ from .models import Trip, TripDay, TripItem
 class TripItemSerializer(serializers.ModelSerializer):
     destination = serializers.PrimaryKeyRelatedField(
         queryset=Destination.objects.filter(
-            status=Destination.PublicationStatus.PUBLISHED
+            status=Destination.PublicationStatus.PUBLISHED,
+            district__is_published=True,
+            district__region__is_published=True,
         ),
         required=False,
         allow_null=True,
