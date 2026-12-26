@@ -5,6 +5,7 @@ import json
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods, require_POST
@@ -116,7 +117,12 @@ def session_register(request):
         return _error("invalid_request", "Email and password are required.", 400)
 
     normalized_email = email.strip().lower()
-    if not normalized_email or User.objects.filter(email=normalized_email).exists():
+    try:
+        validate_email(normalized_email)
+    except ValidationError:
+        return _error("invalid_email", "Enter a valid email address.", 400)
+
+    if User.objects.filter(email=normalized_email).exists():
         return _error("email_unavailable", "This email address cannot be registered.", 400)
 
     user = User(email=normalized_email)
