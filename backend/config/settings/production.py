@@ -12,8 +12,14 @@ if SECRET_KEY == "development-only-change-me":
 if not os.environ.get("DATABASE_URL"):
     raise RuntimeError("DATABASE_URL must be set in production.")
 
+if not os.environ.get("DJANGO_ALLOWED_HOSTS"):
+    raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain the backend hostname.")
+
 if not ALLOWED_HOSTS:  # noqa: F405
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain at least one host.")
+
+if not CSRF_TRUSTED_ORIGINS:  # noqa: F405
+    raise RuntimeError("DJANGO_CSRF_TRUSTED_ORIGINS must contain the public site origin.")
 
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
