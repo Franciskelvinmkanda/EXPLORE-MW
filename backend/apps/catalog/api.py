@@ -11,6 +11,7 @@ from .models import (
     District,
     ExperienceProfile,
     Region,
+    TravelGuide,
 )
 from .serializers import (
     AccommodationProfileSerializer,
@@ -21,6 +22,7 @@ from .serializers import (
     OwnerBusinessLocationSerializer,
     OwnerBusinessSerializer,
     RegionSerializer,
+    TravelGuideSerializer,
 )
 
 
@@ -218,4 +220,26 @@ class OwnerBusinessLocationViewSet(
         business_id = self.request.query_params.get("business")
         if business_id:
             queryset = queryset.filter(business_id=business_id)
+        return queryset
+
+
+class TravelGuideViewSet(PublicReadOnlyViewSet):
+    serializer_class = TravelGuideSerializer
+    lookup_field = "slug"
+    queryset = TravelGuide.objects.filter(
+        status=TravelGuide.PublicationStatus.PUBLISHED
+    ).order_by("-published_at", "title")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category = self.request.query_params.get("category")
+        search_term = self.request.query_params.get("search", "").strip()
+        if category:
+            queryset = queryset.filter(category=category)
+        if search_term:
+            queryset = queryset.filter(
+                Q(title__icontains=search_term)
+                | Q(summary__icontains=search_term)
+                | Q(body__icontains=search_term)
+            )
         return queryset
