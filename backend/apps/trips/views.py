@@ -1,6 +1,7 @@
 import secrets
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
 from django.utils import timezone
@@ -48,10 +49,18 @@ class TripCollectionView(APIView):
         )
         TripDay.objects.create(trip=trip, day_number=1)
         payload = TripSerializer(trip).data
+        response = Response(payload, status=status.HTTP_201_CREATED)
         if token:
-            payload = {**payload, "guest_access_token": token}
-
-        return Response(payload, status=status.HTTP_201_CREATED)
+            response.set_cookie(
+                key=f"exploremw_trip_{trip.pk}",
+                value=token,
+                max_age=30 * 24 * 60 * 60,
+                httponly=True,
+                secure=settings.SESSION_COOKIE_SECURE,
+                samesite="Lax",
+                path=f"/api/v1/trips/{trip.pk}/",
+            )
+        return response
 
 
 class TripAccessMixin:
@@ -72,7 +81,7 @@ class TripAccessMixin:
 
         if not trip.guest_expires_at or trip.guest_expires_at <= timezone.now():
             raise PermissionDenied("This guest trip has expired.")
-        token = request.headers.get("X-Trip-Access-Token", "")
+        token = request.COOKIES.get(f"exploremw_trip_{trip.pk}", "") or request.headers.get("X-Trip-Access-Token", "")
         if not token or not check_password(token, trip.guest_token_hash):
             raise PermissionDenied("A valid trip access token is required.")
         return trip
@@ -182,4 +191,10 @@ class ClaimGuestTripView(TripAccessMixin, APIView):
                 "claimed_at", "updated_at",
             ]
         )
-        return Response(TripSerializer(trip).data)
+        response = Response(TripSerializer(trip).data)
+        response.delete_cookie(
+            f"exploremw_trip_{trip.pk}",
+            path=f"/api/v1/trips/{trip.pk}/",
+            samesite="Lax",
+        )
+        return response
