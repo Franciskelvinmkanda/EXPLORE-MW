@@ -5,6 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+ENV DJANGO_SETTINGS_MODULE=config.settings.production
+
 COPY requirements/base.txt /app/requirements/base.txt
 RUN pip install --no-cache-dir --upgrade pip \
     && pip install --no-cache-dir -r /app/requirements/base.txt
