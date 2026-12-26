@@ -34,49 +34,87 @@ class DestinationSourceSerializer(serializers.ModelSerializer):
 
 
 class DestinationImageSerializer(serializers.ModelSerializer):
+    url = serializers.CharField(source="image_url", read_only=True)
+    credit = serializers.CharField(source="attribution_text", read_only=True)
+
     class Meta:
         model = DestinationImage
         fields = (
-            "id", "image_url", "source_url", "creator", "license_name",
-            "license_url", "attribution_text", "alt_text", "is_cover", "sort_order",
+            "id", "url", "source_url", "creator", "license_name",
+            "license_url", "credit", "alt_text", "is_cover", "sort_order",
         )
 
 
 class DestinationSerializer(serializers.ModelSerializer):
     district = DistrictSerializer(read_only=True)
+    region = RegionSerializer(source="district.region", read_only=True)
+    kind = serializers.CharField(source="destination_type", read_only=True)
+    locality = serializers.CharField(source="district.name", read_only=True)
     sources = DestinationSourceSerializer(many=True, read_only=True)
     images = DestinationImageSerializer(many=True, read_only=True)
+    gallery_images = DestinationImageSerializer(source="images", many=True, read_only=True)
+    image_url = serializers.SerializerMethodField()
+    best_time_to_visit = serializers.CharField(source="best_visit_period", read_only=True)
+    getting_there = serializers.CharField(source="visitor_information", read_only=True)
+    facilities = serializers.SerializerMethodField()
+    entry_fee_notes = serializers.SerializerMethodField()
+    accessibility_notes = serializers.CharField(source="access_notes", read_only=True)
 
     class Meta:
         model = Destination
         fields = (
-            "id", "name", "slug", "destination_type", "summary", "description", "latitude",
-            "longitude", "coordinate_source_url", "coordinate_note", "is_featured",
-            "district", "sources", "images", "visitor_information", "access_notes",
+            "id", "name", "slug", "kind", "summary", "description",
+            "latitude", "longitude", "image_url", "gallery_images",
+            "best_time_to_visit", "getting_there", "facilities",
+            "entry_fee_notes", "accessibility_notes", "district", "region",
+            "sources", "images", "visitor_information", "access_notes",
             "opening_hours", "best_visit_period", "suggested_duration_minutes",
             "access_status",
         )
 
+    def get_image_url(self, obj):
+        cover = next((image for image in obj.images.all() if image.is_cover), None)
+        if cover:
+            return cover.image_url
+        first = next(iter(obj.images.all()), None)
+        return first.image_url if first else ""
+
+    def get_facilities(self, obj):
+        return ""
+
+    def get_entry_fee_notes(self, obj):
+        return ""
+
 
 class BusinessLocationSerializer(serializers.ModelSerializer):
     district = DistrictSerializer(read_only=True)
+    business_name = serializers.CharField(source="business.name", read_only=True)
+    business_slug = serializers.CharField(source="business.slug", read_only=True)
+    locality = serializers.SerializerMethodField()
+    phone = serializers.CharField(source="public_phone", read_only=True)
+    email = serializers.CharField(source="public_email", read_only=True)
+    booking_url = serializers.CharField(source="business.booking_url", read_only=True)
 
     class Meta:
         model = BusinessLocation
         fields = (
             "id", "name", "slug", "address", "latitude", "longitude",
-            "public_email", "public_phone", "is_primary", "district",
+            "public_email", "public_phone", "phone", "email", "booking_url",
+            "is_primary", "district", "locality", "business_name", "business_slug",
         )
+
+    def get_locality(self, obj):
+        return obj.district.name if obj.district_id else ""
 
 
 class BusinessSerializer(serializers.ModelSerializer):
-    locations = BusinessLocationSerializer(many=True, read_only=True)
+    branches = BusinessLocationSerializer(source="locations", many=True, read_only=True)
 
     class Meta:
         model = Business
         fields = (
             "id", "name", "slug", "category", "description", "public_email",
-            "public_phone", "website_url", "booking_url", "locations",
+            "public_phone", "website_url", "booking_url", "branches",
         )
 
 
@@ -85,62 +123,75 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
     business_name = serializers.CharField(source="business.name", read_only=True)
     business_slug = serializers.CharField(source="business.slug", read_only=True)
     business_category = serializers.CharField(source="business.category", read_only=True)
+    locality = serializers.SerializerMethodField()
+    phone = serializers.CharField(source="public_phone", read_only=True)
+    email = serializers.CharField(source="public_email", read_only=True)
+    booking_url = serializers.CharField(source="business.booking_url", read_only=True)
 
     class Meta:
         model = BusinessLocation
         fields = (
             "id", "name", "slug", "address", "latitude", "longitude",
-            "public_email", "public_phone", "district", "business_name",
-            "business_slug", "business_category",
+            "public_email", "public_phone", "phone", "email", "booking_url",
+            "district", "locality", "business_name", "business_slug",
+            "business_category",
         )
+
+    def get_locality(self, obj):
+        return obj.district.name if obj.district_id else ""
 
 
 class AccommodationProfileSerializer(serializers.ModelSerializer):
     location = ProfileLocationSerializer(read_only=True)
+    branch = ProfileLocationSerializer(source="location", read_only=True)
+    kind = serializers.CharField(source="accommodation_type", read_only=True)
+    kind_label = serializers.CharField(source="get_accommodation_type_display", read_only=True)
 
     class Meta:
         model = AccommodationProfile
         fields = (
-            "id", "location", "accommodation_type", "check_in_time",
-            "check_out_time", "room_count", "amenities", "accessibility_info",
+            "id", "location", "branch", "kind", "kind_label", "amenities",
+            "check_in_time", "check_out_time", "room_count", "accessibility_info",
         )
 
 
 class ExperienceProfileSerializer(serializers.ModelSerializer):
     location = ProfileLocationSerializer(read_only=True)
+    branch = ProfileLocationSerializer(source="location", read_only=True)
+    title = serializers.CharField(source="location.business.name", read_only=True)
+    slug = serializers.CharField(source="location.business.slug", read_only=True)
+    kind = serializers.CharField(source="experience_type", read_only=True)
+    description = serializers.CharField(source="location.business.description", read_only=True)
 
     class Meta:
         model = ExperienceProfile
         fields = (
-            "id", "location", "experience_type", "duration_minutes",
-            "minimum_participants", "maximum_participants", "minimum_age",
-            "starting_price", "price_currency", "what_to_bring", "included",
-            "accessibility_info",
+            "id", "location", "branch", "title", "slug", "kind", "description",
+            "duration_minutes", "minimum_participants", "maximum_participants",
+            "minimum_age", "starting_price", "price_currency", "what_to_bring",
+            "included", "accessibility_info",
         )
-
-
-class OwnerBusinessSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Business
-        fields = (
-            "id", "name", "slug", "category", "description", "public_email",
-            "public_phone", "website_url", "booking_url", "created_at", "updated_at",
-        )
-        read_only_fields = ("id", "created_at", "updated_at")
 
 
 class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
     business = serializers.PrimaryKeyRelatedField(queryset=Business.objects.all())
     district_name = serializers.CharField(source="district.name", read_only=True)
+    locality = serializers.SerializerMethodField()
+    phone = serializers.CharField(source="public_phone", required=False)
+    email = serializers.EmailField(source="public_email", required=False)
 
     class Meta:
         model = BusinessLocation
         fields = (
-            "id", "business", "district", "district_name", "name", "slug",
-            "address", "latitude", "longitude", "public_email", "public_phone",
-            "is_primary", "created_at", "updated_at",
+            "id", "business", "district", "district_name", "locality",
+            "name", "slug", "address", "latitude", "longitude",
+            "public_email", "public_phone", "phone", "email", "is_primary",
+            "created_at", "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
+
+    def get_locality(self, obj):
+        return obj.district.name if obj.district_id else ""
 
     def validate_business(self, business):
         user = self.context["request"].user
@@ -163,3 +214,20 @@ class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
                 {"business": "A branch cannot be moved to another business."}
             )
         return attrs
+
+
+class OwnerBusinessSerializer(serializers.ModelSerializer):
+    branches = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Business
+        fields = (
+            "id", "name", "slug", "category", "description", "public_email",
+            "public_phone", "website_url", "booking_url", "status",
+            "branches", "created_at", "updated_at",
+        )
+        read_only_fields = ("id", "status", "branches", "created_at", "updated_at")
+
+    def get_branches(self, obj):
+        locations = obj.locations.select_related("district", "business").all()
+        return BusinessLocationSerializer(locations, many=True, context=self.context).data
