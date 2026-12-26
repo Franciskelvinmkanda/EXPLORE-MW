@@ -31,20 +31,24 @@ class TripCollectionView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        token = None
+        owner = request.user if request.user.is_authenticated else None
+        guest_hash = ""
+        guest_expiry = None
+        if owner is None:
+            token = secrets.token_urlsafe(32)
+            guest_hash = make_password(token)
+            guest_expiry = timezone.now() + timedelta(days=30)
+
         trip = Trip.objects.create(
-            owner=request.user if request.user.is_authenticated else None,
+            owner=owner,
             title=title.strip(),
-            guest_token_hash="",
-            guest_expires_at=None,
+            guest_token_hash=guest_hash,
+            guest_expires_at=guest_expiry,
         )
         TripDay.objects.create(trip=trip, day_number=1)
         payload = TripSerializer(trip).data
-
-        if trip.owner_id is None:
-            token = secrets.token_urlsafe(32)
-            trip.guest_token_hash = make_password(token)
-            trip.guest_expires_at = timezone.now() + timedelta(days=30)
-            trip.save(update_fields=["guest_token_hash", "guest_expires_at", "updated_at"])
+        if token:
             payload = {**payload, "guest_access_token": token}
 
         return Response(payload, status=status.HTTP_201_CREATED)
