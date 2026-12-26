@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.core",
     "apps.catalog",
+    "apps.trips",
 ]
 
 MIDDLEWARE = [
@@ -114,5 +115,6 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "60/hour",
         "user": "600/hour",
+        "trip-create": "10/hour",
     },
 }
