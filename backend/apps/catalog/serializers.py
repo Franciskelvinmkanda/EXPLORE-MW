@@ -10,6 +10,7 @@ from .models import (
     District,
     ExperienceProfile,
     Region,
+    TravelGuide,
 )
 
 
@@ -231,3 +232,13 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
     def get_branches(self, obj):
         locations = obj.locations.select_related("district", "business").all()
         return BusinessLocationSerializer(locations, many=True, context=self.context).data
+
+
+class TravelGuideSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TravelGuide
+        fields = (
+            "id", "title", "slug", "summary", "body", "category",
+            "cover_image_url", "cover_image_alt", "source_references",
+            "published_at", "updated_at",
+        )
