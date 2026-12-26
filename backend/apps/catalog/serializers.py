@@ -140,7 +140,7 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
     locality = serializers.SerializerMethodField()
     phone = serializers.CharField(source="public_phone", read_only=True)
     email = serializers.CharField(source="public_email", read_only=True)
-    booking_url = serializers.CharField(source="business.booking_url", read_only=True)
+    booking_url = serializers.SerializerMethodField()
 
     class Meta:
         model = BusinessLocation
@@ -153,6 +153,9 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
 
     def get_locality(self, obj):
         return obj.district.name if obj.district_id else ""
+
+    def get_booking_url(self, obj):
+        return obj.booking_url or obj.business.booking_url
 
 
 class AccommodationProfileSerializer(serializers.ModelSerializer):
