@@ -11,6 +11,7 @@ from .models import (
     District,
     ExperienceProfile,
     Region,
+    TravelGuide,
 )
 
 
@@ -170,3 +171,12 @@ class ExperienceProfileAdmin(admin.ModelAdmin):
     list_display = ("location", "experience_type", "duration_minutes", "updated_at")
     list_filter = ("experience_type",)
     search_fields = ("location__name", "location__business__name")
+
+
+@admin.register(TravelGuide)
+class TravelGuideAdmin(admin.ModelAdmin):
+    list_display = ("title", "category", "status", "published_at", "updated_at")
+    list_filter = ("status", "category")
+    search_fields = ("title", "slug", "summary", "body")
+    prepopulated_fields = {"slug": ("title",)}
+    readonly_fields = ("created_at", "updated_at")
