@@ -49,7 +49,7 @@ class DestinationImageSerializer(serializers.ModelSerializer):
 class DestinationSerializer(serializers.ModelSerializer):
     district = DistrictSerializer(read_only=True)
     region = RegionSerializer(source="district.region", read_only=True)
-    kind = serializers.CharField(source="destination_type", read_only=True)
+    kind = serializers.SerializerMethodField()
     locality = serializers.CharField(source="district.name", read_only=True)
     sources = DestinationSourceSerializer(many=True, read_only=True)
     images = DestinationImageSerializer(many=True, read_only=True)
@@ -72,6 +72,16 @@ class DestinationSerializer(serializers.ModelSerializer):
             "opening_hours", "best_visit_period", "suggested_duration_minutes",
             "access_status",
         )
+
+    def get_kind(self, obj):
+        value = obj.destination_type
+        if value in {"cultural_heritage", "historical_site", "museum", "religious_heritage"}:
+            return "culture"
+        if value in {"lakeshore", "island"}:
+            return "lake"
+        if value == "mountain":
+            return "adventure"
+        return value
 
     def get_image_url(self, obj):
         cover = next((image for image in obj.images.all() if image.is_cover), None)
@@ -217,8 +227,20 @@ class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class InitialBusinessLocationSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=160)
+    slug = serializers.SlugField(max_length=180)
+    address = serializers.CharField()
+    district = serializers.PrimaryKeyRelatedField(
+        queryset=District.objects.all(), required=False, allow_null=True
+    )
+    public_email = serializers.EmailField(required=False, allow_blank=True)
+    public_phone = serializers.CharField(max_length=40, required=False, allow_blank=True)
+
+
 class OwnerBusinessSerializer(serializers.ModelSerializer):
     branches = serializers.SerializerMethodField()
+    branch = InitialBusinessLocationSerializer(write_only=True, required=False)
 
     class Meta:
         model = Business
@@ -232,6 +254,20 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
     def get_branches(self, obj):
         locations = obj.locations.select_related("district", "business").all()
         return BusinessLocationSerializer(locations, many=True, context=self.context).data
+
+    def create(self, validated_data):
+        branch_data = validated_data.pop("branch", None)
+        business = Business.objects.create(
+            status=Business.ReviewStatus.PENDING,
+            **validated_data,
+        )
+        if branch_data:
+            BusinessLocation.objects.create(
+                business=business,
+                is_primary=True,
+                **branch_data,
+            )
+        return business
 
 
 class TravelGuideSerializer(serializers.ModelSerializer):
