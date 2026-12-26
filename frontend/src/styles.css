@@ -82,3 +82,37 @@
   .guide-grid, .trip-picks { grid-template-columns: 1fr; }
   .guide-card:first-child, .trip-picks > section:nth-child(3) { grid-column: auto; }
 }
+
+
+.region-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.region-filter label,
+.map-district-select {
+  display: grid;
+  gap: 6px;
+  color: #526b7c;
+  font-size: 10px;
+  font-weight: 700;
+}
+.region-filter select,
+.map-district-select select {
+  min-width: 190px;
+  height: 40px;
+  border: 1px solid #d3e1e9;
+  background: #fff;
+  padding: 0 12px;
+  color: var(--navy);
+  font-size: 11px;
+}
+.map-district-select select {
+  min-width: 210px;
+}
+.destination-image img,
+.result-image img,
+.destination-detail-image img {
+  background: #dceaf0;
+}
