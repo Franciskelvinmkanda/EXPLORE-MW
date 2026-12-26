@@ -562,3 +562,36 @@ def test_public_travel_guides_only_return_published_content():
     response = APIClient().get("/api/v1/catalog/guides/")
     assert response.status_code == 200
     assert [item["slug"] for item in response.data["results"]] == ["published-guide"]
+
+
+@pytest.mark.django_db
+def test_business_owner_can_create_listing_with_primary_branch():
+    owner = User.objects.create_user(
+        email="branch-owner@example.com",
+        password="A-strong-test-password-2026",
+    )
+    client = APIClient()
+    client.force_authenticate(user=owner)
+
+    response = client.post(
+        "/api/v1/catalog/my/businesses/",
+        {
+            "name": "Cape Maclear Kayaks",
+            "slug": "cape-maclear-kayaks",
+            "category": "experience",
+            "description": "Kayak hire and guided trips.",
+            "branch": {
+                "name": "Cape Maclear",
+                "slug": "cape-maclear",
+                "address": "Cape Maclear, Mangochi",
+                "booking_url": "https://example.com/book",
+            },
+        },
+        format="json",
+    )
+    assert response.status_code == 201
+    business = Business.objects.get(pk=response.data["id"])
+    branch = BusinessLocation.objects.get(business=business)
+    assert business.status == Business.ReviewStatus.PENDING
+    assert branch.is_primary is True
+    assert branch.booking_url == "https://example.com/book"
