@@ -9,10 +9,12 @@ from .api import (
     OwnerBusinessLocationViewSet,
     OwnerBusinessViewSet,
     RegionViewSet,
+    TravelGuideViewSet,
 )
 
 router = DefaultRouter()
 router.register("regions", RegionViewSet, basename="region")
+router.register("guides", TravelGuideViewSet, basename="guide")
 router.register("districts", DistrictViewSet, basename="district")
 router.register("destinations", DestinationViewSet, basename="destination")
 router.register("businesses", BusinessViewSet, basename="business")
