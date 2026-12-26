@@ -778,6 +778,20 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://visitmalawi.mw/likoma-and-chizumulu-islands/", "Likoma and Chizumulu Islands", "Visit Malawi", "official_tourism"),
         ],
+    },,
+
+    {
+        "name": "Nankoma Island", "slug": "nankoma-island",
+        "region": "Central Region", "district": "Salima",
+        "destination_type": "island",
+        "summary": "An island in the Marelli Archipelago, home to Blue Zebra Island Lodge.",
+        "description": "Nankoma Island is part of the Marelli Archipelago in Lake Malawi National Park. Blue Zebra Island Lodge is located on the island. Access is by boat; visitors should confirm transfers and current arrangements directly with the lodge before travelling.",
+        "visitor_information": "Blue Zebra Island Lodge offers accommodation and lake-based activities. Confirm current services, rates and availability directly with the lodge.",
+        "access_notes": "The island is reached by boat. Confirm departure point, transfer arrangements and timing with Blue Zebra Island Lodge before travel.",
+        "sources": [
+            ("https://bluezebra.mw/", "Blue Zebra Island Lodge", "Blue Zebra Island Lodge", "other"),
+            ("https://bluezebra.mw/location/", "Location and directions", "Blue Zebra Island Lodge", "other"),
+        ],
     },
 ]
 
