@@ -1,0 +1,3 @@
+from django.urls import path
+from .business_views import MyBusinesses,BranchCollection,BranchDetail,BusinessDetail,BusinessEnquiries,PublicBusinessList,PublicBusinessDetail
+urlpatterns=[path('businesses/',MyBusinesses.as_view()),path('businesses/me/',MyBusinesses.as_view()),path('businesses/<uuid:business_id>/',BusinessDetail.as_view()),path('businesses/<uuid:business_id>/branches/',BranchCollection.as_view()),path('businesses/<uuid:business_id>/branches/<uuid:branch_id>/',BranchDetail.as_view()),path('businesses/<uuid:business_id>/enquiries/',BusinessEnquiries.as_view()),path('providers/',PublicBusinessList.as_view()),path('providers/<slug:slug>/',PublicBusinessDetail.as_view())]
