@@ -7,7 +7,7 @@ class DistrictSerializer(serializers.ModelSerializer):
     class Meta: model=District; fields=['name','slug','region']
 class DestinationSerializer(serializers.ModelSerializer):
     region=RegionSerializer(read_only=True); district=DistrictSerializer(read_only=True); latitude=serializers.SerializerMethodField(); longitude=serializers.SerializerMethodField()
-    class Meta: model=Destination; fields=['id','name','slug','summary','description','kind','region','district','locality','latitude','longitude','image_url','updated_at']
+    class Meta: model=Destination; fields=['id','name','slug','summary','description','kind','region','district','locality','latitude','longitude','image_url','gallery_images','best_time_to_visit','getting_there','facilities','entry_fee_notes','accessibility_notes','updated_at']
     def get_latitude(self,obj): return obj.latitude if obj.coordinates_verified else None
     def get_longitude(self,obj): return obj.longitude if obj.coordinates_verified else None
 class BranchSerializer(serializers.ModelSerializer):

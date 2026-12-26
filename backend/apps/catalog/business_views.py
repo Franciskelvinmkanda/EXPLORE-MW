@@ -22,7 +22,7 @@ class MyBusinesses(APIView):
     permission_classes=[IsAuthenticated]
     def get(self,request):
         businesses=Business.objects.filter(members__user=request.user).distinct().prefetch_related('branches')
-        return Response([{'id':str(b.id),'name':b.name,'slug':b.slug,'category':b.category,'description':b.description,'status':b.status,'is_verified':b.is_verified,'is_premium':b.is_premium,'branches':BranchSerializer(b.branches.all(),many=True).data} for b in businesses])
+        return Response([{'id':str(b.id),'name':b.name,'slug':b.slug,'category':b.category,'description':b.description,'website_url':b.website_url,'status':b.status,'is_verified':b.is_verified,'is_premium':b.is_premium,'branches':BranchSerializer(b.branches.all(),many=True).data} for b in businesses])
     @transaction.atomic
     def post(self,request):
         name=str(request.data.get('name','')).strip(); slug=str(request.data.get('slug','')).strip(); category=str(request.data.get('category','')).strip()
