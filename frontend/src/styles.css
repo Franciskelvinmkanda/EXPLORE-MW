@@ -21,3 +21,64 @@
   margin: 0.18rem 0 0;
   accent-color: #1676b8;
 }
+
+
+/* Category-aware atmosphere: the EXPLORE MW identity stays consistent while
+   discovery accents and surfaces shift gently with the selected landscape. */
+.theme-default { --theme-accent: #1676b8; --theme-surface: #f5f9fb; }
+.theme-heritage { --theme-accent: #a9653d; --theme-surface: #faf3e9; }
+.theme-nature { --theme-accent: #456f52; --theme-surface: #f1f6f0; }
+.theme-beaches { --theme-accent: #1676b8; --theme-surface: #edf7fb; }
+.theme-wildlife { --theme-accent: #83752e; --theme-surface: #f6f5e9; }
+.theme-adventure { --theme-accent: #9a6a32; --theme-surface: #f4f3ef; }
+.theme-heritage .discover,
+.theme-nature .discover,
+.theme-beaches .discover,
+.theme-wildlife .discover,
+.theme-adventure .discover { background: var(--theme-surface); }
+.theme-heritage .filter.active,
+.theme-nature .filter.active,
+.theme-beaches .filter.active,
+.theme-wildlife .filter.active,
+.theme-adventure .filter.active { background: var(--theme-accent); border-color: var(--theme-accent); }
+.theme-heritage .kicker,
+.theme-nature .kicker,
+.theme-beaches .kicker,
+.theme-wildlife .kicker,
+.theme-adventure .kicker,
+.theme-heritage .text-link,
+.theme-nature .text-link,
+.theme-beaches .text-link,
+.theme-wildlife .text-link,
+.theme-adventure .text-link,
+.theme-heritage .intro h2 em,
+.theme-nature .intro h2 em,
+.theme-beaches .intro h2 em,
+.theme-wildlife .intro h2 em,
+.theme-adventure .intro h2 em,
+.theme-heritage .section-heading h2 em,
+.theme-nature .section-heading h2 em,
+.theme-beaches .section-heading h2 em,
+.theme-wildlife .section-heading h2 em,
+.theme-adventure .section-heading h2 em,
+.theme-heritage .map-copy h2 em,
+.theme-nature .map-copy h2 em,
+.theme-beaches .map-copy h2 em,
+.theme-wildlife .map-copy h2 em,
+.theme-adventure .map-copy h2 em,
+.theme-heritage .catalog-intro h1 em,
+.theme-nature .catalog-intro h1 em,
+.theme-beaches .catalog-intro h1 em,
+.theme-wildlife .catalog-intro h1 em,
+.theme-adventure .catalog-intro h1 em { color: var(--theme-accent); }
+.guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.guide-card:first-child { grid-column: span 2; min-height: 170px; }
+.trip-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trip-picks > section:nth-child(3) { grid-column: 1 / -1; }
+@media(max-width:850px) {
+  .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width:520px) {
+  .guide-grid, .trip-picks { grid-template-columns: 1fr; }
+  .guide-card:first-child, .trip-picks > section:nth-child(3) { grid-column: auto; }
+}
