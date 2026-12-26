@@ -39,3 +39,20 @@ def test_guest_can_add_a_second_itinerary_day():
     response=client.post(f'/api/v1/trips/{trip_id}/days/',{},format='json',HTTP_X_TRIP_ACCESS_TOKEN=token)
     assert response.status_code==201
     assert response.data['day_number']==2
+
+@pytest.mark.django_db
+def test_guest_can_add_published_experience_and_accommodation_to_trip():
+    from apps.catalog.models import Business, Branch, Experience, Accommodation
+    client=APIClient()
+    created=client.post('/api/v1/trips/',{'title':'Lake weekend'},format='json')
+    token=created.data['guest_access_token']; trip_id=created.data['id']
+    business=Business.objects.create(name='Lake Lodge',slug='lake-lodge',category='accommodation',status=Business.Status.APPROVED)
+    branch=Branch.objects.create(business=business,name='Main lodge',locality='Mangochi',is_public=True)
+    experience=Experience.objects.create(branch=branch,title='Sunset cruise',slug='sunset-cruise',kind='boat',is_published=True)
+    stay=Accommodation.objects.create(branch=branch,kind=Accommodation.Kind.LODGE)
+    experience_response=client.post(f'/api/v1/trips/{trip_id}/items/',{'day_number':1,'experience':experience.pk},format='json',HTTP_X_TRIP_ACCESS_TOKEN=token)
+    stay_response=client.post(f'/api/v1/trips/{trip_id}/items/',{'day_number':1,'accommodation':stay.pk},format='json',HTTP_X_TRIP_ACCESS_TOKEN=token)
+    assert experience_response.status_code==201
+    assert experience_response.data['experience_title']=='Sunset cruise'
+    assert stay_response.status_code==201
+    assert stay_response.data['accommodation_name']=='Lake Lodge'
