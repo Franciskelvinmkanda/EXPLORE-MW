@@ -25,6 +25,12 @@ class TripCollectionView(APIView):
     throttle_classes = (ScopedRateThrottle,)
     throttle_scope = "trip-create"
 
+    def get(self, request):
+        if not request.user.is_authenticated:
+            return Response([])
+        trips = Trip.objects.filter(owner=request.user).prefetch_related("days__items")
+        return Response(TripSerializer(trips, many=True).data)
+
     def post(self, request):
         title = request.data.get("title", "My Malawi trip")
         if not isinstance(title, str) or not title.strip() or len(title.strip()) > 140:
