@@ -16,13 +16,15 @@ export const MAP_PALETTES:Record<string,MapPalette>={
 };
 export function getMapPalette(category='All places'):MapPalette{return MAP_PALETTES[category]||MAP_PALETTES.default;}
 const DISTRICT_BOUNDARY_URL='https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MWI/ADM2/geoBoundaries-MWI-ADM2_simplified.geojson';
+const LAKE_BOUNDARY_URL='https://bitacanalytics.r-universe.dev/mwmapdata/data/major_lakes/json';
 const regionLabels=[{name:'NORTHERN REGION',position:[-10.9,33.55] as [number,number]},{name:'CENTRAL REGION',position:[-13.25,33.55] as [number,number]},{name:'SOUTHERN REGION',position:[-15.55,34.0] as [number,number]}];
 function MapBounds(){const map=useMap();useEffect(()=>{map.setMaxBounds([[-18.2,31.5],[-8.0,38.3]]);map.fitBounds([[-17.1,32.4],[-9.2,36.0]],{padding:[18,18]});},[map]);return null;}
 export default function MalawiMap({destinations,onDistrictSelect,selectedDistrict='',category='All places'}:Props){
  const [boundary,setBoundary]=useState<FeatureCollection<Geometry>|null>(null);
+ const [lakeBoundary,setLakeBoundary]=useState<FeatureCollection<Geometry>|null>(null);
  const [boundaryError,setBoundaryError]=useState(false);
  const palette=getMapPalette(category);
- useEffect(()=>{let active=true;fetch(DISTRICT_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('Boundary unavailable');return r.json();}).then(data=>{if(active)setBoundary(data as FeatureCollection<Geometry>);}).catch(()=>{if(active)setBoundaryError(true);});return()=>{active=false;};},[]);
+ useEffect(()=>{let active=true;fetch(DISTRICT_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('District boundary unavailable');return r.json();}).then(data=>{if(active)setBoundary(data as FeatureCollection<Geometry>);}).catch(()=>{if(active)setBoundaryError(true);});fetch(LAKE_BOUNDARY_URL).then(r=>{if(!r.ok)throw new Error('Lake boundary unavailable');return r.json();}).then((data:Feature[])=>{if(active)setLakeBoundary({type:'FeatureCollection',features:data} as FeatureCollection<Geometry>);}).catch(()=>{});return()=>{active=false;};},[]);
  const verified=useMemo(()=>destinations.filter(p=>p.coordinates_verified&&p.latitude!==null&&p.longitude!==null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))),[destinations]);
  const districtCount=boundary?.features?.length||0;
  const styleFeature=(feature?:Feature)=>{const name=String(feature?.properties?.shapeName||feature?.properties?.shapeName_en||'').replace(/\s+District$/i,'').trim();const selected=Boolean(selectedDistrict)&&name.toLowerCase()===selectedDistrict.toLowerCase();return {color:selected?palette.pinHalo:palette.line,weight:selected?2.8:1.15,opacity:1,fillColor:selected?palette.landHover:palette.land,fillOpacity:selected ? 0.98 : 0.94,lineCap:'round' as const,lineJoin:'round' as const};};
@@ -31,11 +33,12 @@ export default function MalawiMap({destinations,onDistrictSelect,selectedDistric
   <MapContainer center={[-13.3,34.05]} zoom={6} minZoom={5} maxZoom={9} scrollWheelZoom={false} doubleClickZoom className="leaflet-map editorial-leaflet" aria-label="Interactive geographical map of Malawi showing district boundaries and verified destinations">
    <MapBounds/>
    {boundary&&<GeoJSON key={category+'-'+selectedDistrict} data={boundary} style={styleFeature} onEachFeature={(feature:Feature,layer:any)=>{const district=String(feature.properties?.shapeName||feature.properties?.shapeName_en||'District').replace(/\s+District$/i,'').trim();layer.bindTooltip(district,{sticky:true,direction:'auto',className:'district-tooltip'});layer.on('mouseover',()=>layer.setStyle({weight:2.2,fillOpacity:1}));layer.on('mouseout',()=>layer.setStyle(styleFeature(feature)));layer.on('click',()=>{onDistrictSelect(district);const map=layer._map;if(map)map.fitBounds(layer.getBounds(),{padding:[45,45],maxZoom:8});});}}/>}
+   {lakeBoundary&&<GeoJSON key={'lake-'+category} data={lakeBoundary} style={{color:'#0a2944',weight:1.2,fillColor:'#102f50',fillOpacity:1,opacity:1}}/>}
    {regionLabels.map(region=><Marker key={region.name} position={region.position} icon={divIcon({className:'explore-map-label region-label',html:`<span>${region.name}</span>`,iconSize:[150,24],iconAnchor:[75,12]})} interactive={false}/>)}
    <Marker position={[-12.15,34.55]} icon={divIcon({className:'explore-map-label lake-label',html:'<span>LAKE MALAWI</span>',iconSize:[130,24],iconAnchor:[65,12]})} interactive={false}/>
    {verified.map(p=><CircleMarker key={p.id} center={[Number(p.latitude),Number(p.longitude)]} radius={7} pathOptions={{color:palette.pinHalo,weight:2,fillColor:palette.pin,fillOpacity:1}}><Popup className="destination-map-popup"><strong>{p.name}</strong><br/>{p.summary}</Popup></CircleMarker>)}
   </MapContainer>
   <div className="map-bottomline"><span>{boundary?districtCount+' DISTRICT AREAS':boundaryError?'DISTRICT DATA UNAVAILABLE':'LOADING DISTRICT GEOGRAPHY'}</span><span>{verified.length} VERIFIED PLACES</span></div>
-  <p className="map-attribution">District geography: geoBoundaries Malawi ADM2 · CC BY 3.0 IGO. Map styling and destination information by EXPLORE MW. <a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">Data source and licence</a>.</p>
+  <p className="map-attribution">District geography: geoBoundaries Malawi ADM2 · CC BY 3.0 IGO. Lake geometry: Natural Earth, distributed in mwmapdata. <a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer">District data</a> · <a href="https://bitacanalytics.r-universe.dev/mwmapdata" target="_blank" rel="noreferrer">Lake data and package licence</a>.</p>
  </div>;
 }
