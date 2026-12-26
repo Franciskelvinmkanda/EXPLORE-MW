@@ -2,7 +2,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "explore-mw-web",
   "main": "src/worker.ts",
-  "account_id": "c69c01d42a2957257e36dce723087062",
   "compatibility_date": "2026-12-25",
   "assets": {
     "directory": "./frontend/dist",
