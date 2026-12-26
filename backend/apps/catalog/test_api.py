@@ -538,6 +538,7 @@ def test_destination_coordinates_are_returned_with_provenance(public_catalog):
     destination.save()
     response = APIClient().get(f"/api/v1/catalog/destinations/{destination.pk}/")
     assert response.status_code == 200
+    assert response.data["coordinates_verified"] is True
     assert response.data["coordinate_source_url"] == destination.coordinate_source_url
     assert response.data["coordinate_note"] == destination.coordinate_note
 
