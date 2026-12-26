@@ -102,3 +102,17 @@ Do not deploy the public frontend until the API origin, CORS/CSRF origins, datab
 ## Quality gates
 
 Pull requests and implementation pushes are configured to run frontend tests/build and backend tests/lint in GitHub Actions. A green local or CI result must be observed before claiming the build is verified. Do not merge the implementation branch into `main` without explicit approval.
+
+## Current hosted infrastructure setup
+
+The Render API service and Neon PostgreSQL project have been provisioned. The API service is intentionally not live yet because its database URL and production Django secret must be added privately before the first successful runtime deploy.
+
+1. Open the [Render API service settings](https://dashboard.render.com/web/srv-dcnmp2lckfvc73ee507g).
+2. Add `DATABASE_URL` using the connection string from the Neon project `explore-mw` (database `exploremw`, role `exploremw_app`). Use the pooled connection string if Neon provides one.
+3. Add `DJANGO_SECRET_KEY` using a fresh random secret generated privately. Do not put it in GitHub or this repository.
+4. Confirm `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS=explore-mw-api.onrender.com`, `CORS_ALLOWED_ORIGINS=https://explore-mw-web.francismkanda01.workers.dev` and `CSRF_TRUSTED_ORIGINS=https://explore-mw-web.francismkanda01.workers.dev` are present.
+5. Save the variables and trigger a deploy. Verify `https://explore-mw-api.onrender.com/api/v1/health/` returns HTTP 200 with database status `ok`.
+6. In GitHub repository Settings → Secrets and variables → Actions, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets. The token needs Workers Scripts edit/deploy permission for the connected Cloudflare account.
+7. Run the **Deploy EXPLORE MW frontend to Cloudflare Workers** workflow. It deploys to `explore-mw-web.francismkanda01.workers.dev` and proxies `/api/*` to the Render API.
+
+The frontend deployment workflow is manual so it cannot publish a partially configured production site. The API service is also configured with automatic deploys disabled until production secrets are present.

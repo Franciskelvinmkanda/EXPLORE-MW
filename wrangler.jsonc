@@ -9,6 +9,6 @@
     "not_found_handling": "single-page-application"
   },
   "vars": {
-    "API_ORIGIN": "https://api-origin-not-configured.invalid"
+    "API_ORIGIN": "https://explore-mw-api.onrender.com"
   }
 }
