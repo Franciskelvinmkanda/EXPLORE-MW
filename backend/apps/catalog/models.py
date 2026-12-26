@@ -239,6 +239,7 @@ class BusinessLocation(TimestampedModel):
     )
     public_email = models.EmailField(blank=True)
     public_phone = models.CharField(max_length=40, blank=True)
+    booking_url = models.URLField(blank=True)
     is_primary = models.BooleanField(default=False)
     is_published = models.BooleanField(default=False)
 
