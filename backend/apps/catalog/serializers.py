@@ -104,7 +104,7 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
     locality = serializers.SerializerMethodField()
     phone = serializers.CharField(source="public_phone", read_only=True)
     email = serializers.CharField(source="public_email", read_only=True)
-    booking_url = serializers.CharField(source="business.booking_url", read_only=True)
+    booking_url = serializers.SerializerMethodField()
 
     class Meta:
         model = BusinessLocation
@@ -116,6 +116,9 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
 
     def get_locality(self, obj):
         return obj.district.name if obj.district_id else ""
+
+    def get_booking_url(self, obj):
+        return obj.booking_url or obj.business.booking_url
 
 
 class BusinessSerializer(serializers.ModelSerializer):
@@ -196,7 +199,7 @@ class OwnerBusinessLocationSerializer(serializers.ModelSerializer):
         fields = (
             "id", "business", "district", "district_name", "locality",
             "name", "slug", "address", "latitude", "longitude",
-            "public_email", "public_phone", "phone", "email", "is_primary",
+            "public_email", "public_phone", "phone", "email", "booking_url", "is_primary",
             "created_at", "updated_at",
         )
         read_only_fields = ("id", "created_at", "updated_at")
@@ -236,6 +239,7 @@ class InitialBusinessLocationSerializer(serializers.Serializer):
     )
     public_email = serializers.EmailField(required=False, allow_blank=True)
     public_phone = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    booking_url = serializers.URLField(required=False, allow_blank=True)
 
 
 class OwnerBusinessSerializer(serializers.ModelSerializer):
