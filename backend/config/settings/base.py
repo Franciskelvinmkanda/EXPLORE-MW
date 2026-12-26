@@ -20,6 +20,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.catalog",
     "apps.trips",
+    "apps.enquiries",
 ]
 
 MIDDLEWARE = [
@@ -116,5 +117,6 @@ REST_FRAMEWORK = {
         "anon": "60/hour",
         "user": "600/hour",
         "trip-create": "10/hour",
+        "enquiry-create": "5/hour",
     },
 }
