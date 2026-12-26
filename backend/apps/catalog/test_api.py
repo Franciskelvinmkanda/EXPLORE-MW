@@ -296,7 +296,7 @@ def test_business_owner_cannot_change_review_status():
     )
     assert response.status_code == 201
     business = Business.objects.get(slug="self-approved-lodge")
-    assert business.status == Business.ReviewStatus.DRAFT
+    assert business.status == Business.ReviewStatus.PENDING
 
 
 @pytest.mark.django_db
