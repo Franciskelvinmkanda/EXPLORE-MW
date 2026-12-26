@@ -230,6 +230,7 @@ class BusinessLocation(TimestampedModel):
     )
     name = models.CharField(max_length=160)
     slug = models.SlugField(max_length=180)
+    locality = models.CharField(max_length=160, blank=True)
     address = models.TextField()
     latitude = models.DecimalField(
         max_digits=9, decimal_places=6, null=True, blank=True
