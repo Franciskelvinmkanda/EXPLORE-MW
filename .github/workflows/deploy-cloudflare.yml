@@ -17,6 +17,8 @@ jobs:
         run: npm install
       - name: Generate Worker environment types
         run: npm run types:worker
+      - name: Run frontend tests
+        run: npm test --prefix frontend
       - name: Build frontend
         run: npm run build
         env:
