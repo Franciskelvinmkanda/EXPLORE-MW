@@ -247,7 +247,7 @@ class OwnerBusinessSerializer(serializers.ModelSerializer):
         fields = (
             "id", "name", "slug", "category", "description", "public_email",
             "public_phone", "website_url", "booking_url", "status",
-            "branches", "created_at", "updated_at",
+            "branches", "branch", "created_at", "updated_at",
         )
         read_only_fields = ("id", "status", "branches", "created_at", "updated_at")
 
