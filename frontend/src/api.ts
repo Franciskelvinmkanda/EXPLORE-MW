@@ -1,11 +1,60 @@
-const API_BASE=((import.meta as any).env?.VITE_API_BASE_URL as string|undefined)?.replace(/\/$/,'')||'/api/v1';
-let csrf='';
-export async function api<T>(path:string,options:RequestInit={}):Promise<T>{
- const method=(options.method||'GET').toUpperCase();
- if(!['GET','HEAD','OPTIONS'].includes(method)){const response=await fetch(`${API_BASE}/auth/csrf/`,{credentials:'include'});if(response.ok){const payload=await response.json();csrf=payload.csrfToken||'';}}
- const headers=new Headers(options.headers); if(options.body&&!headers.has('Content-Type')) headers.set('Content-Type','application/json'); if(csrf&&!['GET','HEAD','OPTIONS'].includes(method)) headers.set('X-CSRFToken',csrf);
- const response=await fetch(`${API_BASE}${path}`,{...options,headers,credentials:'include'});
- if(!response.ok){let message=`Request failed (${response.status})`;try{const body=await response.json();message=body.detail||body.message||JSON.stringify(body);}catch{} throw new Error(message);}
- if(response.status===204) return undefined as T;
- return response.json() as Promise<T>;
+const API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL as string | undefined)
+  ?.replace(/\/$/, "") || "/api/v1";
+
+let csrf = "";
+
+function resolveApiPath(path: string): string {
+  const aliases: Array<[RegExp, string]> = [
+    [/^\/destinations(?=\/|\?|$)/, "/catalog/destinations"],
+    [/^\/accommodation(?=\/|\?|$)/, "/catalog/accommodations"],
+    [/^\/experiences(?=\/|\?|$)/, "/catalog/experiences"],
+  ];
+  for (const [pattern, replacement] of aliases) {
+    if (pattern.test(path)) return path.replace(pattern, replacement);
+  }
+  return path;
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const method = (options.method || "GET").toUpperCase();
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+    const response = await fetch(`${API_BASE}/auth/csrf/`, { credentials: "include" });
+    if (response.ok) {
+      const payload = await response.json();
+      csrf = payload.csrfToken || "";
+    }
+  }
+
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (csrf && !["GET", "HEAD", "OPTIONS"].includes(method)) {
+    headers.set("X-CSRFToken", csrf);
+  }
+
+  const endpoint = resolveApiPath(path);
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    ...options,
+    headers,
+    credentials: "include",
+  });
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const body = await response.json();
+      message = body.detail || body.message || body.error?.message || JSON.stringify(body);
+    } catch {
+      // Keep the status-based message for non-JSON responses.
+    }
+    throw new Error(message);
+  }
+  if (response.status === 204) return undefined as T;
+
+  const payload = await response.json();
+  if (path.startsWith("/auth/") && payload && typeof payload === "object" && "user" in payload) {
+    return payload.user as T;
+  }
+  return payload as T;
 }
