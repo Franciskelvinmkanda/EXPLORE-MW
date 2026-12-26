@@ -55,6 +55,7 @@ class DestinationSerializer(serializers.ModelSerializer):
     images = DestinationImageSerializer(many=True, read_only=True)
     gallery_images = DestinationImageSerializer(source="images", many=True, read_only=True)
     image_url = serializers.SerializerMethodField()
+    image_alt = serializers.SerializerMethodField()
     best_time_to_visit = serializers.CharField(source="best_visit_period", read_only=True)
     getting_there = serializers.CharField(source="visitor_information", read_only=True)
     facilities = serializers.SerializerMethodField()
@@ -65,7 +66,7 @@ class DestinationSerializer(serializers.ModelSerializer):
         model = Destination
         fields = (
             "id", "name", "slug", "kind", "destination_type", "summary", "description",
-            "latitude", "longitude", "image_url", "gallery_images",
+            "latitude", "longitude", "image_url", "image_alt", "gallery_images",
             "best_time_to_visit", "getting_there", "facilities",
             "entry_fee_notes", "accessibility_notes", "district", "region", "locality",
             "sources", "images", "visitor_information", "access_notes",
@@ -90,6 +91,13 @@ class DestinationSerializer(serializers.ModelSerializer):
             return cover.image_url
         first = next(iter(obj.images.all()), None)
         return first.image_url if first else ""
+
+    def get_image_alt(self, obj):
+        cover = next((image for image in obj.images.all() if image.is_cover), None)
+        if cover:
+            return cover.alt_text
+        first = next(iter(obj.images.all()), None)
+        return first.alt_text if first else ""
 
     def get_facilities(self, obj):
         return ""
