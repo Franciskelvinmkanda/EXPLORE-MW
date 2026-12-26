@@ -64,11 +64,12 @@ class DestinationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Destination
         fields = (
-            "id", "name", "slug", "kind", "summary", "description",
+            "id", "name", "slug", "kind", "destination_type", "summary", "description",
             "latitude", "longitude", "image_url", "gallery_images",
             "best_time_to_visit", "getting_there", "facilities",
             "entry_fee_notes", "accessibility_notes", "district", "region", "locality",
             "sources", "images", "visitor_information", "access_notes",
+            "coordinate_source_url", "coordinate_note",
             "opening_hours", "best_visit_period", "suggested_duration_minutes",
             "access_status",
         )
