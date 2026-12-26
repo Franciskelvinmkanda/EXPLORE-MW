@@ -44,7 +44,7 @@ Then run the API:
 
 ```bash
 cd backend
-python manage.py migrate --run-syncdb
+python manage.py migrate
 python manage.py runserver
 pytest
 ruff check --select F .
