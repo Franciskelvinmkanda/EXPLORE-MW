@@ -116,3 +116,10 @@ The Render API service and Neon PostgreSQL project have been provisioned. The AP
 7. Run the **Deploy EXPLORE MW frontend to Cloudflare Workers** workflow. It deploys to `explore-mw-web.francismkanda01.workers.dev` and proxies `/api/*` to the Render API.
 
 The frontend deployment workflow is manual so it cannot publish a partially configured production site. The API service is also configured with automatic deploys disabled until production secrets are present.
+
+## Malawi map data and attribution
+
+The interactive district layer uses the simplified Malawi ADM2 GeoJSON published by geoBoundaries. Its metadata identifies 28 districts, a 2020 reference year, the National Statistics Office of Malawi and OCHA ROSEA as sources, and CC BY 3.0 IGO licensing. The map displays the required attribution and links to the source. Destination markers are separate platform records and are rendered only when an editor has marked their coordinates as verified. Do not copy coordinates from map centroids into destination records as if they were exact venue locations.
+
+Source metadata: https://www.geoboundaries.org/api/current/gbOpen/MWI/ADM2/
+Boundary source: https://www.geoboundaries.org/
