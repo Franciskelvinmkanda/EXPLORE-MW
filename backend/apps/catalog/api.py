@@ -92,6 +92,7 @@ class DestinationViewSet(PublicReadOnlyViewSet):
 
 class BusinessViewSet(PublicReadOnlyViewSet):
     serializer_class = BusinessSerializer
+    lookup_field = "slug"
     queryset = Business.objects.filter(
         status=Business.ReviewStatus.APPROVED,
     ).prefetch_related(
