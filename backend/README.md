@@ -44,6 +44,6 @@ Enquiries require explicit privacy consent and are scheduled for deletion after 
 
 ## Production configuration
 
-Production requires `DJANGO_SECRET_KEY`, `DATABASE_URL`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`. Never commit real values.
+Production requires `DJANGO_SECRET_KEY`, `DATABASE_URL`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`. Never commit real values. The container uses Gunicorn and WhiteNoise. Run `python manage.py migrate --noinput` as the backend host release/pre-deploy command before serving traffic.
 
 The API uses Django sessions with HttpOnly session cookies and CSRF protection. The frontend obtains a CSRF token from `/api/v1/auth/csrf/` before unsafe requests. Credentialed CORS must use explicit origins and must never use a wildcard.
