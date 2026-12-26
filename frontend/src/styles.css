@@ -116,3 +116,38 @@
 .destination-detail-image img {
   background: #dceaf0;
 }
+
+/* Editorial, vector-first Malawi map */
+.map-section{background:linear-gradient(180deg,#fff 0%,#f3f9fc 100%);position:relative;overflow:hidden}
+.map-section:before{content:"";position:absolute;left:-16vw;top:10%;width:38vw;height:38vw;border:1px solid #d9edf6;border-radius:50%;pointer-events:none}
+.map-section>*{position:relative}
+.map-copy .kicker{letter-spacing:.22em}
+.map-copy h2{max-width:420px}
+.map-frame--editorial{border:1px solid #d6e8f1;box-shadow:0 28px 80px #102f501a;background:#102f50;overflow:hidden;position:relative}
+.map-topline,.map-bottomline{display:flex;justify-content:space-between;align-items:center;padding:15px 19px;background:#102f50;color:#b9d7e5;font-size:9px;font-weight:700;letter-spacing:.15em}
+.map-topline{border-bottom:1px solid #ffffff1a}
+.editorial-leaflet{height:540px;background:#102f50;isolation:isolate}
+.editorial-leaflet .leaflet-pane{z-index:400}
+.editorial-leaflet .leaflet-overlay-pane svg{overflow:visible}
+.editorial-leaflet .leaflet-interactive{transition:fill .25s ease,stroke .25s ease,fill-opacity .25s ease}
+.editorial-leaflet .leaflet-control-zoom{border:1px solid #ffffff40!important;box-shadow:none!important}
+.editorial-leaflet .leaflet-control-zoom a{background:#173d5a!important;color:#eaf7fd!important;border-color:#ffffff20!important}
+.explore-map-label{background:transparent;border:0;white-space:nowrap;pointer-events:none}
+.explore-map-label span{display:block;text-align:center;font-family:'Inter',sans-serif;font-size:9px;font-weight:800;letter-spacing:.19em;color:#d8edf6;text-shadow:0 1px 8px #061b2c,0 0 12px #061b2c}
+.lake-label span{font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;letter-spacing:.24em;color:#91d4f1;font-style:italic}
+.region-label span{font-size:8px;letter-spacing:.2em;color:#a9d4e8}
+.district-tooltip{background:#102f50!important;border:1px solid #6bb7db!important;border-radius:2px!important;color:#fff!important;box-shadow:0 8px 24px #061b2c55!important;padding:7px 10px!important;font-size:10px!important;font-weight:700!important;letter-spacing:.08em!important}
+.district-tooltip:before{display:none!important}
+.destination-map-popup .leaflet-popup-content-wrapper{border-radius:2px;background:#fff;color:#15344b}
+.destination-map-popup .leaflet-popup-content{font-size:11px;line-height:1.6}
+.destination-map-popup .leaflet-popup-content strong{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px}
+.map-bottomline{background:#0b263f;border-top:1px solid #ffffff1a;color:#a9cbdc}
+.map-attribution{padding:11px 17px 13px;background:#0b263f;color:#87a8ba;font-size:9px;line-height:1.6;margin:0}
+.map-attribution a{color:#a6dff7;text-decoration:underline}
+.map-legend{gap:14px}
+.map-legend>span:first-child:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#f6c76b;margin-right:9px;box-shadow:0 0 0 3px #f6c76b33}
+.map-district-select{display:grid;gap:7px;margin-top:4px;color:#526b7c;font-size:10px;font-weight:700}
+.map-district-select select{width:100%;max-width:230px;padding:10px 12px;border:1px solid #d6e5ed;background:#fff;color:#15344b;font-size:11px}
+.theme-heritage .map-copy h2 em{color:#bd8053}.theme-nature .map-copy h2 em{color:#759b7b}.theme-beaches .map-copy h2 em{color:#39a5b9}.theme-wildlife .map-copy h2 em{color:#9a9b55}.theme-adventure .map-copy h2 em{color:#718e9c}
+@media(max-width:850px){.map-section{padding:82px 5%}.editorial-leaflet{height:470px}.map-topline,.map-bottomline{padding:13px 14px;font-size:8px}}
+@media(max-width:520px){.map-section{padding:70px 5%}.editorial-leaflet{height:390px}.map-topline,.map-bottomline{font-size:7px;letter-spacing:.1em;padding:12px 10px}.lake-label span{font-size:9px}.region-label span{font-size:7px}.map-attribution{font-size:8px}}
