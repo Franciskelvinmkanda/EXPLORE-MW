@@ -67,7 +67,7 @@ class DestinationSerializer(serializers.ModelSerializer):
             "id", "name", "slug", "kind", "summary", "description",
             "latitude", "longitude", "image_url", "gallery_images",
             "best_time_to_visit", "getting_there", "facilities",
-            "entry_fee_notes", "accessibility_notes", "district", "region",
+            "entry_fee_notes", "accessibility_notes", "district", "region", "locality",
             "sources", "images", "visitor_information", "access_notes",
             "opening_hours", "best_visit_period", "suggested_duration_minutes",
             "access_status",
@@ -123,12 +123,13 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
 
 class BusinessSerializer(serializers.ModelSerializer):
     branches = BusinessLocationSerializer(source="locations", many=True, read_only=True)
+    locations = BusinessLocationSerializer(many=True, read_only=True)
 
     class Meta:
         model = Business
         fields = (
             "id", "name", "slug", "category", "description", "public_email",
-            "public_phone", "website_url", "booking_url", "branches",
+            "public_phone", "website_url", "booking_url", "branches", "locations",
         )
 
 
@@ -167,7 +168,7 @@ class AccommodationProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = AccommodationProfile
         fields = (
-            "id", "location", "branch", "kind", "kind_label", "amenities",
+            "id", "location", "branch", "kind", "kind_label", "accommodation_type", "amenities",
             "check_in_time", "check_out_time", "room_count", "accessibility_info",
         )
 
@@ -183,7 +184,7 @@ class ExperienceProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = ExperienceProfile
         fields = (
-            "id", "location", "branch", "title", "slug", "kind", "description",
+            "id", "location", "branch", "title", "slug", "kind", "experience_type", "description",
             "duration_minutes", "minimum_participants", "maximum_participants",
             "minimum_age", "starting_price", "price_currency", "what_to_bring",
             "included", "accessibility_info",
