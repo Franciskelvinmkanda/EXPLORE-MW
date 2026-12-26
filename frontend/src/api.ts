@@ -63,5 +63,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   if (path.startsWith("/auth/") && payload && typeof payload === "object" && "user" in payload) {
     return payload.user as T;
   }
+  if (payload && typeof payload === "object" && Array.isArray(payload.results)) {
+    return payload.results as T;
+  }
   return payload as T;
 }
