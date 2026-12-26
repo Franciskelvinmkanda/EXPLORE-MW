@@ -2,14 +2,14 @@
 
 import os
 
-from .base import *
+from .base import *  # noqa: F403
 
 DEBUG = False
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 if SECRET_KEY == "development-only-change-me":
     raise RuntimeError("DJANGO_SECRET_KEY must be set in production.")
 
-if not ALLOWED_HOSTS:
+if not ALLOWED_HOSTS:  # noqa: F405
     raise RuntimeError("DJANGO_ALLOWED_HOSTS must contain at least one host.")
 
 SESSION_COOKIE_SECURE = True
