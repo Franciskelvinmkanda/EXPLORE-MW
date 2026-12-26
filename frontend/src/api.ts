@@ -8,6 +8,13 @@ function resolveApiPath(path: string): string {
     [/^\/destinations(?=\/|\?|$)/, "/catalog/destinations"],
     [/^\/accommodation(?=\/|\?|$)/, "/catalog/accommodations"],
     [/^\/experiences(?=\/|\?|$)/, "/catalog/experiences"],
+    [/^\/guides(?=\/|\?|$)/, "/catalog/guides"],
+    [/^\/providers(?=\/|\?|$)/, "/catalog/businesses"],
+    [/^\/businesses\/me\/?$/, "/catalog/my/businesses/"],
+    [/^\/businesses\/([^/]+)\/branches\/([^/]+)\/?$/, "/catalog/my/locations/$2/"],
+    [/^\/businesses\/([^/]+)\/branches\/?$/, "/catalog/my/locations/"],
+    [/^\/businesses\/([^/]+)\/?$/, "/catalog/my/businesses/$1/"],
+    [/^\/businesses\/?$/, "/catalog/my/businesses/"],
   ];
   for (const [pattern, replacement] of aliases) {
     if (pattern.test(path)) return path.replace(pattern, replacement);
