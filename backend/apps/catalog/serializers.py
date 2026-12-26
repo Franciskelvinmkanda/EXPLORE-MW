@@ -11,8 +11,8 @@ class DestinationSerializer(serializers.ModelSerializer):
     def get_latitude(self,obj): return obj.latitude if obj.coordinates_verified else None
     def get_longitude(self,obj): return obj.longitude if obj.coordinates_verified else None
 class BranchSerializer(serializers.ModelSerializer):
-    business_name=serializers.CharField(source='business.name',read_only=True); latitude=serializers.SerializerMethodField(); longitude=serializers.SerializerMethodField()
-    class Meta: model=Branch; fields=['id','business_name','name','address','locality','district','latitude','longitude','phone','email','booking_url']
+    business_name=serializers.CharField(source='business.name',read_only=True); business_slug=serializers.CharField(source='business.slug',read_only=True); latitude=serializers.SerializerMethodField(); longitude=serializers.SerializerMethodField()
+    class Meta: model=Branch; fields=['id','business_name','business_slug','name','address','locality','district','latitude','longitude','phone','email','booking_url']
     def get_latitude(self,obj): return obj.latitude if obj.coordinates_verified else None
     def get_longitude(self,obj): return obj.longitude if obj.coordinates_verified else None
 class BusinessPublicSerializer(serializers.ModelSerializer):
