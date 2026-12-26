@@ -540,3 +540,25 @@ def test_destination_coordinates_are_returned_with_provenance(public_catalog):
     assert response.status_code == 200
     assert response.data["coordinate_source_url"] == destination.coordinate_source_url
     assert response.data["coordinate_note"] == destination.coordinate_note
+
+
+@pytest.mark.django_db
+def test_public_travel_guides_only_return_published_content():
+    from apps.catalog.models import TravelGuide
+
+    TravelGuide.objects.create(
+        title="Draft guide",
+        slug="draft-guide",
+        body="Not ready for travellers.",
+        status=TravelGuide.PublicationStatus.DRAFT,
+    )
+    TravelGuide.objects.create(
+        title="Published guide",
+        slug="published-guide",
+        body="Reviewed travel information.",
+        status=TravelGuide.PublicationStatus.PUBLISHED,
+    )
+
+    response = APIClient().get("/api/v1/catalog/guides/")
+    assert response.status_code == 200
+    assert [item["slug"] for item in response.data["results"]] == ["published-guide"]
