@@ -13,10 +13,14 @@ def test_guest_can_create_trip_and_receive_one_time_access_token():
     response = client.post("/api/v1/trips/", {"title": "Lake Malawi week"}, format="json")
     assert response.status_code == 201
     assert response.data["title"] == "Lake Malawi week"
-    assert response.data["guest_access_token"]
     trip = Trip.objects.get(pk=response.data["id"])
-    assert trip.guest_token_hash != response.data["guest_access_token"]
+    cookie_name = f"exploremw_trip_{trip.pk}"
+    assert cookie_name in response.cookies
+    assert response.cookies[cookie_name]["httponly"]
+    assert response.cookies[cookie_name]["max-age"] == 30 * 24 * 60 * 60
+    assert trip.guest_token_hash
     assert trip.guest_expires_at is not None
+    assert "guest_access_token" not in response.data
     assert response.data["days"][0]["day_number"] == 1
 
 
@@ -25,8 +29,8 @@ def test_guest_trip_requires_access_token():
     client = APIClient()
     created = client.post("/api/v1/trips/", {"title": "Private trip"}, format="json")
     trip_id = created.data["id"]
-    assert client.get(f"/api/v1/trips/{trip_id}/").status_code == 403
-    client.credentials(HTTP_X_TRIP_ACCESS_TOKEN=created.data["guest_access_token"])
+    anonymous_client = APIClient()
+    assert anonymous_client.get(f"/api/v1/trips/{trip_id}/").status_code == 403
     assert client.get(f"/api/v1/trips/{trip_id}/").status_code == 200
 
 
@@ -37,7 +41,6 @@ def test_guest_trip_expires_after_thirty_days():
     trip = Trip.objects.get(pk=created.data["id"])
     trip.guest_expires_at = timezone.now() - timedelta(seconds=1)
     trip.save(update_fields=["guest_expires_at"])
-    client.credentials(HTTP_X_TRIP_ACCESS_TOKEN=created.data["guest_access_token"])
     assert client.get(f"/api/v1/trips/{trip.pk}/").status_code == 403
 
 
@@ -61,9 +64,7 @@ def test_user_trip_is_private_to_its_owner():
 def test_guest_can_add_and_remove_trip_days():
     client = APIClient()
     created = client.post("/api/v1/trips/", {}, format="json")
-    token = created.data["guest_access_token"]
     trip_id = created.data["id"]
-    client.credentials(HTTP_X_TRIP_ACCESS_TOKEN=token)
 
     added = client.post(f"/api/v1/trips/{trip_id}/days/", {"notes": "Arrive in Mangochi"}, format="json")
     assert added.status_code == 201
