@@ -1,5 +1,7 @@
 name: Deploy EXPLORE MW frontend to Cloudflare Workers
 on:
+  push:
+    branches: ['implementation/**']
   workflow_dispatch:
 permissions:
   contents: read
