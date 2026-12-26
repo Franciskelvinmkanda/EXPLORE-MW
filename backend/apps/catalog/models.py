@@ -423,3 +423,32 @@ class DestinationImage(TimestampedModel):
 
     def __str__(self):
         return f"{self.destination.name} image by {self.creator}"
+
+
+class TravelGuide(TimestampedModel):
+    class PublicationStatus(models.TextChoices):
+        DRAFT = "draft", "Draft"
+        PUBLISHED = "published", "Published"
+        ARCHIVED = "archived", "Archived"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True)
+    summary = models.CharField(max_length=300, blank=True)
+    body = models.TextField()
+    category = models.CharField(max_length=60, blank=True)
+    cover_image_url = models.URLField(max_length=1000, blank=True)
+    cover_image_alt = models.CharField(max_length=240, blank=True)
+    source_references = models.JSONField(default=list, blank=True)
+    status = models.CharField(
+        max_length=12,
+        choices=PublicationStatus.choices,
+        default=PublicationStatus.DRAFT,
+    )
+    published_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-published_at", "title"]
+
+    def __str__(self):
+        return self.title
