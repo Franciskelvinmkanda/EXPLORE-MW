@@ -17,7 +17,7 @@ def test_guest_can_create_trip_and_receive_one_time_access_token():
     cookie_name = f"exploremw_trip_{trip.pk}"
     assert cookie_name in response.cookies
     assert response.cookies[cookie_name]["httponly"]
-    assert response.cookies[cookie_name]["max-age"] == 30 * 24 * 60 * 60
+    assert int(response.cookies[cookie_name]["max-age"]) == 30 * 24 * 60 * 60
     assert trip.guest_token_hash
     assert trip.guest_expires_at is not None
     assert "guest_access_token" not in response.data
