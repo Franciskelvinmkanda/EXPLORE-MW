@@ -3,6 +3,8 @@
 import json
 
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_http_methods, require_POST
@@ -96,3 +98,34 @@ def current_user(request):
 
     request.user.save(update_fields=list(allowed_fields.intersection(payload)))
     return JsonResponse({"user": _user_payload(request.user)})
+
+
+@csrf_protect
+@require_POST
+def session_register(request):
+    """Create an email-based account and establish its first session."""
+    from .models import User
+
+    payload = _read_json(request)
+    if payload is None:
+        return _error("invalid_request", "Submit a valid JSON object.", 400)
+
+    email = payload.get("email")
+    password = payload.get("password")
+    if not isinstance(email, str) or not isinstance(password, str):
+        return _error("invalid_request", "Email and password are required.", 400)
+
+    normalized_email = email.strip().lower()
+    if not normalized_email or User.objects.filter(email=normalized_email).exists():
+        return _error("email_unavailable", "This email address cannot be registered.", 400)
+
+    user = User(email=normalized_email)
+    try:
+        validate_password(password, user=user)
+    except ValidationError as exc:
+        return _error("invalid_password", " ".join(exc.messages), 400)
+
+    user.set_password(password)
+    user.save()
+    login(request, user)
+    return JsonResponse({"user": _user_payload(user)}, status=201)
