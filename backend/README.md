@@ -1,39 +1,49 @@
-# EXPLORE MW Backend
+# EXPLORE MW Django API
 
-Django REST Framework backend foundation. This is an early scaffold, not a production-ready API.
+## Local development
 
-## Requirements
-- Python 3.12
-- Docker and Docker Compose
-- PostgreSQL (or the provided local Compose service)
+Start PostgreSQL from the repository root:
 
-## Local setup
+```bash
+docker compose up -d db
+```
 
-From the repository root:
+Create and activate a virtual environment, then install the development dependencies:
 
-1. Start PostgreSQL: docker compose up -d db
-2. Create and activate a virtual environment: python -m venv .venv
-3. Install development dependencies: pip install -r backend/requirements/dev.txt
-4. Copy backend/.env.example to backend/.env and export the values in your shell before starting Django.
-5. Run initial migrations: cd backend && python manage.py migrate
-6. Create a local admin user: python manage.py createsuperuser
-7. Load the sourced Malawi destination starter catalogue: python manage.py seed_malawi_destinations. This creates eight draft destinations with source records and credited image records. It is safe to rerun.
-8. Start the API: python manage.py runserver
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements/dev.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py runserver
+```
 
-Seeded destinations remain drafts until reviewed and published in Django Admin. Public destination responses include approved images and source references only. Review docs/content/DESTINATION-DATA-AND-IMAGE-PROVENANCE.md before publishing or reusing images.
+Run checks and tests:
 
-The API health check is available at /api/v1/health/. The CSRF bootstrap endpoint is /api/v1/auth/csrf/.
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+pytest
+ruff check --select F .
+```
 
-## Tests and checks
+For CI only, `DJANGO_TEST_SQLITE=true` selects SQLite. Production and normal development use PostgreSQL.
 
-From the backend directory:
-- pytest
-- python manage.py check
-- ruff check .
+## API capabilities
 
-## Important
-- The custom email-based user model is part of the first migration. Do not change AUTH_USER_MODEL after initial migrations.
-- Do not commit .env files or real credentials.
-- Development settings are not suitable for production.
-- Guest trip, branch, enquiry and content models are not implemented yet. Their approved design is documented under docs/architecture and docs/api.
-- Do not expose the API publicly until authentication, object permissions, rate limiting, privacy controls and production settings have been reviewed.
+- Session-based authentication with CSRF protection: `/api/v1/auth/`
+- Public catalogue, destinations, businesses, accommodation, experiences and editorial guides: `/api/v1/catalog/`
+- Guest and account trip planning: `/api/v1/trips/`
+- Public business enquiries: `/api/v1/enquiries/`
+- Owner enquiry inbox: `/api/v1/businesses/{business_id}/enquiries/`
+
+Guest trip access tokens are returned only once at creation, stored hashed in the database, and expire after 30 days. The browser must retain the token to reopen the guest itinerary. Signing in can claim a guest trip using the claim endpoint.
+
+Enquiries require explicit privacy consent and are scheduled for deletion after 90 days. Run `python manage.py purge_expired_enquiries` regularly as a scheduled task.
+
+## Production configuration
+
+Production requires `DJANGO_SECRET_KEY`, `DATABASE_URL`, `DJANGO_DEBUG=false`, `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` and `CSRF_TRUSTED_ORIGINS`. Never commit real values.
+
+The API uses Django sessions with HttpOnly session cookies and CSRF protection. The frontend obtains a CSRF token from `/api/v1/auth/csrf/` before unsafe requests. Credentialed CORS must use explicit origins and must never use a wildcard.
