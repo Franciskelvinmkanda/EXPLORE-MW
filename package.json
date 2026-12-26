@@ -2,8 +2,11 @@
   "name": "explore-mw",
   "private": true,
   "scripts": {
-    "build": "npm --prefix frontend install && npm --prefix frontend run build",
-    "deploy": "wrangler deploy"
+    "build": "npm run types:worker && npm --prefix frontend install && npm --prefix frontend run build",
+    "deploy": "npm run build && wrangler deploy",
+    "types:worker": "wrangler types worker-configuration.d.ts --strict-vars=false"
   },
-  "devDependencies": { "wrangler": "^4.45.0" }
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  }
 }

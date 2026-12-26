@@ -3,7 +3,9 @@
   "name": "explore-mw-web",
   "main": "src/worker.ts",
   "account_id": "c69c01d42a2957257e36dce723087062",
-  "compatibility_date": "2026-12-25",
+  "compatibility_date": "2026-12-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
   "assets": {
     "directory": "./frontend/dist",
     "binding": "ASSETS",
@@ -11,5 +13,12 @@
   },
   "vars": {
     "API_ORIGIN": "https://explore-mw-api.onrender.com"
+  },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {"enabled": true,"head_sampling_rate": 1,"invocation_logs": true},
+    "traces": {"enabled": true,"head_sampling_rate": 0.01},
+    "issues": {"enabled": true}
   }
 }

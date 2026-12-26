@@ -9,3 +9,5 @@ __pycache__/
 !.env.example
 *.sqlite3
 .DS_Store
+
+worker-configuration.d.ts

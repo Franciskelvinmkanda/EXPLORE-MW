@@ -13,6 +13,8 @@ jobs:
           node-version: 22
       - name: Install root deployment tools
         run: npm install
+      - name: Generate Worker environment types
+        run: npm run types:worker
       - name: Build frontend
         run: npm run build
         env:
