@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.db import transaction
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from rest_framework import status
@@ -124,10 +125,18 @@ class TripDayCollectionView(TripAccessMixin, APIView):
                 {"notes": "Notes must be 500 characters or fewer."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        date_value = request.data.get("date") or None
+        if date_value is not None and (
+            not isinstance(date_value, str) or parse_date(date_value) is None
+        ):
+            return Response(
+                {"date": "Enter a valid date in YYYY-MM-DD format."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         day = TripDay.objects.create(
             trip=trip,
             day_number=day_number,
-            date=request.data.get("date") or None,
+            date=date_value,
             notes=notes,
         )
         return Response(TripDaySerializer(day).data, status=status.HTTP_201_CREATED)
