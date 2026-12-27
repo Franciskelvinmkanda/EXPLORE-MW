@@ -73,8 +73,20 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         assert str(destination.latitude) == latitude
         assert str(destination.longitude) == longitude
         assert "geonames.org" in destination.coordinate_source_url
-    assert Destination.objects.filter(latitude__isnull=False).count() == 18
-    assert Destination.objects.filter(latitude__isnull=True).count() == 26
+    heritage_map_coordinates = {
+        "mandala-house-and-museum": ("-15.792720", "35.011510"),
+        "chichiri-museum": ("-15.804080", "35.039480"),
+        "st-michael-and-all-angels-church": ("-15.784140", "35.020760"),
+        "independence-arch": ("-15.804410", "35.043550"),
+        "lake-malawi-museum": ("-14.480000", "35.272360"),
+    }
+    for slug, (latitude, longitude) in heritage_map_coordinates.items():
+        destination = Destination.objects.get(slug=slug)
+        assert str(destination.latitude) == latitude
+        assert str(destination.longitude) == longitude
+        assert "mapcarta.com" in destination.coordinate_source_url
+    assert Destination.objects.filter(latitude__isnull=False).count() == 23
+    assert Destination.objects.filter(latitude__isnull=True).count() == 21
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
