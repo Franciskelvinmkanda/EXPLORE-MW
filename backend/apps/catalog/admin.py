@@ -4,6 +4,7 @@ from django.utils import timezone
 from .models import (
     AccommodationProfile,
     Business,
+    BusinessImage,
     BusinessLocation,
     Destination,
     DestinationImage,
@@ -139,6 +140,24 @@ class DestinationImageAdmin(admin.ModelAdmin):
     list_select_related = ("destination",)
 
 
+class BusinessImageInline(admin.TabularInline):
+    model = BusinessImage
+    extra = 0
+    fields = (
+        "image_url", "source_url", "creator", "rights_holder", "rights_basis",
+        "license_name", "license_url", "rights_evidence", "attribution_text",
+        "alt_text", "is_cover", "is_approved", "sort_order",
+    )
+
+
+@admin.register(BusinessImage)
+class BusinessImageAdmin(admin.ModelAdmin):
+    list_display = ("business", "rights_basis", "is_cover", "is_approved", "updated_at")
+    list_filter = ("rights_basis", "is_approved", "is_cover")
+    search_fields = ("business__name", "creator", "rights_holder", "attribution_text")
+    list_select_related = ("business",)
+
+
 class BusinessLocationInline(admin.TabularInline):
     model = BusinessLocation
     extra = 0
@@ -149,7 +168,7 @@ class BusinessAdmin(admin.ModelAdmin):
     list_display = ("name", "category", "owner", "status", "updated_at")
     list_filter = ("category", "status")
     search_fields = ("name", "owner__email", "slug")
-    inlines = (BusinessLocationInline,)
+    inlines = (BusinessLocationInline, BusinessImageInline)
 
 
 @admin.register(BusinessLocation)
