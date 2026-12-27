@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: explore-mw-browser-preview
+  group: explore-mw-browser-preview-atlas
   cancel-in-progress: true
 jobs:
   preview:
