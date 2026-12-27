@@ -260,3 +260,6 @@
  .terrain-map-label{right:7%;font-size:11px}
  .terrain-data-note{left:14px;bottom:42px;font-size:6px}
 }
+
+.terrain-data-status{margin:10px 0 0;color:#9b573d;font-size:10px;font-weight:700;line-height:1.5}
+@media(max-width:760px){.terrain-data-status{font-size:9px}}
