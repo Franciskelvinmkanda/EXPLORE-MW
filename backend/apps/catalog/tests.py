@@ -135,3 +135,63 @@ def test_database_rejects_destination_with_only_one_coordinate():
             slug="nkhata-bay-beach",
             latitude="-11.600000",
         )
+
+
+@pytest.mark.django_db
+def test_business_image_requires_rights_evidence_before_approval():
+    from django.core.exceptions import ValidationError
+
+    from .models import BusinessImage
+
+    owner = User.objects.create_user(
+        email="image-owner@example.com",
+        password="A-strong-test-password-2026",
+    )
+    business = Business.objects.create(
+        owner=owner,
+        name="Island Lodge",
+        slug="island-lodge",
+        category=Business.Category.ACCOMMODATION,
+    )
+    image = BusinessImage(
+        business=business,
+        image_url="https://images.example.com/lodge.jpg",
+        rights_basis=BusinessImage.RightsBasis.WRITTEN_PERMISSION,
+        alt_text="Aerial view of the island lodge",
+        is_approved=True,
+    )
+
+    with pytest.raises(ValidationError):
+        image.full_clean()
+
+
+@pytest.mark.django_db
+def test_business_image_accepts_documented_creative_commons_rights():
+    from .models import BusinessImage
+
+    owner = User.objects.create_user(
+        email="image-owner-cc@example.com",
+        password="A-strong-test-password-2026",
+    )
+    business = Business.objects.create(
+        owner=owner,
+        name="Highland Lodge",
+        slug="highland-lodge",
+        category=Business.Category.ACCOMMODATION,
+    )
+    image = BusinessImage(
+        business=business,
+        image_url="https://images.example.com/highland.jpg",
+        source_url="https://commons.wikimedia.org/wiki/File:Highland.jpg",
+        creator="A. Photographer",
+        rights_basis=BusinessImage.RightsBasis.CREATIVE_COMMONS,
+        license_name="CC BY-SA 4.0",
+        license_url="https://creativecommons.org/licenses/by-sa/4.0/",
+        attribution_text="A. Photographer, CC BY-SA 4.0",
+        alt_text="Highland lodge beside a forest",
+        is_approved=True,
+    )
+
+    image.full_clean()
+    image.save()
+    assert business.images.get().is_approved is True
