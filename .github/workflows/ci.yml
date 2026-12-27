@@ -1,7 +1,7 @@
 name: EXPLORE MW CI
 on:
   push:
-    branches: [main, 'implementation/**']
+    branches: [main, 'implementation/**', 'catalogue-audit-and-media']
   pull_request:
     branches: [main]
 permissions:
