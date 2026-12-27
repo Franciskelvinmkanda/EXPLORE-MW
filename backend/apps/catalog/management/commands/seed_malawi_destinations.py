@@ -766,6 +766,10 @@ STARTER_DESTINATIONS = [
         "region": "Northern Region", "district": "Nkhata Bay",
         "destination_type": "historical_site",
         "summary": "A lakeshore site associated with an early Livingstonia mission settlement.",
+        "latitude": "-11.921180",
+        "longitude": "34.171850",
+        "coordinate_source_url": "https://www.geonames.org/12178166/old-bandawe-church.html",
+        "coordinate_note": "GeoNames point for Old Bandawe Church, a church feature in Nkhata Bay District, Northern Region. This is a site feature reference, not the boundary of the wider historic mission estate.",
         "description": "Bandawe near Chintheche is associated with an early phase of the Livingstonia mission before it moved farther north. Confirm access with local custodians.",
         "image": (
             '"Old Mission Station, Bandawe, Livingstonia", Malawi, ca.1910 (imp-cswc-GB-237-CSWC47-LS4-1-003).jpg', "Unknown photographer; Centre for the Study of World Christianity collection", "Public Domain Mark 1.0",
@@ -777,6 +781,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://www.malawitourism.com/experiences/culture/", "Culture", "Malawi Tourism", "other"),
             ("https://visitmalawi.mw/northern-region/", "Northern Region", "Visit Malawi", "official_tourism"),
+            ("https://www.geonames.org/12178166/old-bandawe-church.html", "Old Bandawe Church coordinates", "GeoNames", "other"),
         ],
     },
     {
