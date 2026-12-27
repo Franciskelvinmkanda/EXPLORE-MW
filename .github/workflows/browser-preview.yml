@@ -23,6 +23,27 @@ jobs:
         run: npm install --prefix frontend
       - name: Run frontend tests
         run: npm test --prefix frontend
+      - name: Verify live Malawi geography sources and browser CORS
+        run: |
+          node --input-type=module <<'NODE'
+          const datasets = [
+            ["districts", "https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_2/json", 32],
+            ["regions", "https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_1/json", 3],
+            ["country", "https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_0/json", 1],
+            ["Lake Malawi", "https://bitacanalytics.r-universe.dev/mwmapdata/data/major_lakes/json", 1],
+          ];
+          for (const [name, url, expected] of datasets) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+            const allowOrigin = response.headers.get("access-control-allow-origin");
+            if (allowOrigin !== "*") throw new Error(`${name}: browser CORS is not open (header: ${allowOrigin})`);
+            const data = await response.json();
+            const features = data?.type === "FeatureCollection" ? data.features : Array.isArray(data) ? data : data?.type === "Feature" ? [data] : [];
+            if (features.length !== expected) throw new Error(`${name}: expected ${expected} GeoJSON features, received ${features.length}`);
+            if (features.some(feature => !["Polygon", "MultiPolygon"].includes(feature?.geometry?.type))) throw new Error(`${name}: invalid GeoJSON polygon geometry`);
+            console.log(`${name}: ${features.length} polygon feature(s), CORS OK`);
+          }
+          NODE
       - name: Build frontend
         run: npm run build
         env:
