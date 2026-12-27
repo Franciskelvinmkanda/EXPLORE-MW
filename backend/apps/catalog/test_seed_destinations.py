@@ -24,6 +24,10 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     nankoma = Destination.objects.get(slug="nankoma-island")
     assert nankoma.destination_type == "island"
     assert "Blue Zebra Island Lodge" in nankoma.summary
+    assert str(nankoma.latitude) == "-13.902222"
+    assert str(nankoma.longitude) == "34.626944"
+    assert "Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf" in nankoma.coordinate_source_url
+    assert "not the boat pick-up point" in nankoma.coordinate_note
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
