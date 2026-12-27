@@ -366,3 +366,6 @@
  .map-first-layout .terrain-story-body{font-size:11px;line-height:1.7}
 }
 @media(prefers-reduced-motion:reduce){.malawi-map-geography{transition:none}}
+
+.malawi-regions path{fill:none;stroke:#718f7e;stroke-width:2.1;stroke-dasharray:4 2;vector-effect:non-scaling-stroke;pointer-events:none}
+.malawi-country-outline{fill:none;stroke:#476f62;stroke-width:3.2;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
