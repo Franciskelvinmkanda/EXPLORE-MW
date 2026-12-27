@@ -50,6 +50,34 @@ jobs:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_HERO_IMAGE_URL: ${{ vars.VITE_HERO_IMAGE_URL }}
       - name: Upload a browser-test Worker version (no production traffic change)
-        run: npx wrangler versions upload --message 'EXPLORE MW browser test for PR 3'
+        id: upload_preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler versions upload --message 'EXPLORE MW browser test for PR 3' 2>&1 | tee /tmp/wrangler-preview.log
+          preview_url="$(sed -n 's/^Version Preview URL: //p' /tmp/wrangler-preview.log | tail -n 1)"
+          test -n "$preview_url"
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Smoke-test the actual browser preview
+        env:
+          PREVIEW_URL: ${{ steps.upload_preview.outputs.preview_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          const url = process.env.PREVIEW_URL;
+          if (!url) throw new Error("Cloudflare did not return a preview URL");
+          const page = await fetch(url);
+          if (!page.ok) throw new Error(`Preview returned HTTP ${page.status}`);
+          const html = await page.text();
+          if (!html.includes("EXPLORE MW")) throw new Error("Preview HTML does not contain the EXPLORE MW app shell");
+          const script = html.match(/<script[^>]+src="([^"]+)"/i)?.[1];
+          if (!script) throw new Error("Preview HTML has no application script");
+          const assetUrl = new URL(script, url);
+          const asset = await fetch(assetUrl);
+          if (!asset.ok) throw new Error(`Frontend bundle returned HTTP ${asset.status}`);
+          const bundle = await asset.text();
+          if (!bundle.includes("Discover the shape") || !bundle.includes("Northern Region")) throw new Error("Deployed bundle is missing the new Malawi atlas experience");
+          console.log(`Browser preview smoke test passed: ${url}`);
+          console.log(`Frontend bundle responded with HTTP ${asset.status} and contains the atlas implementation`);
+          NODE
