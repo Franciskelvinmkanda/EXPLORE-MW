@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
-import MalawiScrollExperience,{geometryPath,getStageDestinations,getVerifiedDestinations,projectMalawiPoint} from './MalawiScrollExperience';
+import MalawiScrollExperience,{geometryPath,getStageDestinations,getVerifiedDestinations,normalizeGeoFeatures,projectMalawiPoint} from './MalawiScrollExperience';
 import type {Destination} from './data';
 afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();});
 const feature={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[33,-10],[34,-10],[34,-11],[33,-11],[33,-10]]]}};
@@ -33,6 +33,14 @@ describe('Malawi geographic atlas',()=>{
  it('builds actual SVG polygon paths from geographic boundary coordinates',()=>{
   expect(geometryPath(feature.geometry)).toContain('M57.14,119.05');
   expect(geometryPath(feature.geometry)).toContain('Z');
+ });
+
+ it('normalizes the Malawi NSO/OCHA feature-array format as well as GeoJSON FeatureCollections',()=>{
+  const actualDataset=[{ADM2_EN:'Chitipa',geometry:{type:'MultiPolygon',coordinates:[[[[33,-10],[34,-10],[34,-11],[33,-10]]]]}}];
+  const normalized=normalizeGeoFeatures(actualDataset);
+  expect(normalized).toHaveLength(1);
+  expect(normalized[0].properties?.ADM2_EN).toBe('Chitipa');
+  expect(normalized[0].geometry.type).toBe('MultiPolygon');
  });
  it('projects known geographic coordinates within the Malawi atlas viewBox',()=>{
   expect(projectMalawiPoint(32.4,-9)).toEqual({x:0,y:0});
