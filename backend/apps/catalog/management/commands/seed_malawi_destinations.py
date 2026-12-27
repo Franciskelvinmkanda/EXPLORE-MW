@@ -303,6 +303,10 @@ STARTER_DESTINATIONS = [
         "name": "Chintheche", "slug": "chintheche",
         "region": "Northern Region", "district": "Nkhata Bay",
         "summary": "A lakeshore area known for its beaches on Lake Malawi.",
+        "latitude": "-11.830950",
+        "longitude": "34.167030",
+        "coordinate_source_url": "https://www.geonames.org/930727/chintheche.html",
+        "coordinate_note": "GeoNames populated-place reference for Chintheche settlement in Nkhata Bay District; it is not a particular beach, lodge or airstrip.",
         "description": (
             "Chintheche is a northern lakeshore destination. Malawi tourism "
             "guidance highlights its beaches and lakeside accommodation."
@@ -310,6 +314,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+            ("https://www.geonames.org/930727/chintheche.html", "Chintheche coordinates", "GeoNames", "other"),
         ],
     },
     {
@@ -570,6 +575,10 @@ STARTER_DESTINATIONS = [
         "name": "Monkey Bay", "slug": "monkey-bay",
         "region": "Southern Region", "district": "Mangochi",
         "summary": "A Lake Malawi port town and gateway to the southern lakeshore.",
+        "latitude": "-14.082390",
+        "longitude": "34.916520",
+        "coordinate_source_url": "https://www.geonames.org/926308/monkey-bay.html",
+        "coordinate_note": "GeoNames populated-place reference for Monkey Bay town in Mangochi District; it is not a specific port jetty or lodge.",
         "description": (
             "Monkey Bay is a port town on Lake Malawi and an important "
             "transport point for the southern lakeshore. It is associated "
@@ -578,6 +587,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+            ("https://www.geonames.org/926308/monkey-bay.html", "Monkey Bay coordinates", "GeoNames", "other"),
         ],
     },
     {
