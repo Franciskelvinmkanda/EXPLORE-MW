@@ -792,7 +792,7 @@ STARTER_DESTINATIONS = [
         "latitude": "-13.902222",
         "longitude": "34.626944",
         "coordinate_source_url": "https://bluezebra.mw/wp-content/uploads/2020/03/Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf#page=1",
-        "coordinate_note": "Blue Zebra Island Lodge's official directions PDF lists the lodge reference point as 13°54′08″ S, 34°37′37″ E. This is the lodge on Nankoma Island, not the boat pick-up point at Whistlers Cottage in Senga Bay.",
+        "coordinate_note": "Blue Zebra's official directions PDF lists the Nankoma Island lodge at 13°54′08″ S, 34°37′37″ E. The separate 13.8138° S, 34.5929° E point is the Matundu Cottage mainland collection point, not the island lodge.",
         "description": "Nankoma Island is part of the Marelli Archipelago in Lake Malawi National Park. Blue Zebra Island Lodge is located on the island. Access is by boat; visitors should confirm transfers and current arrangements directly with the lodge before travelling.",
         "visitor_information": "Blue Zebra Island Lodge offers accommodation and lake-based activities. Confirm current services, rates and availability directly with the lodge.",
         "access_notes": "The island is reached by boat. Confirm departure point, transfer arrangements and timing with Blue Zebra Island Lodge before travel.",
