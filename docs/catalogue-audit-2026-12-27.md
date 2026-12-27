@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 6 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia and Bandawe Mission Historic Site.
-- The other 38 records have no sourced coordinates in the starter seed.
+- 13 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay and Zomba Historic Town.
+- The other 31 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,20 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### PCGN coordinate references
+
+The UK Government's Permanent Committee on Geographical Names (PCGN) Malawi Toponymic Factfile provides official reference points for named islands, Mount Mulanje and district administrative centres. The seed uses these as feature or town reference points, not as specific visitor entrances:
+
+- Chizumulu Island: 12°01′11″ S, 34°37′25″ E.
+- Likoma Island: 12°03′58″ S, 34°43′50″ E.
+- Mount Mulanje: 15°56′59″ S, 35°35′37″ E.
+- Blantyre administrative centre: 15°47′13″ S, 35°00′50″ E.
+- Karonga administrative centre: 09°56′00″ S, 33°56′00″ E.
+- Nkhata Bay administrative centre: 11°36′30″ S, 34°17′53″ E.
+- Zomba administrative centre: 15°23′09″ S, 35°19′08″ E.
+
+Reference: https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf
 
 ### Bandawe Mission coordinate
 
