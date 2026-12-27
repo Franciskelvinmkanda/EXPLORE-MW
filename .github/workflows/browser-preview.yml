@@ -29,6 +29,6 @@ jobs:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_HERO_IMAGE_URL: ${{ vars.VITE_HERO_IMAGE_URL }}
       - name: Upload a browser-test Worker version (no production traffic change)
-        run: npx wrangler versions upload --message "EXPLORE MW browser test for PR #3"
+        run: npx wrangler versions upload --message 'EXPLORE MW browser test for PR 3'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
