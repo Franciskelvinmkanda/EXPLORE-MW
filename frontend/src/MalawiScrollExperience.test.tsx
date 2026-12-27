@@ -18,6 +18,18 @@ describe('Malawi geographic atlas',()=>{
   expect(screen.getByText('Big landscapes.')).toBeInTheDocument();
   await waitFor(()=>expect(screen.getByRole('img',{name:/Map of Malawi showing official district and regional boundaries/})).toBeInTheDocument());
  });
+
+ it('uses a real SVG map rather than the previous WebGL terrain canvas',async()=>{
+  mockGeography();const {container}=renderMap();
+  expect(container.querySelector('svg.malawi-atlas')).toBeInTheDocument();
+  expect(container.querySelector('canvas.terrain-canvas')).not.toBeInTheDocument();
+  await waitFor(()=>expect(container.querySelectorAll('.malawi-districts path')).toHaveLength(1));
+ });
+ it('updates the active region when a regional story is selected',async()=>{
+  mockGeography();const onRegionChange=vi.fn();render(<MalawiScrollExperience destinations={[]} onRegionChange={onRegionChange} onDestinationSelect={vi.fn()} category="All places" onCategoryChange={vi.fn()} query="" onQueryChange={vi.fn()} loading={false} apiError=""/>);
+  fireEvent.click(screen.getByRole('button',{name:/01 \/ THE NORTH/}));
+  await waitFor(()=>expect(onRegionChange).toHaveBeenLastCalledWith('Northern Region'));
+ });
  it('builds actual SVG polygon paths from geographic boundary coordinates',()=>{
   expect(geometryPath(feature.geometry)).toContain('M57.14,119.05');
   expect(geometryPath(feature.geometry)).toContain('Z');
