@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 5 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission and Livingstonia.
-- The other 39 records have no sourced coordinates in the starter seed.
+- 6 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia and Bandawe Mission Historic Site.
+- The other 38 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,12 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Bandawe Mission coordinate
+
+GeoNames identifies Old Bandawe Church as a church feature in Nkhata Bay District, Northern Region at -11.921180, 34.171850. The seed uses that specific church point as the mission-site reference and does not imply it is the boundary of the wider historic estate.
+
+Reference: https://www.geonames.org/12178166/old-bandawe-church.html
 
 ### Livingstonia coordinate
 
@@ -100,7 +106,7 @@ The following 17 records have no image tuple in the starter seed and need a dest
 
 Do not fill these gaps with generic Malawi landscape images, AI-generated documentary-looking photographs, or photographs of a different destination. For each new image, record the exact file/page URL, creator, licence and licence URL, attribution text, descriptive alt text, and editorial approval. For commercial reuse, confirm the licence permits the intended use and comply with attribution/share-alike requirements.
 
-The Bandawe file page identifies the historic Bandawe Mission station and shows a Public Domain Mark 1.0. However, the page's original source metadata also says "Contact the repository for details". Treat the subject match as verified, but keep the image unapproved until the repository rights statement is clarified.
+The Bandawe file page identifies the historic mission station in northern Malawi and shows a Public Domain Mark 1.0. Its original source metadata also says "Contact the repository for details". The subject match is verified, but keep the image unapproved until the repository rights statement is clarified.
 
 ## Blue Zebra Island Lodge media
 
