@@ -11,7 +11,7 @@ import App from './App';
 describe('EXPLORE MW map-led homepage',()=>{
  it('starts with the full-country map story',()=>{
   render(<MemoryRouter><App/></MemoryRouter>);
-  expect(screen.getByRole('heading',{name:/A country shaped by water/i})).toBeInTheDocument();
+  expect(screen.getByRole('heading',{name:/Get to know/i})).toBeInTheDocument();
   expect(screen.getByRole('region',{name:'Explore Malawi through real elevation terrain'})).toBeInTheDocument();
  });
  it('filters the map by category',()=>{
