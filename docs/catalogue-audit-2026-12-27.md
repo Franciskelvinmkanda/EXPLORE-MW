@@ -108,3 +108,37 @@ A destination is publish-ready only when all of the following are true:
 ## Audit limitations
 
 This is an initial source/code audit, not a completed approval of all 44 records. It does not authorise publishing every draft. No production database statuses or image approvals have been changed by this audit.
+
+
+## Additional Commons file-page checks
+
+The following existing image assignments were checked against their Wikimedia Commons file pages. Their page descriptions match the destination/subject named in the seed, and the licence shown below is available on the file page. These are source/metadata checks only; image quality, current remote availability, cropping, and production rendering still need a separate visual check.
+
+| Destination | Commons file | Creator | Verified licence |
+|---|---|---|---|
+| Cape Maclear | [Sunset at Cape Macclear (Malawi).jpg](https://commons.wikimedia.org/wiki/File:Sunset_at_Cape_Macclear_(Malawi).jpg) | Hans Hillewaert | CC BY-SA 4.0 |
+| Mount Mulanje | [Mulanje Mountain, Malawi.jpg](https://commons.wikimedia.org/wiki/File:Mulanje_Mountain,_Malawi.jpg) | Wetcha116 | CC BY-SA 4.0 |
+| Nyika National Park | [Nyika National Park, Malawi (2489516573).jpg](https://commons.wikimedia.org/wiki/File:Nyika_National_Park,_Malawi_(2489516573).jpg) | Joachim Huber | CC BY-SA 2.0 |
+| Zomba Plateau | [Zomba Plateau seen from south.jpg](https://commons.wikimedia.org/wiki/File:Zomba_Plateau_seen_from_south.jpg) | Felefuchs | CC BY-SA 3.0 |
+| Majete Wildlife Reserve | [Majete wildlife reserve.jpg](https://commons.wikimedia.org/wiki/File:Majete_wildlife_reserve.jpg) | David Davies | CC BY-SA 2.0 |
+| Nkhata Bay | [Nkhatabay Malawi.jpg](https://commons.wikimedia.org/wiki/File:Nkhatabay_Malawi.jpg) | Chenthwere | CC0 1.0 |
+| Likoma Island | [Ilala in Likoma Island.jpg](https://commons.wikimedia.org/wiki/File:Ilala_in_Likoma_Island.jpg) | Davidktorza | CC BY-SA 4.0 |
+| Livingstonia | [The Livingstonia Mission. The manse at Livingstonia.jpg](https://commons.wikimedia.org/wiki/File:The_Livingstonia_Mission._The_manse_at_Livingstonia.jpg) | Society of Malawi, Historical and Scientific | CC BY-SA 4.0 |
+| Viphya Highlands | [Viphya1.jpg](https://commons.wikimedia.org/wiki/File:Viphya1.jpg) | Dr. Thomas Wagner | GFDL 1.2+ and CC BY-SA options |
+| Vwaza Marsh Wildlife Reserve | [Kazuni 1.jpg](https://commons.wikimedia.org/wiki/File:Kazuni_1.jpg) | Dr. Thomas Wagner | CC BY-SA 3.0 |
+| Kasungu National Park | [Buffalo herd in Kasungu National Park.jpg](https://commons.wikimedia.org/wiki/File:Buffalo_herd_in_Kasungu_National_Park.jpg) | Salix Oculus | CC BY-SA 4.0 |
+| Nkhotakota Wildlife Reserve | [Nkhotakota Wildlife Reserve, Malawi (2499240070).jpg](https://commons.wikimedia.org/wiki/File:Nkhotakota_Wildlife_Reserve,_Malawi_(2499240070).jpg) | Joachim Huber | CC BY-SA 2.0 |
+| Chongoni Rock Art Area | [Chongoni rock art.jpg](https://commons.wikimedia.org/wiki/File:Chongoni_rock_art.jpg) | Malawi | Public domain dedication |
+| Senga Bay | [Senga Bay Strand.JPG](https://commons.wikimedia.org/wiki/File:Senga_Bay_Strand.JPG) | Brian Dell | Public domain dedication |
+| Lengwe National Park | [Lengwe.jpg](https://commons.wikimedia.org/wiki/File:Lengwe.jpg) | Dr. Thomas Wagner | GFDL 1.2+ and CC BY-SA options |
+| Thyolo Tea Estates | [Teeplantage bei Thyolo.jpg](https://commons.wikimedia.org/wiki/File:Teeplantage_bei_Thyolo.jpg) | Dr. Ferdinand Groeger | GFDL 1.2+ and CC BY-SA 3.0 |
+| Lake Chilwa | [Chilwa.jpg](https://commons.wikimedia.org/wiki/File:Chilwa.jpg) | NASA | Public domain (NASA World Wind screenshot) |
+| Mandala House and Museum | [Mandala Manager's House, Blantyre.jpg](https://commons.wikimedia.org/wiki/File:Mandala_Manager%27s_House,_Blantyre.jpg) | Wandumi | CC BY-SA 3.0 |
+| Chichiri Museum | [Chichiri Museum, Blantyre.jpg](https://commons.wikimedia.org/wiki/File:Chichiri_Museum,_Blantyre.jpg) | Wandumi | CC BY-SA 3.0 |
+| St Michael and All Angels Church | [St Michael and All Angels Church facade, Blantyre, Malawi.JPG](https://commons.wikimedia.org/wiki/File:St_Michael_and_All_Angels_Church_facade,_Blantyre,_Malawi.JPG) | AndrewDressel | CC BY-SA 3.0 (also GFDL 1.2+) |
+| Independence Arch | [Independence Arch, Blantyre.jpg](https://commons.wikimedia.org/wiki/File:Independence_Arch,_Blantyre.jpg) | Wandumi | CC BY-SA 3.0 |
+| Zomba Historic Town | [Government House Zomba-Nyasaland.jpg](https://commons.wikimedia.org/wiki/File:Government_House_Zomba-Nyasaland.jpg) | National Archives of Malawi | CC BY-SA 4.0 |
+| Culture and Museum Centre Karonga | [Karonga Museum.jpg](https://commons.wikimedia.org/wiki/File:Karonga_Museum.jpg) | Michael Phoya | CC BY-SA 4.0 |
+| Livingstonia Mission Stone House Museum | [Stone House, Livingstonia.jpg](https://commons.wikimedia.org/wiki/File:Stone_House,_Livingstonia.jpg) | Michael Phoya | CC BY-SA 3.0 |
+
+The exact Mua image file page and the remaining unlisted image tuple(s) still require a direct page-level check before their rights metadata can be marked verified. The Mua category page confirms that a file with the seeded name exists in the category, but that is not sufficient to validate creator/licence metadata.
