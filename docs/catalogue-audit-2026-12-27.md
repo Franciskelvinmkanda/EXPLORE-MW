@@ -13,7 +13,7 @@ The starter seed contains 44 destination records. The seed command intentionally
 A structured read of `backend/apps/catalog/management/commands/seed_malawi_destinations.py` found:
 
 - 44 starter destination records.
-- 27 records have an image metadata tuple; 17 have no image metadata tuple.
+- 26 records have an image metadata tuple; 18 have no image metadata tuple.
 - Only 2 records currently include coordinate pairs and coordinate source URLs: Chongoni Rock Art Area and Lake Chilwa.
 - The other 42 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication.
@@ -72,6 +72,7 @@ The following 17 records have no image tuple in the starter seed and need a dest
 - Kungoni Centre of Culture and Art
 - Bandawe Mission Historic Site
 - Chizumulu Island
+- Nankoma Island
 
 Do not fill these gaps with generic Malawi landscape images, AI-generated documentary-looking photographs, or photographs of a different destination. For each new image, record the exact file/page URL, creator, licence and licence URL, attribution text, descriptive alt text, and editorial approval. For commercial reuse, confirm the licence permits the intended use and comply with attribution/share-alike requirements.
 
@@ -141,4 +142,4 @@ The following existing image assignments were checked against their Wikimedia Co
 | Culture and Museum Centre Karonga | [Karonga Museum.jpg](https://commons.wikimedia.org/wiki/File:Karonga_Museum.jpg) | Michael Phoya | CC BY-SA 4.0 |
 | Livingstonia Mission Stone House Museum | [Stone House, Livingstonia.jpg](https://commons.wikimedia.org/wiki/File:Stone_House,_Livingstonia.jpg) | Michael Phoya | CC BY-SA 3.0 |
 
-The exact Mua image file page and the remaining unlisted image tuple(s) still require a direct page-level check before their rights metadata can be marked verified. The Mua category page confirms that a file with the seeded name exists in the category, but that is not sufficient to validate creator/licence metadata.
+The exact Mua image file page still requires a direct page-level check before its rights metadata can be marked verified. The Mua category page confirms that a file with the seeded name exists in the category, but that is not sufficient to validate creator/licence metadata.
