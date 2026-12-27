@@ -41,7 +41,7 @@ A destination is eligible for a map pin only when:
 - latitude and longitude are both present and finite;
 - the destination matches the active region and category/search filters.
 
-The current starter seed contains 44 destinations, and five now have sourced coordinate pairs. Do not use district centroids, guessed coordinates, or approximate place labels as destination pins. Research the remaining 39 coordinate pairs and record a source URL and a coordinate note that distinguishes a visitor entrance from a settlement or protected-area reference point.
+The current starter seed contains 44 destinations, and six now have sourced coordinate pairs. Do not use district centroids, guessed coordinates, or approximate place labels as destination pins. Research the remaining 38 coordinate pairs and record a source URL and a coordinate note that distinguishes a visitor entrance from a settlement or protected-area reference point.
 
 ## Scroll narrative
 
