@@ -6,19 +6,24 @@ Baseline: `implementation/platform`
 
 ## Scope and publication safeguards
 
-The starter seed contains 44 destination records. The seed command intentionally creates starter destinations as drafts; the public catalogue must not expose them until editorial, source, image and location checks are complete. Destination images are separately moderated and default to unapproved. Do not bulk-publish records or approve images solely because metadata exists in the seed.
+The starter seed contains 44 destination records. The seed command creates starter destinations as drafts; the public catalogue must not expose them until editorial, source, image and location checks are complete. The initial audit found that the seed command explicitly set seeded destination images to approved, overriding the model's unapproved default. This PR changes the seed to leave all seeded images unapproved and adds a regression test. No production database status has been changed. Do not bulk-publish records or approve images solely because metadata exists in the seed.
 
 ## Baseline inventory
 
 A structured read of `backend/apps/catalog/management/commands/seed_malawi_destinations.py` found:
 
 - 44 starter destination records.
-- 26 records have an image metadata tuple; 18 have no image metadata tuple.
+- 27 records have an image metadata tuple; 17 have no image metadata tuple.
 - Only 2 records currently include coordinate pairs and coordinate source URLs: Chongoni Rock Art Area and Lake Chilwa.
 - The other 42 records have no sourced coordinates in the starter seed.
-- Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication.
+- Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 25 file pages have been checked in this initial pass; Mua Mission and Bandawe Mission still need exact page-level verification.
 
 ## Verified corrections / findings
+
+### Seed image approval safeguard
+
+The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
+
 
 ### Liwonde National Park image metadata
 
@@ -70,7 +75,6 @@ The following 17 records have no image tuple in the starter seed and need a dest
 - Kamuzu Mausoleum
 - Nkhotakota Historic Heritage Sites
 - Kungoni Centre of Culture and Art
-- Bandawe Mission Historic Site
 - Chizumulu Island
 - Nankoma Island
 
@@ -142,4 +146,4 @@ The following existing image assignments were checked against their Wikimedia Co
 | Culture and Museum Centre Karonga | [Karonga Museum.jpg](https://commons.wikimedia.org/wiki/File:Karonga_Museum.jpg) | Michael Phoya | CC BY-SA 4.0 |
 | Livingstonia Mission Stone House Museum | [Stone House, Livingstonia.jpg](https://commons.wikimedia.org/wiki/File:Stone_House,_Livingstonia.jpg) | Michael Phoya | CC BY-SA 3.0 |
 
-The exact Mua image file page still requires a direct page-level check before its rights metadata can be marked verified. The Mua category page confirms that a file with the seeded name exists in the category, but that is not sufficient to validate creator/licence metadata.
+The exact Mua and Bandawe image file pages still require direct page-level checks before their rights metadata can be marked verified. The Mua category page confirms that a file with the seeded name exists in the category, but that is not sufficient to validate creator/licence metadata. The Bandawe archival image also needs its exact file page checked.
