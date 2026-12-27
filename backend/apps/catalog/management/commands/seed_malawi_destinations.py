@@ -140,6 +140,10 @@ STARTER_DESTINATIONS = [
         "name": "Zomba Plateau", "slug": "zomba-plateau",
         "region": "Southern Region", "district": "Zomba",
         "summary": "A forested plateau overlooking the city of Zomba.",
+        "latitude": "-15.32715",
+        "longitude": "35.32094",
+        "coordinate_source_url": "https://mapcarta.com/14192254",
+        "coordinate_note": "OpenStreetMap/GeoNames-derived Zomba Plateau landform reference. This is a plateau feature point, not a visitor entrance.",
         "description": (
             "Zomba Plateau is a southern Malawi highland destination. Tourism "
             "information highlights its views and forest activities, including "
@@ -150,6 +154,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
+            ("https://mapcarta.com/14192254", "Zomba Plateau coordinates", "Mapcarta / GeoNames", "other"),
         ],
         "image": (
             "Zomba Plateau seen from south.jpg", "Felefuchs", "CC BY-SA 3.0",
@@ -162,6 +167,10 @@ STARTER_DESTINATIONS = [
         "name": "Majete Wildlife Reserve", "slug": "majete-wildlife-reserve",
         "region": "Southern Region", "district": "Chikwawa",
         "summary": "A wildlife reserve in southern Malawi.",
+        "latitude": "-15.9215",
+        "longitude": "34.6194",
+        "coordinate_source_url": "https://www.keybiodiversityareas.org/en/site/factsheet/201404",
+        "coordinate_note": "Key Biodiversity Areas central coordinate for the reserve; this is a protected-area reference point, not the main gate.",
         "description": (
             "Majete Wildlife Reserve is a southern Malawi conservation and "
             "wildlife destination. The Malawi Tourism Council highlights its "
@@ -173,6 +182,7 @@ STARTER_DESTINATIONS = [
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             ["https://www.africanparks.org/the-parks/majete/contact","Majete visitor contact","African Parks","conservation"],
+            ("https://www.keybiodiversityareas.org/en/site/factsheet/201404", "Majete Wildlife Reserve coordinates", "Key Biodiversity Areas", "other"),
         ],
         "image": (
             "Majete wildlife reserve.jpg", "David Davies", "CC BY-SA 2.0",
@@ -283,6 +293,10 @@ STARTER_DESTINATIONS = [
         "name": "Vwaza Marsh Wildlife Reserve", "slug": "vwaza-marsh-wildlife-reserve",
         "region": "Northern Region", "district": "Rumphi",
         "summary": "A wetland and woodland wildlife reserve in northern Malawi.",
+        "latitude": "-11.0113",
+        "longitude": "33.48221",
+        "coordinate_source_url": "https://mapcarta.com/28067662",
+        "coordinate_note": "OpenStreetMap/GeoNames-derived wildlife-reserve reference point; not a visitor entrance.",
         "description": (
             "Vwaza Marsh Wildlife Reserve is a protected area in northern "
             "Malawi. Its landscapes include marshland, open plains and the "
@@ -291,6 +305,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+            ("https://mapcarta.com/28067662", "Vwaza Marsh Wildlife Reserve coordinates", "Mapcarta / GeoNames", "other"),
         ],
         "image": (
             "Kazuni 1.jpg", "Dr. Thomas Wagner", "CC BY-SA 3.0",
@@ -362,6 +377,10 @@ STARTER_DESTINATIONS = [
         "name": "Nkhotakota Wildlife Reserve", "slug": "nkhotakota-wildlife-reserve",
         "region": "Central Region", "district": "Nkhotakota",
         "summary": "A large miombo woodland reserve crossed by the Bua River.",
+        "latitude": "-12.8725",
+        "longitude": "34.0350",
+        "coordinate_source_url": "https://www.keybiodiversityareas.org/en/site/factsheet/6671",
+        "coordinate_note": "Key Biodiversity Areas central coordinate for the reserve; not a visitor entrance or lodge.",
         "description": (
             "Nkhotakota Wildlife Reserve is a central Malawi wilderness "
             "area known for miombo woodland and the Bua River landscape. "
@@ -373,6 +392,7 @@ STARTER_DESTINATIONS = [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
             ["https://www.africanparks.org/the-parks/nkhotakota/contact","Nkhotakota visitor contact","African Parks","conservation"],
+            ("https://www.keybiodiversityareas.org/en/site/factsheet/6671", "Nkhotakota Wildlife Reserve coordinates", "Key Biodiversity Areas", "other"),
         ],
         "image": (
             "Nkhotakota Wildlife Reserve, Malawi (2499240070).jpg",
@@ -414,6 +434,10 @@ STARTER_DESTINATIONS = [
         "name": "Senga Bay", "slug": "senga-bay",
         "region": "Central Region", "district": "Salima",
         "summary": "A popular Lake Malawi beach destination near Salima.",
+        "latitude": "-13.75",
+        "longitude": "34.61667",
+        "coordinate_source_url": "https://mapcarta.com/14193560",
+        "coordinate_note": "GeoNames-derived bay feature reference; not a specific beach, lodge or boat launch.",
         "description": (
             "Senga Bay is a central lakeshore destination with beaches and "
             "lakeside accommodation. It also provides access to the Marelli "
@@ -422,6 +446,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+            ("https://mapcarta.com/14193560", "Senga Bay coordinates", "Mapcarta / GeoNames", "other"),
         ],
         "image": (
             "Senga Bay Strand.JPG", "Brian Dell", "Public domain",
@@ -434,6 +459,10 @@ STARTER_DESTINATIONS = [
         "name": "Dzalanyama Forest Reserve", "slug": "dzalanyama-forest-reserve",
         "region": "Central Region", "district": "Lilongwe",
         "summary": "A forest reserve in the hills west of Lilongwe.",
+        "latitude": "-14.3706",
+        "longitude": "33.6107",
+        "coordinate_source_url": "https://www.keybiodiversityareas.org/en/site/factsheet/6673/site",
+        "coordinate_note": "Key Biodiversity Areas central coordinate for the forest reserve; not the lodge or visitor gate.",
         "description": (
             "Dzalanyama Forest Reserve is a natural area west of Lilongwe. "
             "Tourism guidance identifies it as a place for nature exploration "
@@ -442,6 +471,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+            ("https://www.keybiodiversityareas.org/en/site/factsheet/6673/site", "Dzalanyama Forest Reserve coordinates", "Key Biodiversity Areas", "other"),
         ],
     },
     {
@@ -472,6 +502,10 @@ STARTER_DESTINATIONS = [
         "name": "Lengwe National Park", "slug": "lengwe-national-park",
         "region": "Southern Region", "district": "Chikwawa",
         "summary": "A protected lowland park known for dry woodland and birdlife.",
+        "latitude": "-16.25778",
+        "longitude": "34.75139",
+        "coordinate_source_url": "https://www.geonames.org/9613580/lengwe-national-park.html",
+        "coordinate_note": "GeoNames national-park feature reference; not a specific visitor entrance.",
         "description": (
             "Lengwe National Park is in the Lower Shire Valley. Tourism "
             "information highlights its distinctive vegetation, birdlife "
@@ -480,6 +514,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+            ("https://www.geonames.org/9613580/lengwe-national-park.html", "Lengwe National Park coordinates", "Mapcarta / GeoNames", "other"),
         ],
         "image": (
             "Lengwe.jpg", "Dr. Thomas Wagner",
@@ -741,12 +776,17 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Zomba",
         "destination_type": "historical_site",
         "summary": "A memorial to East African Forces personnel who died during the Second World War.",
+        "latitude": "-15.3938",
+        "longitude": "35.31202",
+        "coordinate_source_url": "https://mapcarta.com/N902534157",
+        "coordinate_note": "OpenStreetMap monument feature for the King's African Rifles War Memorial in Zomba.",
         "description": "The Zomba War Memorial is within the Kings African Rifles Cantonment Cemetery at Cobbe Barracks. Confirm access because the site is within a military barracks.",
         "visitor_information": "The memorial commemorates members of the East African Forces who died in Malawi during the Second World War.",
         "access_notes": "Visit Malawi locates the memorial inside Cobbe Barracks. This is a controlled military site. Do not attempt entry without prior permission from the relevant authorities.",
         "access_status": "restricted",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+            ("https://mapcarta.com/N902534157", "Zomba War Memorial coordinates", "Mapcarta / GeoNames", "other"),
         ],
     },
     {
