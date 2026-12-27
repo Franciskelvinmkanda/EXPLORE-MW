@@ -16,7 +16,7 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
 - Only 2 records currently include coordinate pairs and coordinate source URLs: Chongoni Rock Art Area and Lake Chilwa.
 - The other 42 records have no sourced coordinates in the starter seed.
-- Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 25 file pages have been checked in this initial pass; Mua Mission and Bandawe Mission still need exact page-level verification.
+- Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
 
@@ -79,6 +79,8 @@ The following 17 records have no image tuple in the starter seed and need a dest
 - Nankoma Island
 
 Do not fill these gaps with generic Malawi landscape images, AI-generated documentary-looking photographs, or photographs of a different destination. For each new image, record the exact file/page URL, creator, licence and licence URL, attribution text, descriptive alt text, and editorial approval. For commercial reuse, confirm the licence permits the intended use and comply with attribution/share-alike requirements.
+
+The Bandawe file page identifies the historic Bandawe Mission station and shows a Public Domain Mark 1.0. However, the page's original source metadata also says "Contact the repository for details". Treat the subject match as verified, but keep the image unapproved until the repository rights statement is clarified.
 
 ## Blue Zebra Island Lodge media
 
@@ -145,5 +147,6 @@ The following existing image assignments were checked against their Wikimedia Co
 | Zomba Historic Town | [Government House Zomba-Nyasaland.jpg](https://commons.wikimedia.org/wiki/File:Government_House_Zomba-Nyasaland.jpg) | National Archives of Malawi | CC BY-SA 4.0 |
 | Culture and Museum Centre Karonga | [Karonga Museum.jpg](https://commons.wikimedia.org/wiki/File:Karonga_Museum.jpg) | Michael Phoya | CC BY-SA 4.0 |
 | Livingstonia Mission Stone House Museum | [Stone House, Livingstonia.jpg](https://commons.wikimedia.org/wiki/File:Stone_House,_Livingstonia.jpg) | Michael Phoya | CC BY-SA 3.0 |
+| Bandawe Mission Historic Site | ["Old Mission Station, Bandawe, Livingstonia", Malawi, ca.1910](https://commons.wikimedia.org/wiki/File:%22Old_Mission_Station,_Bandawe,_Livingstonia%22,_Malawi,_ca.1910_(imp-cswc-GB-237-CSWC47-LS4-1-003).jpg) | Unknown photographer; International Mission Photography Archive / USC Digital Library collection | Public Domain Mark 1.0 (page also says contact repository for rights details) |
 
-The exact Mua and Bandawe image file pages still require direct page-level checks before their rights metadata can be marked verified. The Mua category page confirms that a file with the seeded name exists in the category, but that is not sufficient to validate creator/licence metadata. The Bandawe archival image also needs its exact file page checked.
+The exact Mua image file page still requires direct page-level verification. The Commons category confirms that a file with the seeded name exists, but that is not sufficient to validate creator/licence metadata or confirm that the image depicts the mission building as the seed alt text claims.
