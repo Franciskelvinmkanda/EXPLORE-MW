@@ -271,3 +271,7 @@
 
 .terrain-data-note{left:auto;right:7.2%;bottom:50px;max-width:38%;text-align:right}
 @media(max-width:760px){.terrain-data-note{left:auto;right:14px;bottom:42px;max-width:44%;text-align:right}}
+
+.terrain-marker-layer.is-country-overview .terrain-marker{width:24px;height:24px;justify-content:center;padding:4px;border-radius:50%}
+.terrain-marker-layer.is-country-overview .terrain-marker span{display:none}
+.terrain-marker-layer.is-country-overview .terrain-marker svg{width:12px;height:12px}
