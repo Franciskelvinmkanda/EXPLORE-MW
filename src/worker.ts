@@ -6,6 +6,43 @@ type WorkerEnv = {
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
+    const terrainMatch = url.pathname.match(/^\/terrain\/(\d{1,2})\/(\d{1,6})\/(\d{1,6})\.png$/);
+    if (url.pathname.startsWith('/terrain/')) {
+      if (request.method !== 'GET' || !terrainMatch) {
+        return new Response('Invalid terrain tile request.', { status: 400 });
+      }
+      const [, zoomText, xText, yText] = terrainMatch;
+      const zoom = Number(zoomText);
+      const x = Number(xText);
+      const y = Number(yText);
+      const tileCount = 2 ** zoom;
+      if (zoom < 0 || zoom > 15 || x < 0 || y < 0 || x >= tileCount || y >= tileCount) {
+        return new Response('Terrain tile coordinates are out of range.', { status: 400 });
+      }
+      const cache = caches.default;
+      const cacheKey = new Request(new URL(url.pathname, url.origin).toString());
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+      try {
+        const upstream = await fetch(
+          `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${zoom}/${x}/${y}.png`,
+        );
+        if (!upstream.ok) {
+          return new Response('Terrain tile unavailable.', { status: upstream.status });
+        }
+        const headers = new Headers(upstream.headers);
+        headers.set('Content-Type', 'image/png');
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        headers.set('Access-Control-Allow-Origin', '*');
+        headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        const response = new Response(upstream.body, { status: 200, headers });
+        await cache.put(cacheKey, response.clone());
+        return response;
+      } catch {
+        return new Response('Terrain tile service is temporarily unavailable.', { status: 502 });
+      }
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
     if (!env.API_ORIGIN) {
       return Response.json(
