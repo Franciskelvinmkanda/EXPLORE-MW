@@ -32,8 +32,12 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     assert str(mua.latitude) == "-14.198542"
     assert str(mua.longitude) == "34.525144"
     assert any(source.url == "https://kungoni.org/location-contact.html" for source in mua.sources.all())
-    assert Destination.objects.filter(latitude__isnull=False).count() == 4
-    assert Destination.objects.filter(latitude__isnull=True).count() == 40
+    livingstonia = Destination.objects.get(slug="livingstonia")
+    assert str(livingstonia.latitude) == "-10.606030"
+    assert str(livingstonia.longitude) == "34.107880"
+    assert "wider town and mission settlement" in livingstonia.coordinate_note
+    assert Destination.objects.filter(latitude__isnull=False).count() == 5
+    assert Destination.objects.filter(latitude__isnull=True).count() == 39
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
