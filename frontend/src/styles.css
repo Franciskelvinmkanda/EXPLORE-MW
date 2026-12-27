@@ -275,3 +275,5 @@
 .terrain-marker-layer.is-country-overview .terrain-marker{width:24px;height:24px;justify-content:center;padding:4px;border-radius:50%}
 .terrain-marker-layer.is-country-overview .terrain-marker span{display:none}
 .terrain-marker-layer.is-country-overview .terrain-marker svg{width:12px;height:12px}
+
+.detail-modal-image{height:220px;margin:-42px -42px 28px;overflow:hidden;background:#eaf1f4}.detail-modal-image img{display:block;width:100%;height:100%;object-fit:cover}.detail-modal .kicker{margin-bottom:12px}@media(max-width:600px){.detail-modal{padding:28px}.detail-modal-image{height:190px;margin:-28px -28px 24px}}
