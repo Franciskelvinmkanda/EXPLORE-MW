@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 16 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay, Zomba Historic Town, Cape Maclear, Liwonde National Park and Nyika National Park.
-- The other 28 records have no sourced coordinates in the starter seed.
+- 18 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay, Zomba Historic Town, Cape Maclear, Liwonde National Park, Nyika National Park, Chintheche and Monkey Bay.
+- The other 26 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,14 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Chintheche and Monkey Bay settlements
+
+GeoNames provides populated-place reference points for both settlements:
+- Chintheche: -11.830950, 34.167030 — https://www.geonames.org/930727/chintheche.html
+- Monkey Bay: -14.082390, 34.916520 — https://www.geonames.org/926308/monkey-bay.html
+
+These are settlement references, not individual beaches, jetties or accommodation entrances.
 
 ### Cape Maclear, Liwonde and Nyika visitor references
 
