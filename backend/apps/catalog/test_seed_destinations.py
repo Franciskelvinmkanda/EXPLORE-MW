@@ -36,8 +36,12 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     assert str(livingstonia.latitude) == "-10.606030"
     assert str(livingstonia.longitude) == "34.107880"
     assert "wider town and mission settlement" in livingstonia.coordinate_note
-    assert Destination.objects.filter(latitude__isnull=False).count() == 5
-    assert Destination.objects.filter(latitude__isnull=True).count() == 39
+    bandawe = Destination.objects.get(slug="bandawe-mission-historic-site")
+    assert str(bandawe.latitude) == "-11.921180"
+    assert str(bandawe.longitude) == "34.171850"
+    assert "Old Bandawe Church" in bandawe.coordinate_note
+    assert Destination.objects.filter(latitude__isnull=False).count() == 6
+    assert Destination.objects.filter(latitude__isnull=True).count() == 38
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
