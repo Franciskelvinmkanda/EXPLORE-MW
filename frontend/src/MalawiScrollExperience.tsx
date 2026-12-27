@@ -25,6 +25,7 @@ const STAGES=[
  {region:'Central Region',eyebrow:'02 / THE CENTRE',title:['A meeting place','of culture and water.'],body:'Travel between the central highlands and the lake. Find living heritage, welcoming towns and long horizons.',place:'NKHOTAKOTA · DEDZA · SALIMA',focus:.02},
  {region:'Southern Region',eyebrow:'03 / THE SOUTH',title:['Big landscapes.','Bolder adventures.'],body:'Ancient mountains, dramatic escarpments and the Shire Valley make the south a journey of its own.',place:'MULANJE · ZOMBA · LIWONDE',focus:-.62}
 ];
+export function getStageDestinations(destinations:Destination[],stageIndex:number){const stage=STAGES[stageIndex]||STAGES[0];return getVerifiedDestinations(destinations).filter(destination=>stage.region==='Malawi'||(destination.region?.name||'').trim().toLowerCase()===stage.region.toLowerCase());}
 function tileX(longitude:number,zoom:number){return (longitude+180)/360*2**zoom;}
 function tileY(latitude:number,zoom:number){const lat=Math.max(-85.05112878,Math.min(85.05112878,latitude))*Math.PI/180;return (1-Math.asinh(Math.tan(lat))/Math.PI)/2*2**zoom;}
 type CameraState={focus:number;zoom:number;pitch:number;yaw:number};
@@ -98,7 +99,7 @@ export default function MalawiScrollExperience({destinations,onRegionChange,onDe
  const[active,setActive]=useState(0),[webgl,setWebgl]=useState(true),[geoReady,setGeoReady]=useState(false),[terrainReady,setTerrainReady]=useState(false),[geoError,setGeoError]=useState(false),[terrainError,setTerrainError]=useState(false);
  activeRef.current=active;categoryRef.current=category;
  const verified=useMemo(()=>getVerifiedDestinations(destinations),[destinations]);
- const pins=useMemo(()=>verified.filter(d=>STAGES[active].region==='Malawi'||(d.region?.name||'').trim().toLowerCase()===STAGES[active].region.toLowerCase()),[active,verified]);
+ const pins=useMemo(()=>getStageDestinations(verified,active),[active,verified]);
  const markerHeights=useMemo(()=>{const canvas=elevationCanvasRef.current,context=canvas?.getContext('2d');if(!canvas||!context||!terrainReady)return new Map<string,number>();const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;return new Map(verified.map(destination=>{const u=(Number(destination.longitude)-B.west)/(B.east-B.west),w=(tileY(Number(destination.latitude),1)-tileY(B.north,1))/(tileY(B.south,1)-tileY(B.north,1)),x=Math.min(canvas.width-1,Math.max(0,Math.round(u*(canvas.width-1)))),y=Math.min(canvas.height-1,Math.max(0,Math.round(w*(canvas.height-1)))),index=(y*canvas.width+x)*4,metres=pixels[index]*256+pixels[index+1]+pixels[index+2]/256-32768;return[String(destination.id),Math.max(0,Math.min(3600,metres))*.000094] as const;}));},[verified,terrainReady]);
  markerHeightsRef.current=markerHeights;
  useEffect(()=>{onRegionChange(active===0?'':STAGES[active].region);},[active,onRegionChange]);
