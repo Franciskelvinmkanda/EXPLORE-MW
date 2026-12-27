@@ -268,3 +268,6 @@
 .terrain-data-note a{pointer-events:auto;color:inherit;text-decoration:underline;text-underline-offset:2px}
 
 .terrain-map-label{right:auto;transform:translate(-50%,-50%)}
+
+.terrain-data-note{left:auto;right:7.2%;bottom:50px;max-width:38%;text-align:right}
+@media(max-width:760px){.terrain-data-note{left:auto;right:14px;bottom:42px;max-width:44%;text-align:right}}
