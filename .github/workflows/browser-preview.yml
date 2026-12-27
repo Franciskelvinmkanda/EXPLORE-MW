@@ -78,6 +78,15 @@ jobs:
           if (!asset.ok) throw new Error(`Frontend bundle returned HTTP ${asset.status}`);
           const bundle = await asset.text();
           if (!bundle.includes("Discover the shape") || !bundle.includes("Northern Region")) throw new Error("Deployed bundle is missing the new Malawi atlas experience");
+          const datasets = [["districts",32],["regions",3],["country",1],["lake",1]];
+          for (const [name, expected] of datasets) {
+            const response = await fetch(new URL(`/geo/malawi/${name}`, url));
+            if (!response.ok) throw new Error(`Same-origin map proxy ${name} returned HTTP ${response.status}`);
+            const data = await response.json();
+            const features = data?.type === "FeatureCollection" ? data.features : Array.isArray(data) ? data : data?.type === "Feature" ? [data] : [];
+            if (features.length !== expected || features.some(feature => !["Polygon","MultiPolygon"].includes(feature?.geometry?.type))) throw new Error(`Same-origin map proxy ${name} returned invalid geometry`);
+            console.log(`Map proxy ${name}: ${features.length} polygon feature(s)`);
+          }
           console.log(`Browser preview smoke test passed: ${url}`);
           console.log(`Frontend bundle responded with HTTP ${asset.status} and contains the atlas implementation`);
           NODE
