@@ -75,6 +75,10 @@ STARTER_DESTINATIONS = [
         "name": "Mount Mulanje", "slug": "mount-mulanje",
         "region": "Southern Region", "district": "Mulanje",
         "summary": "A mountain massif and hiking destination in southern Malawi.",
+        "latitude": "-15.949722",
+        "longitude": "35.593611",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=5",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this point for Mount Mulanje; it is a mountain reference point, not a specific trailhead or lodge.",
         "description": (
             "Mount Mulanje is a major highland landscape in southern Malawi. "
             "Tourism sources identify the massif as a destination for hiking "
@@ -86,6 +90,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_TOP, "Top destinations", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=5", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
         "image": (
             "Mulanje Mountain, Malawi.jpg", "Wetcha116", "CC BY-SA 4.0",
@@ -165,6 +170,10 @@ STARTER_DESTINATIONS = [
         "name": "Nkhata Bay", "slug": "nkhata-bay",
         "region": "Northern Region", "district": "Nkhata Bay",
         "summary": "A lakeshore destination on the northern shore of Lake Malawi.",
+        "latitude": "-11.608333",
+        "longitude": "34.298056",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=3",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this as the Nkhata Bay administrative-centre location; it is a town reference point, not a specific lakeshore lodge.",
         "description": (
             "Nkhata Bay is one of the lakeshore destinations featured in "
             "Malawi travel information. The settlement provides access to "
@@ -173,6 +182,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (MALAWI_GUIDE, "A first-timers guide to Malawi", "Malawi Tourism", "other"),
             (VISIT_SCENERY, "Scenery", "Visit Malawi", "official_tourism"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=3", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
         "image": (
             "Nkhatabay Malawi.jpg", "Chenthwere", "CC0 1.0",
@@ -185,6 +195,10 @@ STARTER_DESTINATIONS = [
         "name": "Likoma Island", "slug": "likoma-island",
         "region": "Northern Region", "district": "Likoma",
         "summary": "An island destination in Lake Malawi.",
+        "latitude": "-12.066111",
+        "longitude": "34.730556",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=5",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this point for Likoma Island as a named island feature; it is an island reference point, not a landing jetty.",
         "description": (
             "Likoma Island is one of the Lake Malawi island destinations "
             "included in Malawi travel guidance. The island is reached by "
@@ -193,6 +207,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (MALAWI_GUIDE, "A first-timers guide to Malawi", "Malawi Tourism", "other"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=5", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
         "image": (
             "Ilala in Likoma Island.jpg", "Davidktorza", "CC BY-SA 4.0",
@@ -286,6 +301,10 @@ STARTER_DESTINATIONS = [
         "name": "Karonga", "slug": "karonga",
         "region": "Northern Region", "district": "Karonga",
         "summary": "A northern lakeshore town with archaeological and cultural heritage.",
+        "latitude": "-9.933333",
+        "longitude": "33.933333",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=2",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this as the Karonga administrative-centre location; it is a town reference point, not the museum entrance.",
         "description": (
             "Karonga is a northern Malawi town with a strong archaeological "
             "and cultural heritage profile. Tourism sources highlight its "
@@ -294,6 +313,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=2", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
     },
     {
@@ -474,6 +494,10 @@ STARTER_DESTINATIONS = [
         "name": "Blantyre", "slug": "blantyre",
         "region": "Southern Region", "district": "Blantyre",
         "summary": "Malawi's commercial centre with historic buildings and city attractions.",
+        "latitude": "-15.786944",
+        "longitude": "35.013889",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=2",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this as the Blantyre administrative-centre location; it is a city reference point, not an individual attraction entrance.",
         "description": (
             "Blantyre is Malawi's commercial capital. Tourism sources "
             "highlight its historic buildings, cultural attractions and "
@@ -482,6 +506,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_SOUTH, "South Malawi", "Malawi Tourism", "other"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=2", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
     },
     {
@@ -646,6 +671,10 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Zomba",
         "destination_type": "town",
         "summary": "Malawi's former capital, with historic administrative buildings.",
+        "latitude": "-15.385833",
+        "longitude": "35.318889",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=3",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this as the Zomba administrative-centre location; it is a town reference point, not the war memorial entrance.",
         "description": "Zomba served as the colonial administrative capital and later the capital of independent Malawi until 1975. Historic places include the former Governor's Residence and old Parliament building.",
         "image": (
             "Government House Zomba-Nyasaland.jpg", "National Archives of Malawi", "CC BY-SA 4.0",
@@ -654,6 +683,7 @@ STARTER_DESTINATIONS = [
         ),
         "sources": [
             ("https://visitmalawi.mw/zomba/", "Zomba", "Visit Malawi", "official_tourism"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=3", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
     },
     {
@@ -789,9 +819,14 @@ STARTER_DESTINATIONS = [
         "region": "Northern Region", "district": "Likoma",
         "destination_type": "island",
         "summary": "One of the two inhabited islands in Lake Malawi.",
+        "latitude": "-12.019722",
+        "longitude": "34.623611",
+        "coordinate_source_url": "https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=5",
+        "coordinate_note": "PCGN's Malawi Toponymic Factfile lists this point for Chizumulu Island as a named island feature; it is an island reference point, not a landing jetty.",
         "description": "Chizumulu is one of the two inhabited islands in Lake Malawi. Transport and visitor arrangements should be checked before travel.",
         "sources": [
             ("https://visitmalawi.mw/likoma-and-chizumulu-islands/", "Likoma and Chizumulu Islands", "Visit Malawi", "official_tourism"),
+            ("https://assets.publishing.service.gov.uk/media/68aee2f02f1856648215588f/Malawi_Toponymic_Factfile.pdf#page=5", "Malawi Toponymic Factfile coordinates", "Permanent Committee on Geographical Names (UK)", "other"),
         ],
     },
     {
