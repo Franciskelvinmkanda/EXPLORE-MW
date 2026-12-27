@@ -403,6 +403,10 @@ STARTER_DESTINATIONS = [
         "name": "Mua Mission", "slug": "mua-mission",
         "region": "Central Region", "district": "Dedza",
         "summary": "A cultural heritage centre known for wood carving and its museum.",
+        "latitude": "-14.198542",
+        "longitude": "34.525144",
+        "coordinate_source_url": "https://www.google.mw/maps/place/Mua/@-14.201528,33.9645338,9z/data=!4m5!3m4!1s0x18df883dd6d016ef:0x65835991a1e0eb4d!8m2!3d-14.1985423!4d34.525144?hl=en",
+        "coordinate_note": "The official Kungoni Centre location page links to this Google Maps place pin for Mua Mission. Treat it as the mission visitor reference point, not the boundary of the wider mission estate.",
         "description": (
             "Mua Mission is a cultural destination in the Dedza area. "
             "Malawi tourism sources highlight its cultural museum and "
@@ -416,6 +420,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
+            ["https://kungoni.org/location-contact.html", "Location, contact and opening hours", "Kungoni Centre of Culture and Art", "heritage"],
         ],
     },
     {
