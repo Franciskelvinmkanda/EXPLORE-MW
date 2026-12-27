@@ -217,8 +217,10 @@ def test_public_business_api_exposes_only_approved_images():
     BusinessImage.objects.create(
         business=business,
         image_url="https://images.example.com/approved.jpg",
+        source_url="https://example.com/approved-photo-rights",
         rights_basis=BusinessImage.RightsBasis.PUBLIC_DOMAIN,
         rights_evidence="Public-domain source record",
+        attribution_text="Public domain source",
         alt_text="Approved lodge photograph",
         is_approved=True,
         is_cover=True,
@@ -241,3 +243,32 @@ def test_public_business_api_exposes_only_approved_images():
         "https://images.example.com/approved.jpg"
     ]
     assert response.data["image_url"] == "https://images.example.com/approved.jpg"
+
+
+@pytest.mark.django_db
+def test_approved_business_image_requires_source_page_and_attribution():
+    from django.core.exceptions import ValidationError
+
+    from .models import BusinessImage
+
+    owner = User.objects.create_user(
+        email="image-source-owner@example.com",
+        password="A-strong-test-password-2026",
+    )
+    business = Business.objects.create(
+        owner=owner,
+        name="Source Checked Lodge",
+        slug="source-checked-lodge",
+        category=Business.Category.ACCOMMODATION,
+    )
+    image = BusinessImage(
+        business=business,
+        image_url="https://images.example.com/source-checked.jpg",
+        rights_basis=BusinessImage.RightsBasis.PUBLIC_DOMAIN,
+        rights_evidence="Public-domain source record",
+        alt_text="Lodge beside a lake",
+        is_approved=True,
+    )
+
+    with pytest.raises(ValidationError):
+        image.full_clean()
