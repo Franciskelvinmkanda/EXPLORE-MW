@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 13 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay and Zomba Historic Town.
-- The other 31 records have no sourced coordinates in the starter seed.
+- 16 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay, Zomba Historic Town, Cape Maclear, Liwonde National Park and Nyika National Park.
+- The other 28 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,12 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Cape Maclear, Liwonde and Nyika visitor references
+
+- Cape Maclear: GeoNames populated-place reference at -14.016670, 34.850000. This represents the village, not a particular beach or lodge. https://www.geonames.org/931618/cape-maclear.html
+- Liwonde National Park: OpenStreetMap's Liwonde National Park Main Entrance Gate feature at -15.038520, 35.254220. This is the visitor gate, not a park-centre or wildlife-sighting point. https://mw.geoview.info/liwonde_national_park_main_entrance_gate,437238527w
+- Nyika National Park: Nyika-Vwaza Trust's visitor guide lists Thazima Entrance at 10°50′ S, 33°35′ E. This is one visitor gate, not the park centroid. https://nyika-vwaza-trust.org/wp-content/uploads/Sig-Book-CC-04.07.23-PDF-version-indd-file.pdf#page=4
 
 ### PCGN coordinate references
 
