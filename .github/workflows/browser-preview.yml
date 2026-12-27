@@ -87,7 +87,7 @@ jobs:
             if (features.length !== expected || features.some(feature => !["Polygon","MultiPolygon"].includes(feature?.geometry?.type))) throw new Error(`Same-origin map proxy ${name} returned invalid geometry`);
             console.log(`Map proxy ${name}: ${features.length} polygon feature(s)`);
           }
-          const catalogueResponse = await fetch(new URL("/api/destinations/", url));
+          const catalogueResponse = await fetch(new URL("/api/v1/catalog/destinations/", url));
           if (!catalogueResponse.ok) throw new Error(`Public destination catalogue returned HTTP ${catalogueResponse.status}`);
           const cataloguePayload = await catalogueResponse.json();
           const catalogue = Array.isArray(cataloguePayload) ? cataloguePayload : cataloguePayload.results || [];
