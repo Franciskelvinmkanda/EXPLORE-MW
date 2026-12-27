@@ -16,7 +16,7 @@ describe('Malawi geographic atlas',()=>{
   expect(screen.getByText('Where the land')).toBeInTheDocument();
   expect(screen.getByText('A meeting place')).toBeInTheDocument();
   expect(screen.getByText('Big landscapes.')).toBeInTheDocument();
-  await waitFor(()=>expect(screen.getByRole('img',{name:/Map of Malawi showing district boundaries/})).toBeInTheDocument());
+  await waitFor(()=>expect(screen.getByRole('img',{name:/Map of Malawi showing official district and regional boundaries/})).toBeInTheDocument());
  });
  it('builds actual SVG polygon paths from geographic boundary coordinates',()=>{
   expect(geometryPath(feature.geometry)).toContain('M57.14,119.05');
