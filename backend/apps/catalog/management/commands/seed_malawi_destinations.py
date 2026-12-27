@@ -420,7 +420,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_CENTRAL, "Central Region", "Visit Malawi", "official_tourism"),
             (MALAWI_CENTRAL, "Central Malawi", "Malawi Tourism", "other"),
-            ["https://kungoni.org/location-contact.html", "Location, contact and opening hours", "Kungoni Centre of Culture and Art", "heritage"],
+            ("https://kungoni.org/location-contact.html", "Location, contact and opening hours", "Kungoni Centre of Culture and Art", "heritage"),
         ],
     },
     {
