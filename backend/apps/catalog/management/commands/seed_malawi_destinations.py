@@ -206,6 +206,10 @@ STARTER_DESTINATIONS = [
         "name": "Livingstonia", "slug": "livingstonia",
         "region": "Northern Region", "district": "Rumphi",
         "summary": "A historic highland settlement overlooking Lake Malawi.",
+        "latitude": "-10.606030",
+        "longitude": "34.107880",
+        "coordinate_source_url": "https://www.geonames.org/927856/livingstonia.html",
+        "coordinate_note": "GeoNames gazetteer reference for the populated place Livingstonia (the wider town and mission settlement), not a precise Stone House Museum entrance.",
         "description": (
             "Livingstonia is a historic mission settlement in the northern "
             "highlands. Tourism information highlights its heritage buildings, "
@@ -214,6 +218,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_NORTH, "Northern Region", "Visit Malawi", "official_tourism"),
             (MALAWI_NORTH, "North Malawi", "Malawi Tourism", "other"),
+            ("https://www.geonames.org/927856/livingstonia.html", "Livingstonia coordinates", "GeoNames", "other"),
         ],
         "image": (
             "The Livingstonia Mission. The manse at Livingstonia.jpg",
