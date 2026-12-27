@@ -595,6 +595,10 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Blantyre",
         "destination_type": "museum",
         "summary": "Historic building housing collections on Malawi's history.",
+        "latitude": "-15.792720",
+        "longitude": "35.011510",
+        "coordinate_source_url": "https://mapcarta.com/N4377684339",
+        "coordinate_note": "Mapcarta's OpenStreetMap-derived Mandala House museum feature; this is the historic building point, not the wider Blantyre heritage district.",
         "description": "Mandala House is a historic building in Blantyre and home to the Society of Malawi. It preserves books, records and other materials relating to the country's history.",
         "image": (
             "Mandala Manager's House, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
@@ -605,6 +609,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
+            ("https://mapcarta.com/N4377684339", "Mandala House and Museum map feature", "OpenStreetMap via Mapcarta", "other"),
         ],
     },
     {
@@ -612,6 +617,10 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Blantyre",
         "destination_type": "museum",
         "summary": "Malawi's national museum in Blantyre.",
+        "latitude": "-15.804080",
+        "longitude": "35.039480",
+        "coordinate_source_url": "https://mapcarta.com/N3047298959",
+        "coordinate_note": "OpenStreetMap museum feature for Chichiri Museum, operated by Museums of Malawi; this is the museum building point.",
         "description": "Chichiri Museum is a purpose-built museum at Chichiri Hill. Its collections cover natural history, ethnography, history and archaeology, with additional open-air exhibits.",
         "image": (
             "Chichiri Museum, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
@@ -623,6 +632,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
             ["https://www.malawiembassy.de/.cm4all/uproc.php/0/Experience%20the%20Cultural%20Heritage.pdf?_=18a9842bbec&cdp=a","Experience the Cultural Heritage guide","Malawi Embassy","other"],
+            ("https://mapcarta.com/N3047298959", "Chichiri Museum map feature", "OpenStreetMap via Mapcarta", "other"),
         ],
     },
     {
@@ -630,6 +640,10 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Blantyre",
         "destination_type": "religious_heritage",
         "summary": "A landmark church associated with Blantyre's early history.",
+        "latitude": "-15.784140",
+        "longitude": "35.020760",
+        "coordinate_source_url": "https://mapcarta.com/W266259053",
+        "coordinate_note": "OpenStreetMap place-of-worship feature for St Michael and All Angels Church, Blantyre; this is the church building point.",
         "description": "St Michael and All Angels Church is one of Blantyre's notable historic landmarks.",
         "image": (
             "St Michael and All Angels Church facade, Blantyre, Malawi.JPG", "AndrewDressel", "CC BY-SA 3.0",
@@ -638,6 +652,7 @@ STARTER_DESTINATIONS = [
         ),
         "sources": [
             ("https://visitmalawi.mw/blantyre-city/", "Blantyre City", "Visit Malawi", "official_tourism"),
+            ("https://mapcarta.com/W266259053", "St Michael and All Angels Church map feature", "OpenStreetMap via Mapcarta", "other"),
         ],
     },
     {
@@ -645,6 +660,10 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Blantyre",
         "destination_type": "historical_site",
         "summary": "A monument commemorating Malawi's independence in 1964.",
+        "latitude": "-15.804410",
+        "longitude": "35.043550",
+        "coordinate_source_url": "https://mapcarta.com/W265971916",
+        "coordinate_note": "OpenStreetMap historic-monument feature listed as Independence Arc; it is the Blantyre Independence Arch monument point.",
         "description": "The Independence Arch in Blantyre commemorates Malawi's independence from Britain in 1964.",
         "image": (
             "Independence Arch, Blantyre.jpg", "Wandumi", "CC BY-SA 3.0",
@@ -655,6 +674,7 @@ STARTER_DESTINATIONS = [
         "access_notes": "Confirm safe pedestrian access and any restrictions or event-related closures locally.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+            ("https://mapcarta.com/W265971916", "Independence Arch map feature", "OpenStreetMap via Mapcarta", "other"),
         ],
     },
     {
@@ -672,11 +692,16 @@ STARTER_DESTINATIONS = [
         "region": "Southern Region", "district": "Mangochi",
         "destination_type": "museum",
         "summary": "A museum exploring the people, environment and transport history of Lake Malawi.",
+        "latitude": "-14.480000",
+        "longitude": "35.272360",
+        "coordinate_source_url": "https://mapcarta.com/N902487985",
+        "coordinate_note": "OpenStreetMap museum feature for Lake Malawi Museum in Mangochi town, near the Queen Victoria memorial and Bakili Muluzi Bridge.",
         "description": "The Lake Malawi Museum in Mangochi presents natural history, archaeology, ethnography and lake transport history, including displays connected with the Gwendolen gunboat.",
         "visitor_information": "The museum's exhibition theme is the people of Lake Malawi and their environment, including natural history, archaeology, ethnography and lake transport heritage.",
         "access_notes": "The museum is associated with the old Gymkhana Club in Mangochi. Current public opening arrangements were not confirmed in the available official material. Contact the Department of Museums and Monuments before visiting.",
         "sources": [
             ("https://visitmalawi.mw/museums-and-monuments/", "Museums and Monuments", "Visit Malawi", "heritage"),
+            ("https://mapcarta.com/N902487985", "Lake Malawi Museum map feature", "OpenStreetMap via Mapcarta", "other"),
         ],
     },
     {
