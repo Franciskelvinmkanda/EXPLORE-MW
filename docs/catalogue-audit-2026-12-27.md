@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 23 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay, Zomba Historic Town, Cape Maclear, Liwonde National Park, Nyika National Park, Chintheche, Monkey Bay, Mandala House and Museum, Chichiri Museum, St Michael and All Angels Church, Independence Arch and Lake Malawi Museum.
-- The other 21 records have no sourced coordinates in the starter seed.
+- 31 records now include coordinate pairs and source URLs. Eight more were added in this pass: Zomba Plateau, Majete Wildlife Reserve, Vwaza Marsh Wildlife Reserve, Senga Bay, Dzalanyama Forest Reserve, Lengwe National Park, Zomba War Memorial and Nkhotakota Wildlife Reserve.
+- The other 13 records have no sufficiently reliable, destination-specific coordinate source in this audit and are intentionally left without coordinates. A broad district centroid, unrelated weather station or vague regional location is not used as a substitute.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,17 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Eight additional destination references
+
+- Zomba Plateau: -15.32715, 35.32094 — Mapcarta's named plateau landform feature. It is not a visitor entrance. https://mapcarta.com/14192254
+- Majete Wildlife Reserve: -15.9215, 34.6194 — Key Biodiversity Areas central coordinate. It is a reserve reference point, not the main gate. https://www.keybiodiversityareas.org/en/site/factsheet/201404
+- Vwaza Marsh Wildlife Reserve: -11.0113, 33.48221 — Mapcarta's named reserve feature. It is not a visitor entrance. https://mapcarta.com/28067662
+- Senga Bay: -13.75, 34.61667 — GeoNames-derived bay feature. It is not a particular beach or lodge. https://mapcarta.com/14193560
+- Dzalanyama Forest Reserve: -14.3706, 33.6107 — Key Biodiversity Areas central coordinate. It is not the lodge or reserve gate. https://www.keybiodiversityareas.org/en/site/factsheet/6673/site
+- Lengwe National Park: -16.25778, 34.75139 — GeoNames park feature. It is not a specific visitor entrance. https://www.geonames.org/9613580/lengwe-national-park.html
+- Zomba War Memorial: -15.3938, 35.31202 — OpenStreetMap monument feature for the King's African Rifles War Memorial. https://mapcarta.com/N902534157
+- Nkhotakota Wildlife Reserve: -12.8725, 34.0350 — Key Biodiversity Areas central coordinate. It is not a visitor entrance or lodge. https://www.keybiodiversityareas.org/en/site/factsheet/6671
 
 ### Five Blantyre and Mangochi heritage-site points
 
