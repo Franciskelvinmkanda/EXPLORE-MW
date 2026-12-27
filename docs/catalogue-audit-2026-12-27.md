@@ -75,9 +75,11 @@ References:
 
 ### Nankoma Island coordinate
 
-Blue Zebra Island Lodge's official directions PDF identifies the lodge location on Nankoma Island as 13°54′08″ S, 34°37′37″ E. The seed stores this as -13.902222, 34.626944, with the PDF as the coordinate source. The note explicitly distinguishes the lodge on Nankoma Island from the boat pick-up point at Whistlers Cottage in Senga Bay.
+Blue Zebra Island Lodge's official directions PDF identifies the lodge location on Nankoma Island as 13°54′08″ S, 34°37′37″ E. The seed stores this as -13.902222, 34.626944, with the PDF as the coordinate source. The same PDF separately marks 13.8138° S, 34.5929° E as the Matundu Cottage mainland collection point; that is not the island lodge coordinate. Blue Zebra's current contact page names Whistlers Cottage in Senga Bay as its boat pick-up point, so do not conflate the island lodge with either mainland reference.
 
-Reference: https://bluezebra.mw/wp-content/uploads/2020/03/Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf#page=1
+References:
+- https://bluezebra.mw/wp-content/uploads/2020/03/Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf#page=1
+- https://bluezebra.mw/contact-us/
 
 ### Liwonde National Park image metadata
 
