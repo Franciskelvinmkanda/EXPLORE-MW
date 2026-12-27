@@ -64,8 +64,17 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         assert str(destination.latitude) == latitude
         assert str(destination.longitude) == longitude
         assert destination.coordinate_source_url.startswith("https://")
-    assert Destination.objects.filter(latitude__isnull=False).count() == 16
-    assert Destination.objects.filter(latitude__isnull=True).count() == 28
+    settlement_coordinates = {
+        "chintheche": ("-11.830950", "34.167030"),
+        "monkey-bay": ("-14.082390", "34.916520"),
+    }
+    for slug, (latitude, longitude) in settlement_coordinates.items():
+        destination = Destination.objects.get(slug=slug)
+        assert str(destination.latitude) == latitude
+        assert str(destination.longitude) == longitude
+        assert "geonames.org" in destination.coordinate_source_url
+    assert Destination.objects.filter(latitude__isnull=False).count() == 18
+    assert Destination.objects.filter(latitude__isnull=True).count() == 26
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
