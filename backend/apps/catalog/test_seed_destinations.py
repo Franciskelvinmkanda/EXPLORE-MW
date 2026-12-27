@@ -28,6 +28,8 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     assert str(nankoma.longitude) == "34.626944"
     assert "Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf" in nankoma.coordinate_source_url
     assert "not the boat pick-up point" in nankoma.coordinate_note
+    assert Destination.objects.filter(latitude__isnull=False).count() == 3
+    assert Destination.objects.filter(latitude__isnull=True).count() == 41
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
