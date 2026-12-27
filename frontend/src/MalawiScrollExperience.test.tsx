@@ -1,8 +1,8 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import MalawiScrollExperience,{geometryPath,getStageDestinations,getVerifiedDestinations,projectMalawiPoint} from './MalawiScrollExperience';
 import type {Destination} from './data';
-afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
+afterEach(()=>{cleanup();vi.restoreAllMocks();vi.unstubAllGlobals();});
 const feature={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[33,-10],[34,-10],[34,-11],[33,-11],[33,-10]]]}};
 function mockGeography(){vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({type:'FeatureCollection',features:[feature]})}));}
 const pin=(id:string,region:string,latitude:string|null,longitude:string|null,coordinates_verified=true)=>({id,name:id,region:{name:region,slug:region.toLowerCase().replace(/ /g,'-')},latitude,longitude,coordinates_verified} as Destination);
