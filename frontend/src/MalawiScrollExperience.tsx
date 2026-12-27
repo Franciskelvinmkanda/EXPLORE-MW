@@ -34,7 +34,7 @@ export function getStageDestinations(destinations:Destination[],stageIndex:numbe
 export function projectMalawiPoint(longitude:number,latitude:number){return{x:(longitude-B.west)/(B.east-B.west)*WIDTH,y:(B.north-latitude)/(B.north-B.south)*HEIGHT};}
 function ringPath(ring:number[][]){return ring.map(([lon,lat],i)=>{const p=projectMalawiPoint(lon,lat);return(i?'L':'M')+p.x.toFixed(2)+','+p.y.toFixed(2);}).join(' ')+' Z';}
 export function geometryPath(geometry:{type:string;coordinates:any}){const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];return polygons.map((polygon:any)=>polygon.map((ring:number[][])=>ringPath(ring)).join(' ')).join(' ');}
-function transformForStage(index:number){const stage=STAGES[index]||STAGES[0],center=projectMalawiPoint(...stage.center),scale=stage.zoom;return{transform:`translate(${(WIDTH/2-center.x*scale).toFixed(2)}px,${(HEIGHT/2-center.y*scale).toFixed(2)}px) scale(${scale})`};}
+export function transformForStage(index:number){const stage=STAGES[index]||STAGES[0],center=projectMalawiPoint(...stage.center),scale=stage.zoom;return`translate(${(WIDTH/2-center.x*scale).toFixed(2)} ${(HEIGHT/2-center.y*scale).toFixed(2)}) scale(${scale})`;}
 export default function MalawiScrollExperience({destinations,onRegionChange,onDestinationSelect,category,onCategoryChange,query,onQueryChange,loading,apiError}:Props){
  const[active,setActive]=useState(0),[districts,setDistricts]=useState<GeoFeature[]>([]),[regions,setRegions]=useState<GeoFeature[]>([]),[country,setCountry]=useState<GeoFeature[]>([]),[lakes,setLakes]=useState<GeoFeature[]>([]),[geoState,setGeoState]=useState<'loading'|'ready'|'error'>('loading');
  const activeRef=useRef(active);activeRef.current=active;
@@ -52,7 +52,7 @@ export default function MalawiScrollExperience({destinations,onRegionChange,onDe
     <div className="map-atlas-grid" aria-hidden="true"/><div className="map-country-stage">
      <svg className="malawi-atlas" viewBox="0 0 400 1000" role="img" aria-label="Map of Malawi showing official district and regional boundaries and Lake Malawi">
       <defs><linearGradient id="malawi-land" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stopColor="#e9e3d3"/><stop offset="100%" stopColor="#c9d4c6"/></linearGradient><filter id="map-shadow" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="12" floodColor="#061e30" floodOpacity=".25"/></filter></defs>
-      <g className="malawi-map-geography" style={stageTransform}>
+      <g className="malawi-map-geography" transform={stageTransform}>
        {lakes.map((feature,index)=><path key={'lake-'+index} className="malawi-lake" d={geometryPath(feature.geometry)}/>)}
        <g className="malawi-districts" filter="url(#map-shadow)">{districts.map((feature,index)=><path key={'district-'+index} d={geometryPath(feature.geometry)} />)}</g>
        <g className="malawi-regions">{regions.map((feature,index)=><path key={'region-'+index} d={geometryPath(feature.geometry)} />)}</g>
