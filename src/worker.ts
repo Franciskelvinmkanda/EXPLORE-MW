@@ -32,7 +32,7 @@ export default {
         }
         const headers = new Headers(upstream.headers);
         headers.set('Content-Type', 'image/png');
-        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+        headers.set('Cache-Control', 'public, max-age=2592000');
         headers.set('Access-Control-Allow-Origin', '*');
         headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
         headers.set('X-Content-Type-Options', 'nosniff');
