@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 4 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island and Mua Mission.
-- The other 40 records have no sourced coordinates in the starter seed.
+- 5 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission and Livingstonia.
+- The other 39 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,12 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Livingstonia coordinate
+
+GeoNames identifies Livingstonia as a populated place in Rumphi District at -10.606030, 34.107880. The seed stores the gazetteer page as the coordinate source and explicitly describes the pin as the wider town and mission settlement reference, not the entrance to the Stone House Museum.
+
+Reference: https://www.geonames.org/927856/livingstonia.html
 
 ### Mua Mission coordinate
 
