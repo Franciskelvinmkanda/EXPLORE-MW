@@ -85,8 +85,23 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         assert str(destination.latitude) == latitude
         assert str(destination.longitude) == longitude
         assert "mapcarta.com" in destination.coordinate_source_url
-    assert Destination.objects.filter(latitude__isnull=False).count() == 23
-    assert Destination.objects.filter(latitude__isnull=True).count() == 21
+    additional_reserve_and_site_coordinates = {
+        "zomba-plateau": ("-15.32715", "35.32094"),
+        "majete-wildlife-reserve": ("-15.9215", "34.6194"),
+        "vwaza-marsh-wildlife-reserve": ("-11.0113", "33.48221"),
+        "senga-bay": ("-13.75", "34.61667"),
+        "dzalanyama-forest-reserve": ("-14.3706", "33.6107"),
+        "lengwe-national-park": ("-16.25778", "34.75139"),
+        "zomba-war-memorial": ("-15.3938", "35.31202"),
+        "nkhotakota-wildlife-reserve": ("-12.8725", "34.0350"),
+    }
+    for slug, (latitude, longitude) in additional_reserve_and_site_coordinates.items():
+        destination = Destination.objects.get(slug=slug)
+        assert str(destination.latitude) == latitude
+        assert str(destination.longitude) == longitude
+        assert destination.coordinate_source_url.startswith("https://")
+    assert Destination.objects.filter(latitude__isnull=False).count() == 31
+    assert Destination.objects.filter(latitude__isnull=True).count() == 13
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
