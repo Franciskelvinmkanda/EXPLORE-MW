@@ -40,8 +40,22 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     assert str(bandawe.latitude) == "-11.921180"
     assert str(bandawe.longitude) == "34.171850"
     assert "Old Bandawe Church" in bandawe.coordinate_note
-    assert Destination.objects.filter(latitude__isnull=False).count() == 6
-    assert Destination.objects.filter(latitude__isnull=True).count() == 38
+    pcgn_coordinates = {
+        "chizumulu-island": ("-12.019722", "34.623611"),
+        "likoma-island": ("-12.066111", "34.730556"),
+        "mount-mulanje": ("-15.949722", "35.593611"),
+        "blantyre": ("-15.786944", "35.013889"),
+        "karonga": ("-9.933333", "33.933333"),
+        "nkhata-bay": ("-11.608333", "34.298056"),
+        "zomba-historic-town": ("-15.385833", "35.318889"),
+    }
+    for slug, (latitude, longitude) in pcgn_coordinates.items():
+        destination = Destination.objects.get(slug=slug)
+        assert str(destination.latitude) == latitude
+        assert str(destination.longitude) == longitude
+        assert "Malawi_Toponymic_Factfile.pdf" in destination.coordinate_source_url
+    assert Destination.objects.filter(latitude__isnull=False).count() == 13
+    assert Destination.objects.filter(latitude__isnull=True).count() == 31
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
