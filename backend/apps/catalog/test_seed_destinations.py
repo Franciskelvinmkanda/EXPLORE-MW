@@ -54,8 +54,18 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         assert str(destination.latitude) == latitude
         assert str(destination.longitude) == longitude
         assert "Malawi_Toponymic_Factfile.pdf" in destination.coordinate_source_url
-    assert Destination.objects.filter(latitude__isnull=False).count() == 13
-    assert Destination.objects.filter(latitude__isnull=True).count() == 31
+    additional_coordinates = {
+        "cape-maclear": ("-14.016670", "34.850000"),
+        "liwonde-national-park": ("-15.038520", "35.254220"),
+        "nyika-national-park": ("-10.833333", "33.583333"),
+    }
+    for slug, (latitude, longitude) in additional_coordinates.items():
+        destination = Destination.objects.get(slug=slug)
+        assert str(destination.latitude) == latitude
+        assert str(destination.longitude) == longitude
+        assert destination.coordinate_source_url.startswith("https://")
+    assert Destination.objects.filter(latitude__isnull=False).count() == 16
+    assert Destination.objects.filter(latitude__isnull=True).count() == 28
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
     assert str(lake_chilwa.latitude) == "-15.300000"
     assert lake_chilwa.coordinate_source_url == "https://whc.unesco.org/en/tentativelists/6906/"
