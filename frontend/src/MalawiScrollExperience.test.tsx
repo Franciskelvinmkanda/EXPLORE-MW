@@ -1,46 +1,50 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {fireEvent,render,screen} from '@testing-library/react';
-import MalawiScrollExperience,{getTerrainTileRange,getStageDestinations,getVerifiedDestinations,projectTerrainPoint} from './MalawiScrollExperience';
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import MalawiScrollExperience,{geometryPath,getStageDestinations,getVerifiedDestinations,projectMalawiPoint} from './MalawiScrollExperience';
 import type {Destination} from './data';
 afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
-describe('MalawiScrollExperience',()=>{it('shows the country story and allows visitors to select a region',()=>{vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);const onRegionChange=vi.fn();render(<MalawiScrollExperience destinations={[]} onRegionChange={onRegionChange} onDestinationSelect={vi.fn()} category="All places" onCategoryChange={vi.fn()} query="" onQueryChange={vi.fn()} loading={false} apiError=""/>);expect(screen.getByRole('region',{name:'Explore Malawi through real elevation terrain'})).toBeInTheDocument();expect(screen.getByText('Where the land')).toBeInTheDocument();fireEvent.click(screen.getByRole('button',{name:/01 \/ THE NORTH/}));expect(onRegionChange).toHaveBeenLastCalledWith('Northern Region');});});
-
-it('requests the complete terrain tile rectangle for Malawi at the selected zoom',()=>{expect(getTerrainTileRange()).toEqual({xStart:75,xEnd:77,yStart:67,yEnd:70});});
-it('projects the centre of Malawi to the centre of the terrain viewport',()=>{const point=projectTerrainPoint(34.5,-13.236189540186242,0,{focus:0,zoom:1,pitch:0,yaw:0});expect(point.left).toBeCloseTo(50,5);expect(point.top).toBeCloseTo(50,5);});
-
-it('keeps the terrain visual before the regional story panels in one shared layout',()=>{vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);const {container}=render(<MalawiScrollExperience destinations={[]} onRegionChange={vi.fn()} onDestinationSelect={vi.fn()} category="All places" onCategoryChange={vi.fn()} query="" onQueryChange={vi.fn()} loading={false} apiError=""/>);expect(container.querySelector('.terrain-layout')?.firstElementChild).toHaveClass('terrain-visual');expect(container.querySelector('.terrain-layout')?.lastElementChild).toHaveClass('terrain-stories');});
-
+const feature={type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[[[33,-10],[34,-10],[34,-11],[33,-11],[33,-10]]]}};
+function mockGeography(){vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({type:'FeatureCollection',features:[feature]})}));}
 const pin=(id:string,region:string,latitude:string|null,longitude:string|null,coordinates_verified=true)=>({id,name:id,region:{name:region,slug:region.toLowerCase().replace(/ /g,'-')},latitude,longitude,coordinates_verified} as Destination);
-describe('destination map pins',()=>{
- it('only accepts sourced coordinates inside the Malawi terrain bounds',()=>{
-  const results=getVerifiedDestinations([
-   pin('Cape Maclear','Southern Region','-14.016670','34.850000'),
-   pin('Unverified','Northern Region','-10.5','33.5',false),
-   pin('Outside map','Central Region','-13.2','37.2'),
-   pin('Missing','Northern Region',null,null)
-  ]);
+const renderMap=(destinations:Destination[]=[],onDestinationSelect=vi.fn())=>render(<MalawiScrollExperience destinations={destinations} onRegionChange={vi.fn()} onDestinationSelect={onDestinationSelect} category="All places" onCategoryChange={vi.fn()} query="" onQueryChange={vi.fn()} loading={false} apiError=""/>);
+
+describe('Malawi geographic atlas',()=>{
+ it('renders the full-country atlas and the north-to-south story stages',async()=>{
+  mockGeography();renderMap();
+  expect(screen.getByRole('region',{name:'Explore Malawi on an interactive geographic map'})).toBeInTheDocument();
+  expect(screen.getByText('Discover the shape')).toBeInTheDocument();
+  expect(screen.getByText('Where the land')).toBeInTheDocument();
+  expect(screen.getByText('A meeting place')).toBeInTheDocument();
+  expect(screen.getByText('Big landscapes.')).toBeInTheDocument();
+  await waitFor(()=>expect(screen.getByRole('img',{name:/Map of Malawi showing district boundaries/})).toBeInTheDocument());
+ });
+ it('builds actual SVG polygon paths from geographic boundary coordinates',()=>{
+  expect(geometryPath(feature.geometry)).toContain('M57.14,119.05');
+  expect(geometryPath(feature.geometry)).toContain('Z');
+ });
+ it('projects known geographic coordinates within the Malawi atlas viewBox',()=>{
+  expect(projectMalawiPoint(32.4,-9)).toEqual({x:0,y:0});
+  expect(projectMalawiPoint(36.6,-17.4)).toEqual({x:400,y:1000});
+ });
+ it('only accepts sourced coordinates inside Malawi bounds',()=>{
+  const results=getVerifiedDestinations([pin('Cape Maclear','Southern Region','-14.016670','34.850000'),pin('Unverified','Northern Region','-10.5','33.5',false),pin('Outside map','Central Region','-13.2','37.2'),pin('Missing','Northern Region',null,null)]);
   expect(results.map(place=>place.id)).toEqual(['Cape Maclear']);
  });
- it('keeps verified destination pins aligned to the selected regional stage',()=>{
-  const results=getVerifiedDestinations([
-   pin('Nyika','Northern Region','-10.8','33.58'),
-   pin('Dedza','Central Region','-14.3','34.3'),
-   pin('Mulanje','Southern Region','-15.95','35.59')
-  ]);
+ it('filters verified destination pins by the active region while keeping all pins in country view',()=>{
+  const results=getVerifiedDestinations([pin('Nyika','Northern Region','-10.8','33.58'),pin('Dedza','Central Region','-14.3','34.3'),pin('Mulanje','Southern Region','-15.95','35.59')]);
   expect(getStageDestinations(results,1).map(place=>place.id)).toEqual(['Nyika']);
   expect(getStageDestinations(results,2).map(place=>place.id)).toEqual(['Dedza']);
   expect(getStageDestinations(results,3).map(place=>place.id)).toEqual(['Mulanje']);
   expect(getStageDestinations(results,0).map(place=>place.id)).toEqual(['Nyika','Dedza','Mulanje']);
  });
-});
-
-it('opens a catalogue destination when its verified map pin is selected',()=>{
- vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);
- const destination=pin('Cape Maclear','Southern Region','-14.016670','34.850000');
- const onDestinationSelect=vi.fn();
- render(<MalawiScrollExperience destinations={[destination,pin('No coordinates','Northern Region',null,null,false)]} onRegionChange={vi.fn()} onDestinationSelect={onDestinationSelect} category="All places" onCategoryChange={vi.fn()} query="" onQueryChange={vi.fn()} loading={false} apiError=""/>);
- const marker=screen.getByRole('button',{name:'Open Cape Maclear'});
- expect(screen.queryByRole('button',{name:'Open No coordinates'})).not.toBeInTheDocument();
- fireEvent.click(marker);
- expect(onDestinationSelect).toHaveBeenCalledWith(destination);
+ it('opens a real catalogue destination when its verified map pin is activated',async()=>{
+  mockGeography();const destination=pin('Cape Maclear','Southern Region','-14.016670','34.850000');const onSelect=vi.fn();renderMap([destination,pin('No coordinates','Northern Region',null,null,false)],onSelect);
+  const marker=await screen.findByRole('button',{name:'Explore Cape Maclear'});
+  expect(screen.queryByRole('button',{name:'Explore No coordinates'})).not.toBeInTheDocument();
+  fireEvent.click(marker);expect(onSelect).toHaveBeenCalledWith(destination);
+ });
+ it('allows keyboard activation of a map destination pin',async()=>{
+  mockGeography();const destination=pin('Cape Maclear','Southern Region','-14.016670','34.850000');const onSelect=vi.fn();renderMap([destination],onSelect);
+  const marker=await screen.findByRole('button',{name:'Explore Cape Maclear'});fireEvent.keyDown(marker,{key:'Enter'});expect(onSelect).toHaveBeenCalledWith(destination);
+ });
 });
