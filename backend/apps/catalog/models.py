@@ -262,6 +262,11 @@ class BusinessImage(TimestampedModel):
                 errors[field] = "Image and evidence URLs must use HTTPS."
         if not self.alt_text.strip():
             errors["alt_text"] = "Alternative text is required."
+        if self.is_approved:
+            if not self.source_url.startswith("https://"):
+                errors["source_url"] = "An HTTPS source page is required before approval."
+            if not self.attribution_text.strip():
+                errors["attribution_text"] = "Attribution text is required before approval."
         if self.rights_basis == self.RightsBasis.CREATIVE_COMMONS:
             if not self.creator.strip():
                 errors["creator"] = "Creator attribution is required."
