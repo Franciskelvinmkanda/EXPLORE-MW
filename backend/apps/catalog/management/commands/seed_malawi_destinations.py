@@ -30,6 +30,10 @@ STARTER_DESTINATIONS = [
         "name": "Cape Maclear", "slug": "cape-maclear",
         "region": "Southern Region", "district": "Mangochi",
         "summary": "A lakeshore settlement beside Lake Malawi National Park.",
+        "latitude": "-14.016670",
+        "longitude": "34.850000",
+        "coordinate_source_url": "https://www.geonames.org/931618/cape-maclear.html",
+        "coordinate_note": "GeoNames populated-place reference for Cape Maclear village; it is not a specific beach, lodge or boat launch.",
         "description": (
             "Cape Maclear sits at the southern end of Lake Malawi and provides "
             "access to Lake Malawi National Park, its islands and freshwater "
@@ -39,6 +43,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SCENERY, "Scenery", "Visit Malawi", "official_tourism"),
             (LAKE_PARK, "Lake Malawi National Park", "Malawi Tourism", "other"),
+            ("https://www.geonames.org/931618/cape-maclear.html", "Cape Maclear coordinates", "GeoNames", "other"),
         ],
         "image": (
             "Sunset at Cape Macclear (Malawi).jpg", "Hans Hillewaert",
@@ -51,6 +56,10 @@ STARTER_DESTINATIONS = [
         "name": "Liwonde National Park", "slug": "liwonde-national-park",
         "region": "Southern Region", "district": "Machinga",
         "summary": "A protected wildlife area associated with the Shire River.",
+        "latitude": "-15.038520",
+        "longitude": "35.254220",
+        "coordinate_source_url": "https://mw.geoview.info/liwonde_national_park_main_entrance_gate,437238527w",
+        "coordinate_note": "OpenStreetMap feature for the Liwonde National Park Main Entrance Gate; this is the visitor gate, not a park-centre or wildlife-sighting point.",
         "description": (
             "Liwonde National Park is a southern Malawi wildlife destination. "
             "Tourism information highlights the Shire River landscape and "
@@ -62,6 +71,7 @@ STARTER_DESTINATIONS = [
             (VISIT_SOUTH, "Southern Region", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
             ["https://www.africanparks.org/the-parks/liwonde/contact","Liwonde visitor contact","African Parks","conservation"],
+            ("https://mw.geoview.info/liwonde_national_park_main_entrance_gate,437238527w", "Liwonde National Park Main Entrance Gate", "OpenStreetMap contributors", "other"),
         ],
         "image": (
             "Liwonde-Park.jpg", "Dr. Ferdinand Groeger",
@@ -103,6 +113,10 @@ STARTER_DESTINATIONS = [
         "name": "Nyika National Park", "slug": "nyika-national-park",
         "region": "Northern Region", "district": "Rumphi",
         "summary": "A highland national park with open grassland and woodland.",
+        "latitude": "-10.833333",
+        "longitude": "33.583333",
+        "coordinate_source_url": "https://nyika-vwaza-trust.org/wp-content/uploads/Sig-Book-CC-04.07.23-PDF-version-indd-file.pdf#page=4",
+        "coordinate_note": "Nyika-Vwaza Trust visitor guide gives this coordinate for Thazima Entrance, one of the park's visitor gates; it is not the park centroid.",
         "description": (
             "Nyika National Park is in northern Malawi and extends across "
             "Rumphi, Chitipa and Karonga districts. Official tourism information "
@@ -113,6 +127,7 @@ STARTER_DESTINATIONS = [
         "sources": [
             (VISIT_SCENERY, "Scenery", "Visit Malawi", "official_tourism"),
             (MTC_BEST, "Best places to visit", "Malawi Tourism Council", "tourism_council"),
+            ("https://nyika-vwaza-trust.org/wp-content/uploads/Sig-Book-CC-04.07.23-PDF-version-indd-file.pdf#page=4", "Nyika National Park Thazima Entrance coordinates", "Nyika-Vwaza Trust", "other"),
         ],
         "image": (
             "Nyika National Park, Malawi (2489516573).jpg", "Joachim Huber",
