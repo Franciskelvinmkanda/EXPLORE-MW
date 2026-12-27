@@ -1,17 +1,62 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import type {CSSProperties} from 'react';
-import {ArrowDown,ArrowUpRight,Compass,MapPin} from 'lucide-react';
+import {ArrowDown,ArrowUpRight,Compass,MapPin,Search} from 'lucide-react';
 import type {Destination} from './data';
-type Props={destinations:Destination[];onRegionChange:(region:string)=>void;onDestinationSelect:(destination:Destination)=>void;category:string;onCategoryChange:(category:string)=>void;query:string;onQueryChange:(query:string)=>void};
+
+type Props={
+ destinations:Destination[];
+ onRegionChange:(region:string)=>void;
+ onDestinationSelect:(destination:Destination)=>void;
+ category:string;
+ onCategoryChange:(category:string)=>void;
+ query:string;
+ onQueryChange:(query:string)=>void;
+};
 const DISTRICTS_URL='https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/MWI/ADM2/geoBoundaries-MWI-ADM2_simplified.geojson';
 const LAKE_URL='https://bitacanalytics.r-universe.dev/mwmapdata/data/major_lakes/json';
 const B={west:32.4,east:36.6,south:-17.4,north:-9};
 const TERRAIN_ZOOM=7;
+const CATEGORIES=['All places','Nature','Culture','Lake & beaches','Wildlife','Adventure'];
+const STAGES=[
+ {region:'Malawi',eyebrow:'THE WARM HEART OF AFRICA',title:['A country shaped by water,','mountains and wonder.'],body:'Begin above the landscape. Follow the Great Rift Valley south, from the high northern plateau to the Shire Valley.',place:'MALAWI · EASTERN AFRICA',focus:0},
+ {region:'Northern Region',eyebrow:'01 / THE NORTH',title:['Where the land','reaches for the sky.'],body:'High plateaus, wild places and a quieter stretch of lakeshore. Follow the ridgelines into Malawi’s northern highlands.',place:'NYIKA · V WAZA · NKHATA BAY',focus:.62},
+ {region:'Central Region',eyebrow:'02 / THE CENTRE',title:['A meeting place','of culture and water.'],body:'Travel between the central highlands and the lake. Find living heritage, welcoming towns and long horizons.',place:'NKHOTAKOTA · DEDZA · SALIMA',focus:.02},
+ {region:'Southern Region',eyebrow:'03 / THE SOUTH',title:['Big landscapes.','Bolder adventures.'],body:'Ancient mountains, dramatic escarpments and the Shire Valley make the south a journey of its own.',place:'MULANJE · ZOMBA · LIWONDE',focus:-.62}
+];
 function tileX(longitude:number,zoom:number){return (longitude+180)/360*2**zoom;}
 function tileY(latitude:number,zoom:number){const lat=Math.max(-85.05112878,Math.min(85.05112878,latitude))*Math.PI/180;return (1-Math.asinh(Math.tan(lat))/Math.PI)/2*2**zoom;}
 export function getTerrainTileRange(bounds=B,zoom=TERRAIN_ZOOM){return{xStart:Math.floor(tileX(bounds.west,zoom)),xEnd:Math.floor(tileX(bounds.east,zoom)),yStart:Math.floor(tileY(bounds.north,zoom)),yEnd:Math.floor(tileY(bounds.south,zoom))};}
 function blankCanvas(){const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;return canvas;}
 function features(data:any):any[]{if(Array.isArray(data))return data.filter(f=>f?.type==='Feature');if(data?.type==='FeatureCollection')return(data.features||[]).filter((f:any)=>f?.type==='Feature');return data?.type==='Feature'?[data]:[];}
+function textureCanvas(data:any,outline=false){const canvas=document.createElement('canvas');canvas.width=512;canvas.height=1024;const ctx=canvas.getContext('2d');if(!ctx)return canvas;const north=tileY(B.north,1),south=tileY(B.south,1);features(data).forEach(f=>{const g=f.geometry;if(!g)return;const polys=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];polys.forEach((poly:any)=>poly.forEach((ring:any)=>{if(!ring?.length)return;ctx.beginPath();ring.forEach((p:any,i:number)=>{const x=(p[0]-B.west)/(B.east-B.west)*canvas.width,y=(tileY(p[1],1)-north)/(south-north)*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();if(outline){ctx.strokeStyle='rgba(190,232,248,.42)';ctx.lineWidth=1.2;ctx.stroke();}else{ctx.fillStyle='#fff';ctx.fill('evenodd');}}));});return canvas;}
+async function loadTerrainCanvas(signal:AbortSignal){
+ const range=getTerrainTileRange(),tileSize=256;
+ const mosaic=document.createElement('canvas');
+ mosaic.width=(range.xEnd-range.xStart+1)*tileSize;
+ mosaic.height=(range.yEnd-range.yStart+1)*tileSize;
+ const context=mosaic.getContext('2d');
+ if(!context)throw new Error('Terrain canvas unavailable');
+ const requests:Promise<void>[]=[];
+ for(let y=range.yStart;y<=range.yEnd;y++)for(let x=range.xStart;x<=range.xEnd;x++){
+  requests.push((async()=>{
+   const response=await fetch('/terrain/'+TERRAIN_ZOOM+'/'+x+'/'+y+'.png',{signal});
+   if(!response.ok)throw new Error('Terrain elevation tile unavailable');
+   const bitmap=await createImageBitmap(await response.blob());
+   context.drawImage(bitmap,(x-range.xStart)*tileSize,(y-range.yStart)*tileSize,tileSize,tileSize);
+   bitmap.close();
+  })());
+ }
+ await Promise.all(requests);
+ if(signal.aborted)throw new DOMException('Aborted','AbortError');
+ const cropped=document.createElement('canvas');cropped.width=512;cropped.height=1024;
+ const cropContext=cropped.getContext('2d');if(!cropContext)throw new Error('Terrain crop canvas unavailable');
+ const sx=(tileX(B.west,TERRAIN_ZOOM)-range.xStart)*tileSize;
+ const ex=(tileX(B.east,TERRAIN_ZOOM)-range.xStart)*tileSize;
+ const sy=(tileY(B.north,TERRAIN_ZOOM)-range.yStart)*tileSize;
+ const ey=(tileY(B.south,TERRAIN_ZOOM)-range.yStart)*tileSize;
+ cropContext.drawImage(mosaic,sx,sy,ex-sx,ey-sy,0,0,cropped.width,cropped.height);
+ return cropped;
+}
 const VS='attribute vec2 aPos;attribute vec2 aUv;attribute float aHeight;attribute float aLight;uniform float uTime,uFocus,uZoom,uPitch,uYaw;varying vec2 vUv;varying float vHeight,vLight;void main(){float x=aPos.x,z=aPos.y,h=aHeight;vec3 p=vec3(x*.76,h,z*1.62-uFocus);float cy=cos(uYaw),sy=sin(uYaw),px=p.x;p.x=cy*px-sy*p.z;p.z=sy*px+cy*p.z;float cx=cos(uPitch),sx=sin(uPitch),py=cx*p.y-sx*p.z,pz=sx*p.y+cx*p.z;p.y=py;p.z=pz;gl_Position=vec4(p.x*uZoom,p.y*uZoom*1.06,p.z*.08,2.1+p.z*.19);vUv=aUv;vHeight=h;vLight=aLight;}';
 const FS='precision mediump float;uniform sampler2D uLand,uLake,uLines;uniform float uTime;varying vec2 vUv;varying float vHeight,vLight;void main(){float land=texture2D(uLand,vUv).r,lake=texture2D(uLake,vUv).r;if(land<.12&&lake<.12)discard;if(lake>.12){float wave=.012*sin(vUv.y*72.0+uTime*.45);gl_FragColor=vec4(.025+wave,.16+wave,.28+wave,.99);return;}float elevation=clamp(vHeight/.34,0.0,1.0);vec3 col=mix(vec3(.055,.22,.20),vec3(.16,.40,.30),smoothstep(0.0,.38,elevation));col=mix(col,vec3(.46,.59,.43),smoothstep(.38,.72,elevation));col=mix(col,vec3(.78,.82,.72),smoothstep(.78,1.0,elevation));float line=smoothstep(.08,.26,texture2D(uLines,vUv).r);col=mix(col,vec3(.66,.83,.80),line*.24);gl_FragColor=vec4(col*vLight,.99);}';
 function init(canvas:HTMLCanvasElement){
@@ -21,9 +66,14 @@ function init(canvas:HTMLCanvasElement){
  const cols=112,rows=224,vertexCount=(cols+1)*(rows+1),indices:number[]=[],vertices=new Float32Array(vertexCount*6);
  for(let y=0;y<=rows;y++)for(let x=0;x<=cols;x++){const u=x/cols,w=1-y/rows,index=(y*(cols+1)+x)*6;vertices[index]=u-.5;vertices[index+1]=w*2-1;vertices[index+2]=u;vertices[index+3]=w;vertices[index+4]=0;vertices[index+5]=.82;}
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const a=y*(cols+1)+x,b=a+cols+1;indices.push(a,b,a+1,a+1,b,b+1);}
- const vb=gl.createBuffer(),ib=gl.createBuffer();if(!vb||!ib)throw Error('Buffer unavailable');gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);const stride=24;
- const position=gl.getAttribLocation(program,'aPos'),uv=gl.getAttribLocation(program,'aUv'),height=gl.getAttribLocation(program,'aHeight'),light=gl.getAttribLocation(program,'aLight');
- gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,stride,0);gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,stride,8);gl.enableVertexAttribArray(height);gl.vertexAttribPointer(height,1,gl.FLOAT,false,stride,16);gl.enableVertexAttribArray(light);gl.vertexAttribPointer(light,1,gl.FLOAT,false,stride,20);
+ const vb=gl.createBuffer(),ib=gl.createBuffer();if(!vb||!ib)throw Error('Buffer unavailable');
+ gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.DYNAMIC_DRAW);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
+ const stride=24,position=gl.getAttribLocation(program,'aPos'),uv=gl.getAttribLocation(program,'aUv'),height=gl.getAttribLocation(program,'aHeight'),light=gl.getAttribLocation(program,'aLight');
+ gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,stride,0);
+ gl.enableVertexAttribArray(uv);gl.vertexAttribPointer(uv,2,gl.FLOAT,false,stride,8);
+ gl.enableVertexAttribArray(height);gl.vertexAttribPointer(height,1,gl.FLOAT,false,stride,16);
+ gl.enableVertexAttribArray(light);gl.vertexAttribPointer(light,1,gl.FLOAT,false,stride,20);
  const textures=[gl.createTexture(),gl.createTexture(),gl.createTexture()];if(textures.some(texture=>!texture))throw Error('Texture unavailable');
  const uploadTexture=(texture:WebGLTexture,source:HTMLCanvasElement)=>{gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,1);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);};
  textures.forEach((texture,index)=>{gl.activeTexture(gl.TEXTURE0+index);uploadTexture(texture!,blankCanvas());gl.uniform1i(gl.getUniformLocation(program,['uLand','uLake','uLines'][index]!),index);});
@@ -39,22 +89,24 @@ function init(canvas:HTMLCanvasElement){
  };
  return{gl,program,count:indices.length,upload,u:{time:gl.getUniformLocation(program,'uTime'),focus:gl.getUniformLocation(program,'uFocus'),zoom:gl.getUniformLocation(program,'uZoom'),pitch:gl.getUniformLocation(program,'uPitch'),yaw:gl.getUniformLocation(program,'uYaw')}};
 }
-export default function MalawiScrollExperience({destinations,onRegionChange,onDestinationSelect}:Props){
- const canvasRef=useRef<HTMLCanvasElement|null>(null),activeRef=useRef(0);const[active,setActive]=useState(0),[webgl,setWebgl]=useState(true),[geoReady,setGeoReady]=useState(false);activeRef.current=active;
+export default function MalawiScrollExperience({destinations,onRegionChange,onDestinationSelect,category,onCategoryChange,query,onQueryChange}:Props){
+ const canvasRef=useRef<HTMLCanvasElement|null>(null),activeRef=useRef(0);
+ const[active,setActive]=useState(0),[webgl,setWebgl]=useState(true),[geoReady,setGeoReady]=useState(false),[terrainReady,setTerrainReady]=useState(false);
+ activeRef.current=active;
  const verified=useMemo(()=>destinations.filter(d=>d.coordinates_verified&&d.latitude!==null&&d.longitude!==null&&Number.isFinite(Number(d.latitude))&&Number.isFinite(Number(d.longitude))),[destinations]);
- const pins=useMemo(()=>verified.filter(d=>STAGES[active].region==='Malawi'||(d.region?.name||'').toLowerCase()===STAGES[active].region.toLowerCase()).slice(0,12),[active,verified]);
+ const pins=useMemo(()=>verified.filter(d=>STAGES[active].region==='Malawi'||(d.region?.name||'').toLowerCase()===STAGES[active].region.toLowerCase()),[active,verified]);
  useEffect(()=>{onRegionChange(active===0?'':STAGES[active].region);},[active,onRegionChange]);
- useEffect(()=>{const cards=Array.from(document.querySelectorAll<HTMLElement>('.terrain-story'));if(!cards.length||typeof IntersectionObserver==='undefined')return;const io=new IntersectionObserver(entries=>{const hit=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];const n=Number((hit?.target as HTMLElement|undefined)?.dataset.stage);if(Number.isInteger(n)&&n>=0&&n<4)setActive(n);},{rootMargin:'-34% 0px -38% 0px',threshold:[.15,.35,.6]});cards.forEach(c=>io.observe(c));return()=>io.disconnect();},[]);
+ useEffect(()=>{const cards=Array.from(document.querySelectorAll<HTMLElement>('.terrain-story'));if(!cards.length||typeof IntersectionObserver==='undefined')return;const io=new IntersectionObserver(entries=>{const hit=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];const n=Number((hit?.target as HTMLElement|undefined)?.dataset.stage);if(Number.isInteger(n)&&n>=0&&n<4)setActive(n);},{rootMargin:'-34% 0px -38% 0px',threshold:[.15,.35,.6]});cards.forEach(card=>io.observe(card));return()=>io.disconnect();},[]);
  useEffect(()=>{const canvas=canvasRef.current;if(!canvas)return;let scene:ReturnType<typeof init>|null=null,raf=0,stopped=false,start=performance.now();try{scene=init(canvas);if(!scene){setWebgl(false);return;}}catch{setWebgl(false);return;}const focus=[0,.62,.02,-.62],reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false,abort=new AbortController();let cameraFocus=0,cameraZoom=1.28,cameraYaw=-.12;
   const draw=(now:number)=>{if(stopped||!scene)return;const gl=scene.gl,w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),ratio=Math.min(devicePixelRatio||1,1.5),cw=Math.round(w*ratio),ch=Math.round(h*ratio);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;gl.viewport(0,0,cw,ch);}const t=(now-start)/1000,i=activeRef.current;gl.useProgram(scene.program);gl.uniform1f(scene.u.time,t);cameraFocus+=(focus[i]-cameraFocus)*.035;cameraZoom+=((i===0?1.28:1.48)-cameraZoom)*.035;cameraYaw+=((-.12+i*.07)-cameraYaw)*.035;gl.uniform1f(scene.u.focus,cameraFocus);gl.uniform1f(scene.u.zoom,cameraZoom);gl.uniform1f(scene.u.pitch,reduced?0.82:0.82+Math.sin(t*.22)*.018);gl.uniform1f(scene.u.yaw,reduced?cameraYaw:cameraYaw+Math.sin(t*.17)*.025);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawElements(gl.TRIANGLES,scene.count,gl.UNSIGNED_SHORT,0);raf=requestAnimationFrame(draw);};raf=requestAnimationFrame(draw);
-  Promise.allSettled([fetch(DISTRICTS_URL,{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('District geography unavailable');return r.json();}),fetch(LAKE_URL,{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Lake geography unavailable');return r.json();})]).then(results=>{if(stopped||!scene)return;const land=results[0].status==='fulfilled'?results[0].value:null,lake=results[1].status==='fulfilled'?results[1].value:null;scene.upload(land?textureCanvas(land):fallback(),lake?textureCanvas(lake):fallback(true),land?textureCanvas(land,true):document.createElement('canvas'));setGeoReady(Boolean(land));});
+  Promise.allSettled([fetch(DISTRICTS_URL,{signal:abort.signal}).then(response=>{if(!response.ok)throw Error('District geography unavailable');return response.json();}),fetch(LAKE_URL,{signal:abort.signal}).then(response=>{if(!response.ok)throw Error('Lake geography unavailable');return response.json();}),loadTerrainCanvas(abort.signal)]).then(results=>{if(stopped||!scene)return;const landData=results[0].status==='fulfilled'?results[0].value:null,lakeData=results[1].status==='fulfilled'?results[1].value:null,elevation=results[2].status==='fulfilled'?results[2].value:blankCanvas();scene.upload(landData?textureCanvas(landData):blankCanvas(),lakeData?textureCanvas(lakeData):blankCanvas(),landData?textureCanvas(landData,true):blankCanvas(),elevation);setGeoReady(Boolean(landData));setTerrainReady(results[2].status==='fulfilled');});
   return()=>{stopped=true;abort.abort();cancelAnimationFrame(raf);};
  },[]);
- const markerStyle=(d:Destination):CSSProperties=>({left:((Number(d.longitude)-B.west)/(B.east-B.west))*100+'%',top:((B.north-Number(d.latitude))/(B.north-B.south))*100+'%'});
- return <section className="terrain-experience" id="map" aria-label="Explore Malawi through a 3D animated terrain map">
-  <div className="terrain-intro"><span className="terrain-kicker">A LANDSCAPE THAT UNFOLDS</span><h2>Get to know<br/><em>the shape of Malawi.</em></h2><p>Scroll through the country. The camera follows the land, from high northern plateaus to the southern highlands.</p><span className="terrain-scroll-cue"><ArrowDown size={14}/> SCROLL TO FLY OVER MALAWI</span></div>
-  <div className="terrain-layout"><div className="terrain-stories">{STAGES.map((s,i)=><article key={s.region} className={'terrain-story'+(active===i?' is-active':'')} data-stage={i} data-region={s.region} aria-current={active===i?'step':undefined}><button className="terrain-story-button" type="button" onClick={()=>setActive(i)}><span className="terrain-story-eyebrow">{s.eyebrow}</span><strong>{s.title.map(line=><span key={line}>{line}</span>)}</strong><span className="terrain-story-body">{s.body}</span><span className="terrain-story-place">{s.place}</span><span className="terrain-story-action">{i===0?'BEGIN THE JOURNEY':'EXPLORE THIS REGION'} <ArrowUpRight size={14}/></span></button></article>)}</div>
-   <div className="terrain-visual"><div className="terrain-visual-head"><span><Compass size={13}/> MALAWI, IN THREE DIMENSIONS</span><span>{String(active+1).padStart(2,'0')} / 04</span></div><div className="terrain-scene"><div className="terrain-atmosphere"/><canvas ref={canvasRef} className="terrain-canvas" aria-label="Three-dimensional relief terrain of Malawi and Lake Malawi"/>{!webgl&&<div className="terrain-fallback" aria-hidden="true"><div className="terrain-fallback-land"/></div>}<div className="terrain-marker-layer">{pins.map(d=><button key={d.id} className="terrain-marker" style={markerStyle(d)} type="button" title={d.name} aria-label={'Open '+d.name} onClick={()=>onDestinationSelect(d)}><MapPin size={14}/><span>{d.name}</span></button>)}</div><div className="terrain-map-label">LAKE MALAWI</div><div className="terrain-coordinates">9°–17° S&nbsp;&nbsp; / &nbsp;&nbsp;32°–36° E</div><div className="terrain-data-note">{geoReady?'GEOGRAPHY · GEOBOUNDARIES / NATURAL EARTH':'TERRAIN · GEOGRAPHY LOADING'}</div></div><div className="terrain-visual-foot"><span>01 COUNTRY · 03 REGIONS</span><span>SCROLL TO MOVE THE CAMERA <ArrowDown size={12}/></span></div></div>
+ const markerStyle=(destination:Destination):CSSProperties=>({left:((Number(destination.longitude)-B.west)/(B.east-B.west))*100+'%',top:((tileY(Number(destination.latitude),1)-tileY(B.north,1))/(tileY(B.south,1)-tileY(B.north,1)))*100+'%'});
+ return <section className="terrain-experience" id="map" aria-label="Explore Malawi through real elevation terrain">
+  <div className="terrain-intro"><span className="terrain-kicker">A LANDSCAPE THAT UNFOLDS</span><h2>Get to know<br/><em>the shape of Malawi.</em></h2><p>Scroll through the country. The camera follows the real elevation model, from high northern plateaus to the southern highlands.</p><div className="terrain-controls"><div className="terrain-filters" role="group" aria-label="Filter destinations by category">{CATEGORIES.map(item=><button type="button" key={item} className={category===item?'active':''} onClick={()=>onCategoryChange(item)}>{item}</button>)}</div><label className="terrain-search"><Search size={15}/><input aria-label="Search destinations on the map" placeholder="Find a place or district…" value={query} onChange={event=>onQueryChange(event.target.value)}/></label></div><span className="terrain-scroll-cue"><ArrowDown size={14}/> SCROLL TO FLY OVER MALAWI</span></div>
+  <div className="terrain-layout"><div className="terrain-stories">{STAGES.map((stage,index)=><article key={stage.region} className={'terrain-story'+(active===index?' is-active':'')} data-stage={index} data-region={stage.region} aria-current={active===index?'step':undefined}><button className="terrain-story-button" type="button" onClick={()=>setActive(index)}><span className="terrain-story-eyebrow">{stage.eyebrow}</span><strong>{stage.title.map(line=><span key={line}>{line}</span>)}</strong><span className="terrain-story-body">{stage.body}</span><span className="terrain-story-place">{stage.place}</span><span className="terrain-story-action">{index===0?'BEGIN THE JOURNEY':'EXPLORE THIS REGION'} <ArrowUpRight size={14}/></span></button></article>)}</div>
+   <div className="terrain-visual"><div className="terrain-visual-head"><span><Compass size={13}/> REAL MALAWI ELEVATION</span><span>{String(active+1).padStart(2,'0')} / 04</span></div><div className="terrain-scene"><div className="terrain-atmosphere"/><canvas ref={canvasRef} className="terrain-canvas" aria-label="Three-dimensional terrain mesh derived from elevation data"/>{!webgl&&<div className="terrain-fallback">Your browser cannot render the 3D terrain. The regional story and destination list remain available.</div>}<div className="terrain-marker-layer">{pins.map(destination=><button key={destination.id} className="terrain-marker" style={markerStyle(destination)} type="button" title={destination.name} aria-label={'Open '+destination.name} onClick={()=>onDestinationSelect(destination)}><MapPin size={14}/><span>{destination.name}</span></button>)}</div><div className="terrain-map-label">LAKE MALAWI</div><div className="terrain-coordinates">9°–17° S&nbsp;&nbsp; / &nbsp;&nbsp;32°–36° E</div><div className="terrain-data-note">{terrainReady?'ELEVATION · TILEZEN / AWS OPEN DATA':geoReady?'ELEVATION DATA LOADING':'LOADING GEOGRAPHY & ELEVATION'}</div></div><div className="terrain-visual-foot"><span>01 COUNTRY · 03 REGIONS</span><span>SCROLL TO MOVE THE CAMERA <ArrowDown size={12}/></span></div></div>
   </div>
  </section>;
 }
