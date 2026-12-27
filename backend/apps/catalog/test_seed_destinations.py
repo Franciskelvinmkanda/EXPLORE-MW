@@ -27,7 +27,7 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     assert str(nankoma.latitude) == "-13.902222"
     assert str(nankoma.longitude) == "34.626944"
     assert "Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf" in nankoma.coordinate_source_url
-    assert "not the boat pick-up point" in nankoma.coordinate_note
+    assert "Matundu Cottage mainland collection point" in nankoma.coordinate_note
     mua = Destination.objects.get(slug="mua-mission")
     assert str(mua.latitude) == "-14.198542"
     assert str(mua.longitude) == "34.525144"
