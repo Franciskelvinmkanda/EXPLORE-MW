@@ -74,7 +74,7 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         assert str(destination.longitude) == longitude
         assert "geonames.org" in destination.coordinate_source_url
     heritage_map_coordinates = {
-        "mandala-house-and-museum": ("-15.792720", "35.011510"),
+        "mandala-house-museum": ("-15.792720", "35.011510"),
         "chichiri-museum": ("-15.804080", "35.039480"),
         "st-michael-and-all-angels-church": ("-15.784140", "35.020760"),
         "independence-arch": ("-15.804410", "35.043550"),
