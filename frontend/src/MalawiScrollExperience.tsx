@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowDown,ArrowUpRight,Compass,MapPin,Search} from 'lucide-react';
+import {ArrowDown,ArrowUpRight,Compass,Search} from 'lucide-react';
 import type {Destination} from './data';
 
 type Props={
