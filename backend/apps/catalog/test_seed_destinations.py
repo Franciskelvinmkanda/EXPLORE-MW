@@ -31,7 +31,7 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
     mua = Destination.objects.get(slug="mua-mission")
     assert str(mua.latitude) == "-14.198542"
     assert str(mua.longitude) == "34.525144"
-    assert "kungoni.org/location-contact.html" in [source.source_url for source in mua.sources.all()]
+    assert "kungoni.org/location-contact.html" in [source.url for source in mua.sources.all()]
     assert Destination.objects.filter(latitude__isnull=False).count() == 4
     assert Destination.objects.filter(latitude__isnull=True).count() == 40
     lake_chilwa = Destination.objects.get(slug="lake-chilwa")
