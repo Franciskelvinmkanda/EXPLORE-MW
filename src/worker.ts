@@ -21,7 +21,12 @@ export default {
       }
       const cache = caches.default;
       const cacheKey = new Request(new URL(url.pathname, url.origin).toString());
-      const cached = await cache.match(cacheKey);
+      let cached: Response | undefined;
+      try {
+        cached = await cache.match(cacheKey);
+      } catch {
+        // Cache API availability must not block delivery of public terrain tiles.
+      }
       if (cached) return cached;
       try {
         const upstream = await fetch(
@@ -37,7 +42,11 @@ export default {
         headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
         headers.set('X-Content-Type-Options', 'nosniff');
         const response = new Response(upstream.body, { status: 200, headers });
-        await cache.put(cacheKey, response.clone());
+        try {
+          await cache.put(cacheKey, response.clone());
+        } catch {
+          // Return the tile even if this runtime cannot store it in the edge cache.
+        }
         return response;
       } catch {
         return new Response('Terrain tile service is temporarily unavailable.', { status: 502 });
