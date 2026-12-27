@@ -6,3 +6,5 @@ describe('MalawiScrollExperience',()=>{it('shows the country story and allows vi
 
 it('requests the complete terrain tile rectangle for Malawi at the selected zoom',()=>{expect(getTerrainTileRange()).toEqual({xStart:75,xEnd:77,yStart:67,yEnd:70});});
 it('projects the centre of Malawi to the centre of the terrain viewport',()=>{const point=projectTerrainPoint(34.5,-13.236189540186242,0,{focus:0,zoom:1,pitch:0,yaw:0});expect(point.left).toBeCloseTo(50,5);expect(point.top).toBeCloseTo(50,5);});
+
+it('keeps the terrain visual before the regional story panels in one shared layout',()=>{vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);const {container}=render(<MalawiScrollExperience destinations={[]} onRegionChange={vi.fn()} onDestinationSelect={vi.fn()} category="All places" onCategoryChange={vi.fn()} query="" onQueryChange={vi.fn()} loading={false} apiError=""/>);expect(container.querySelector('.terrain-layout')?.firstElementChild).toHaveClass('terrain-visual');expect(container.querySelector('.terrain-layout')?.lastElementChild).toHaveClass('terrain-stories');});
