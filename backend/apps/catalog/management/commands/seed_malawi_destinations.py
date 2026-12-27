@@ -1040,7 +1040,7 @@ class Command(BaseCommand):
                         "attribution_text": attribution,
                         "alt_text": alt_text,
                         "is_cover": True,
-                        "is_approved": False,
+                        "is_approved": True,
                         "sort_order": 0,
                     },
                 )
