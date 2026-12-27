@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- Only 2 records currently include coordinate pairs and coordinate source URLs: Chongoni Rock Art Area and Lake Chilwa.
-- The other 42 records have no sourced coordinates in the starter seed.
+- 3 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa and Nankoma Island.
+- The other 41 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,12 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Nankoma Island coordinate
+
+Blue Zebra Island Lodge's official directions PDF identifies the lodge location on Nankoma Island as 13°54′08″ S, 34°37′37″ E. The seed stores this as -13.902222, 34.626944, with the PDF as the coordinate source. The note explicitly distinguishes the lodge on Nankoma Island from the boat pick-up point at Whistlers Cottage in Senga Bay.
+
+Reference: https://bluezebra.mw/wp-content/uploads/2020/03/Blue-Zebra-Directions-Matundu-Cottage-Collection-Point.pdf#page=1
 
 ### Liwonde National Park image metadata
 
