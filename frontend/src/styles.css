@@ -289,3 +289,80 @@
 .destination-practical p{display:grid;gap:4px;margin:12px 0;font-size:11px;line-height:1.7}
 .destination-practical p strong{color:#15344b}
 @media(max-width:600px){.destination-detail-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-detail-gallery img{height:125px}}
+
+
+/* Geographic atlas map: replaces the former pseudo-3D terrain canvas. */
+.map-first-experience{min-height:calc(400vh - 300px);padding:0;overflow:clip;background:#e8f1ed;color:#173b42}
+.map-first-experience:before{display:none}
+.map-first-experience .terrain-intro{top:26px;left:6.5%;right:auto;width:min(410px,38vw);padding:22px 24px;text-align:left;background:#f8f7efed;border:1px solid #fff;box-shadow:0 16px 48px #102f5018;backdrop-filter:blur(14px)}
+.map-first-experience .terrain-intro>p{margin:0;text-align:left}
+.map-first-experience .terrain-intro .terrain-controls{justify-content:flex-start}
+.map-first-experience .terrain-intro .terrain-filters{justify-content:flex-start}
+.map-first-experience .terrain-intro .terrain-search{margin-left:0}
+.map-first-layout{display:block;max-width:none;margin:0;min-height:0}
+.map-first-visual{position:sticky;top:78px;z-index:0;width:100%;height:calc(100vh - 78px);margin:0;justify-content:center}
+.map-first-visual .terrain-visual-head{position:absolute;top:20px;right:6.5%;left:6.5%;z-index:5;padding:0;color:#315b60}
+.map-first-scene{position:relative;display:grid;place-items:center;flex:1;min-height:0;height:100%;max-height:none;overflow:hidden;border:0;background:#dce9df;box-shadow:none;isolation:isolate}
+.map-first-scene:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 30%,#183f4820 100%),linear-gradient(180deg,#ffffff33,transparent 30%,#183f4810)}
+.map-atlas-grid{position:absolute;inset:0;opacity:.34;background-image:linear-gradient(#8ba9a333 1px,transparent 1px),linear-gradient(90deg,#8ba9a333 1px,transparent 1px);background-size:62px 62px;mask-image:radial-gradient(ellipse at center,#000 22%,transparent 78%)}
+.map-country-stage{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+.malawi-atlas{height:min(88%,980px);width:auto;max-width:90%;overflow:visible;filter:drop-shadow(0 18px 22px #1a4c4a24)}
+.malawi-map-geography{transform-box:view-box;transform-origin:0 0;transition:transform 1.15s cubic-bezier(.2,.72,.2,1)}
+.malawi-districts path{fill:url(#malawi-land);stroke:#829d8d;stroke-width:1.45;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.malawi-country-outline{fill:none;stroke:#55796d;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.malawi-lake{fill:#4e91a0;stroke:#3d7f91;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.94}
+.map-label{font-family:Inter,sans-serif;font-size:12px;font-weight:800;letter-spacing:3px;fill:#51716b;pointer-events:none}
+.lake-label{font-family:Georgia,serif;font-size:17px;font-style:italic;font-weight:400;letter-spacing:2px;fill:#f4f7ed;text-anchor:middle}
+.country-label{font-size:12px;letter-spacing:7px;fill:#5d7c6d}
+.malawi-destination-pin{cursor:pointer;outline:none}
+.malawi-destination-pin .pin-halo{fill:#e2a947;fill-opacity:.24;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.malawi-destination-pin .pin-core{fill:#c77d32;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+.malawi-destination-pin .pin-center{fill:#fff}
+.malawi-destination-pin:focus .pin-halo,.malawi-destination-pin:hover .pin-halo{fill-opacity:.7;stroke:#c77d32;stroke-width:2.5}
+.map-region-caption{position:absolute;z-index:2;right:6.5%;bottom:13%;display:grid;gap:8px;max-width:260px;padding:20px 22px;background:#f8f7efe8;border-left:3px solid #c78a42;box-shadow:0 14px 40px #183f4818;backdrop-filter:blur(12px)}
+.map-region-caption span{font-size:9px;font-weight:800;letter-spacing:.18em;color:#9b7447}
+.map-region-caption strong{font:650 clamp(20px,2.4vw,30px)/1.15 'Plus Jakarta Sans';letter-spacing:-.04em;color:#214a4b}
+.map-region-caption small{font-size:10px;color:#6b8279}
+.map-geography-status{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 16px;background:#f8f7efed;color:#315b60;font-size:11px;box-shadow:0 8px 25px #183f4820}
+.map-geography-status.error{color:#8e493c}
+.map-first-scene .terrain-data-note{left:auto;right:6.5%;bottom:22px;max-width:40%;color:#496d6b;text-shadow:none;text-align:right;font-size:7px}
+.map-first-visual .terrain-visual-foot{position:absolute;left:6.5%;right:6.5%;bottom:20px;z-index:4;padding:0;color:#496d6b}
+.map-first-visual .terrain-visual-foot span:last-child{color:#496d6b}
+.map-first-layout .terrain-stories{position:relative;z-index:3;width:min(440px,38vw);margin-top:calc(-1 * (100vh - 78px));margin-left:6.5%;pointer-events:none}
+.map-first-layout .terrain-story{min-height:calc(100vh - 78px);padding:0 0 8vh;align-items:flex-end;scroll-margin-top:78px}
+.map-first-layout .terrain-story-button{width:100%;padding:26px 28px;background:#f8f7efed;border:1px solid #fff;border-left:3px solid #c78a42;box-shadow:0 18px 55px #183f481c;backdrop-filter:blur(14px)}
+.map-first-layout .terrain-story-button>strong{color:#214a4b}
+.map-first-layout .terrain-story-button>strong span+span{color:#9a754c}
+.map-first-layout .terrain-story-eyebrow,.map-first-layout .terrain-story-action{color:#9a754c}
+.map-first-layout .terrain-story-body{color:#607a71}
+.map-first-layout .terrain-story-place{color:#8b9b8e}
+.map-first-layout .terrain-story.is-active .terrain-story-button{border-left-color:#b97b39}
+.map-first-scene[data-palette="heritage"] .malawi-districts path{fill:#e6d3b6}
+.map-first-scene[data-palette="nature"] .malawi-districts path{fill:#c7d8c0}
+.map-first-scene[data-palette="water"] .malawi-districts path{fill:#c7dce0}
+.map-first-scene[data-palette="wildlife"] .malawi-districts path{fill:#d7d7ad}
+.map-first-scene[data-palette="adventure"] .malawi-districts path{fill:#d8c9b5}
+@media(max-width:950px){.map-first-experience .terrain-intro{left:5%;width:min(390px,44vw)}.map-first-layout .terrain-stories{margin-left:5%;width:min(420px,44vw)}.map-region-caption{right:5%}}
+@media(max-width:700px){
+ .map-first-experience{min-height:calc(400vh - 240px);padding:0}
+ .map-first-experience .terrain-intro{position:relative;top:auto;left:auto;width:auto;max-width:none;margin:0;padding:24px 6% 20px;text-align:left}
+ .map-first-experience .terrain-intro h2{font-size:clamp(34px,9vw,46px)}
+ .map-first-experience .terrain-intro>p{text-align:left}
+ .map-first-experience .terrain-intro .terrain-filters{justify-content:flex-start}
+ .map-first-layout{display:block;min-height:0}
+ .map-first-visual{top:0;width:100%;height:58vh;min-height:390px;z-index:4}
+ .map-first-visual .terrain-visual-head{top:12px;left:5%;right:5%;font-size:7px}
+ .map-first-scene{height:100%;min-height:0}
+ .malawi-atlas{height:90%;max-width:94%}
+ .map-region-caption{right:5%;bottom:14%;max-width:170px;padding:12px 14px;gap:5px}
+ .map-region-caption strong{font-size:19px}
+ .map-region-caption small{font-size:9px}
+ .map-first-scene .terrain-data-note{right:5%;bottom:8px;max-width:48%;font-size:5px}
+ .map-first-visual .terrain-visual-foot{left:5%;right:5%;bottom:8px;font-size:6px}
+ .map-first-layout .terrain-stories{width:auto;margin:0 6%;padding-top:12px}
+ .map-first-layout .terrain-story{min-height:56vh;padding:0 0 7vh;align-items:flex-end;scroll-margin-top:60vh}
+ .map-first-layout .terrain-story-button{padding:21px 20px}
+ .map-first-layout .terrain-story-button>strong{font-size:clamp(29px,8vw,39px)}
+ .map-first-layout .terrain-story-body{font-size:11px;line-height:1.7}
+}
+@media(prefers-reduced-motion:reduce){.malawi-map-geography{transition:none}}
