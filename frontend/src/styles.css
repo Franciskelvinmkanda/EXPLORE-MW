@@ -278,3 +278,14 @@
 .terrain-marker-layer.is-country-overview .terrain-marker svg{width:12px;height:12px}
 
 .detail-modal-image{height:220px;margin:-42px -42px 28px;overflow:hidden;background:#eaf1f4}.detail-modal-image img{display:block;width:100%;height:100%;object-fit:cover}.detail-modal .kicker{margin-bottom:12px}@media(max-width:600px){.detail-modal{padding:28px}.detail-modal-image{height:190px;margin:-28px -28px 24px}}
+
+.destination-detail-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:-12px 0 26px}
+.destination-detail-gallery figure{min-width:0;margin:0;background:#f1f6f8}
+.destination-detail-gallery img{display:block;width:100%;height:160px;object-fit:cover}
+.destination-detail-gallery figcaption{display:grid;gap:4px;padding:8px 9px;font-size:9px;line-height:1.5;color:#6d8291}
+.destination-detail-gallery figcaption a{color:#1676b8;text-decoration:underline}
+.destination-practical{margin:24px 0;padding:20px;background:#f5f9fb;border-left:2px solid #56b9e9}
+.destination-practical h3{margin:0 0 14px;font-size:17px}
+.destination-practical p{display:grid;gap:4px;margin:12px 0;font-size:11px;line-height:1.7}
+.destination-practical p strong{color:#15344b}
+@media(max-width:600px){.destination-detail-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-detail-gallery img{height:125px}}
