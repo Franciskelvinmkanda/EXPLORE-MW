@@ -896,7 +896,7 @@ class Command(BaseCommand):
                         "attribution_text": attribution,
                         "alt_text": alt_text,
                         "is_cover": True,
-                        "is_approved": True,
+                        "is_approved": False,
                         "sort_order": 0,
                     },
                 )
