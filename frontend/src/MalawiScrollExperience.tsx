@@ -63,7 +63,7 @@ export default function MalawiScrollExperience({destinations,onRegionChange,onDe
       </g>
      </svg>
     </div>
-    <div className="map-region-caption"><span>{STAGES[active].eyebrow}</span><strong>{STAGES[active].region==='Malawi'?'The whole country':STAGES[active].region}</strong><small>{pins.length} verified destination{pins.length===1?'':'s'} in view</small></div>
+    <div className="map-region-caption"><span>{STAGES[active].eyebrow}</span><strong>{STAGES[active].region==='Malawi'?'The whole country':STAGES[active].region}</strong><small>{pins.length?`${pins.length} verified destination${pins.length===1?'':'s'} in view`:'No public destinations with verified coordinates yet'}</small></div>
     {geoState==='loading'&&<div className="map-geography-status">Drawing Malawi from geographic boundary data…</div>}
     {geoState==='error'&&<div className="map-geography-status error">Map boundary data could not be loaded: {geoError}</div>}
     <div className="terrain-data-note">DISTRICT & REGION BOUNDARIES · NSO MALAWI / OCHA HDX CC BY 4.0 · LAKE POLYGON · NATURAL EARTH · <a href="https://github.com/bitacanalytics/mwmapdata" target="_blank" rel="noreferrer">DATA & ATTRIBUTION</a></div>
