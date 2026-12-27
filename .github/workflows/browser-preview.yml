@@ -92,8 +92,8 @@ jobs:
           const cataloguePayload = await catalogueResponse.json();
           const catalogue = Array.isArray(cataloguePayload) ? cataloguePayload : cataloguePayload.results || [];
           const verifiedPins = catalogue.filter(place => place.coordinates_verified && place.latitude != null && place.longitude != null);
-          console.log(`Public catalogue: ${catalogue.length} destinations; ${verifiedPins.length} have verified coordinates for map pins`);
-          console.log(`Map pin sample: ${JSON.stringify(verifiedPins.slice(0,5).map(place => ({name:place.name,latitude:place.latitude,longitude:place.longitude}))) }`);
+          console.log(`Public catalogue: ${catalogue.length} destinations on this page; total count: ${cataloguePayload.count ?? catalogue.length}; ${verifiedPins.length} have verified coordinates for map pins`);
+          console.log(`Published destination sample: ${JSON.stringify(catalogue.slice(0,5).map(place => ({name:place.name,latitude:place.latitude,longitude:place.longitude,coordinates_verified:place.coordinates_verified}))) }`);
           console.log(`Browser preview smoke test passed: ${url}`);
           console.log(`Frontend bundle responded with HTTP ${asset.status} and contains the atlas implementation`);
           NODE
