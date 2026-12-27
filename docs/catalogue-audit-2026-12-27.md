@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 3 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa and Nankoma Island.
-- The other 41 records have no sourced coordinates in the starter seed.
+- 4 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island and Mua Mission.
+- The other 40 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,14 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Mua Mission coordinate
+
+The official Kungoni Centre location page links to a Google Maps place pin for Mua Mission. The linked place URL contains coordinates 14.198542° S, 34.525144° E. The seed stores -14.198542, 34.525144 and records that this is a visitor reference point for the mission, not a boundary for the wider estate.
+
+References:
+- https://kungoni.org/location-contact.html
+- https://www.google.mw/maps/place/Mua/@-14.201528,33.9645338,9z/data=!4m5!3m4!1s0x18df883dd6d016ef:0x65835991a1e0eb4d!8m2!3d-14.1985423!4d34.525144?hl=en
 
 ### Nankoma Island coordinate
 
