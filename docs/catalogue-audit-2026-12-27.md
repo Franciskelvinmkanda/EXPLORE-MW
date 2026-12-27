@@ -14,8 +14,8 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 - 44 starter destination records.
 - 27 records have an image metadata tuple; 17 have no image metadata tuple.
-- 18 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay, Zomba Historic Town, Cape Maclear, Liwonde National Park, Nyika National Park, Chintheche and Monkey Bay.
-- The other 26 records have no sourced coordinates in the starter seed.
+- 23 records now include coordinate pairs and source URLs: Chongoni Rock Art Area, Lake Chilwa, Nankoma Island, Mua Mission, Livingstonia, Bandawe Mission Historic Site, Chizumulu Island, Likoma Island, Mount Mulanje, Blantyre, Karonga, Nkhata Bay, Zomba Historic Town, Cape Maclear, Liwonde National Park, Nyika National Park, Chintheche, Monkey Bay, Mandala House and Museum, Chichiri Museum, St Michael and All Angels Church, Independence Arch and Lake Malawi Museum.
+- The other 21 records have no sourced coordinates in the starter seed.
 - Image metadata presence is not proof that the file exists, depicts the named destination, has the stated licence, or is approved for publication. Of the 27 image tuples, 26 exact file pages have now been checked. The Mua Mission file page remains unverified; its category listing alone is not enough to validate creator and licence metadata.
 
 ## Verified corrections / findings
@@ -24,6 +24,16 @@ A structured read of `backend/apps/catalog/management/commands/seed_malawi_desti
 
 The seed command originally set `is_approved=True` for every seeded destination image. This bypassed the moderation default even though destination records remained drafts. The seed now writes `is_approved=False`; a regression test checks that a seed run creates no approved images. This code change does not retroactively alter image approvals already stored in any database. Before production publication, inspect existing image approval flags and manually review any images that were previously approved by the old seed behaviour.
 
+
+### Five Blantyre and Mangochi heritage-site points
+
+The following destination pins use named OpenStreetMap features surfaced by Mapcarta. The source pages expose the feature type and coordinates; the notes distinguish a building or monument point from the surrounding district:
+
+- Mandala House and Museum: -15.792720, 35.011510 — https://mapcarta.com/N4377684339
+- Chichiri Museum: -15.804080, 35.039480 — https://mapcarta.com/N3047298959
+- St Michael and All Angels Church: -15.784140, 35.020760 — https://mapcarta.com/W266259053
+- Independence Arch: -15.804410, 35.043550 — https://mapcarta.com/W265971916
+- Lake Malawi Museum: -14.480000, 35.272360 — https://mapcarta.com/N902487985
 
 ### Chintheche and Monkey Bay settlements
 
