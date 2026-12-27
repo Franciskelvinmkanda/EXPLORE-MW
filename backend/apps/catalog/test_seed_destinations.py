@@ -86,14 +86,14 @@ def test_seed_command_loads_classified_destinations_across_all_regions():
         assert str(destination.longitude) == longitude
         assert "mapcarta.com" in destination.coordinate_source_url
     additional_reserve_and_site_coordinates = {
-        "zomba-plateau": ("-15.32715", "35.32094"),
-        "majete-wildlife-reserve": ("-15.9215", "34.6194"),
-        "vwaza-marsh-wildlife-reserve": ("-11.0113", "33.48221"),
-        "senga-bay": ("-13.75", "34.61667"),
-        "dzalanyama-forest-reserve": ("-14.3706", "33.6107"),
-        "lengwe-national-park": ("-16.25778", "34.75139"),
-        "zomba-war-memorial": ("-15.3938", "35.31202"),
-        "nkhotakota-wildlife-reserve": ("-12.8725", "34.0350"),
+        "zomba-plateau": ("-15.327150", "35.320940"),
+        "majete-wildlife-reserve": ("-15.921500", "34.619400"),
+        "vwaza-marsh-wildlife-reserve": ("-11.011300", "33.482210"),
+        "senga-bay": ("-13.750000", "34.616670"),
+        "dzalanyama-forest-reserve": ("-14.370600", "33.610700"),
+        "lengwe-national-park": ("-16.257780", "34.751390"),
+        "zomba-war-memorial": ("-15.393800", "35.312020"),
+        "nkhotakota-wildlife-reserve": ("-12.872500", "34.035000"),
     }
     for slug, (latitude, longitude) in additional_reserve_and_site_coordinates.items():
         destination = Destination.objects.get(slug=slug)
