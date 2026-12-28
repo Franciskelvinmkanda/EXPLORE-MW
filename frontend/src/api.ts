@@ -68,3 +68,47 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   }
   return payload as T;
 }
+
+
+/** Fetch every page of a paginated public catalogue through the configured API proxy. */
+export async function apiAll<T>(path: string): Promise<T[]> {
+  const endpoint = resolveApiPath(path);
+  const requestUrl = `${API_BASE}${endpoint}`;
+  const results: T[] = [];
+  let pageUrl: string | null = requestUrl;
+  const visited = new Set<string>();
+
+  while (pageUrl) {
+    if (visited.has(pageUrl)) throw new Error("The API returned a repeated pagination link.");
+    visited.add(pageUrl);
+    const response = await fetch(pageUrl, { credentials: "include" });
+    if (!response.ok) {
+      let message = `Request failed (${response.status})`;
+      try {
+        const body = await response.json();
+        message = body.detail || body.message || body.error?.message || JSON.stringify(body);
+      } catch {
+        // Keep the status-based message for non-JSON responses.
+      }
+      throw new Error(message);
+    }
+
+    const payload = await response.json();
+    if (Array.isArray(payload)) {
+      results.push(...payload);
+      pageUrl = null;
+    } else if (payload && Array.isArray(payload.results)) {
+      results.push(...payload.results);
+      if (payload.next) {
+        const nextSearch = new URL(payload.next, window.location.origin).search;
+        pageUrl = `${requestUrl}${nextSearch}`;
+      } else {
+        pageUrl = null;
+      }
+    } else {
+      throw new Error("The API returned an unexpected catalogue response.");
+    }
+  }
+
+  return results;
+}
