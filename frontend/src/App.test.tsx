@@ -4,7 +4,7 @@ import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 
 afterEach(cleanup);
 vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);
-vi.mock('./api',()=>({api:vi.fn(async(path:string)=>{if(path==='/auth/me/')throw new Error('Not signed in');return []})}));
+vi.mock('./api',()=>({api:vi.fn(async(path:string)=>{if(path==='/auth/me/')throw new Error('Not signed in');return []}),apiAll:vi.fn(async()=>[])}));
 
 import App from './App';
 
