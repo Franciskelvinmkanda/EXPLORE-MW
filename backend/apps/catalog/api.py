@@ -5,6 +5,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import (
     AccommodationProfile,
     Business,
+    BusinessImage,
     BusinessLocation,
     Destination,
     DestinationImage,
@@ -97,6 +98,12 @@ class BusinessViewSet(PublicReadOnlyViewSet):
         status=Business.ReviewStatus.APPROVED,
     ).prefetch_related(
         Prefetch(
+            "images",
+            queryset=BusinessImage.objects.filter(is_approved=True).order_by(
+                "sort_order", "created_at"
+            ),
+        ),
+        Prefetch(
             "locations",
             queryset=BusinessLocation.objects.filter(is_published=True)
             .select_related("district", "district__region"),
@@ -132,6 +139,13 @@ class AccommodationProfileViewSet(PublicReadOnlyViewSet):
         "location__business",
         "location__district",
         "location__district__region",
+    ).prefetch_related(
+        Prefetch(
+            "location__business__images",
+            queryset=BusinessImage.objects.filter(is_approved=True).order_by(
+                "sort_order", "created_at"
+            ),
+        ),
     )
 
     def get_queryset(self):
@@ -163,6 +177,13 @@ class ExperienceProfileViewSet(PublicReadOnlyViewSet):
         "location__business",
         "location__district",
         "location__district__region",
+    ).prefetch_related(
+        Prefetch(
+            "location__business__images",
+            queryset=BusinessImage.objects.filter(is_approved=True).order_by(
+                "sort_order", "created_at"
+            ),
+        ),
     )
 
     def get_queryset(self):

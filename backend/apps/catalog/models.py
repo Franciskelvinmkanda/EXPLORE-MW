@@ -214,6 +214,82 @@ class Business(TimestampedModel):
         return self.name
 
 
+class BusinessImage(TimestampedModel):
+    class RightsBasis(models.TextChoices):
+        CREATIVE_COMMONS = "creative_commons", "Creative Commons"
+        PUBLIC_DOMAIN = "public_domain", "Public domain"
+        WRITTEN_PERMISSION = "written_permission", "Written permission"
+        OWNER_SUBMITTED = "owner_submitted", "Submitted by business owner"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    business = models.ForeignKey(
+        Business, on_delete=models.CASCADE, related_name="images"
+    )
+    image_url = models.URLField(max_length=1000)
+    source_url = models.URLField(max_length=500, blank=True)
+    creator = models.CharField(max_length=180, blank=True)
+    rights_holder = models.CharField(max_length=180, blank=True)
+    rights_basis = models.CharField(max_length=24, choices=RightsBasis.choices)
+    license_name = models.CharField(max_length=120, blank=True)
+    license_url = models.URLField(max_length=500, blank=True)
+    rights_evidence = models.TextField(blank=True)
+    attribution_text = models.CharField(max_length=500, blank=True)
+    alt_text = models.CharField(max_length=240)
+    is_cover = models.BooleanField(default=False)
+    is_approved = models.BooleanField(default=False)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["business", "image_url"],
+                name="catalog_unique_business_image_url",
+            ),
+            models.UniqueConstraint(
+                fields=["business"],
+                condition=Q(is_cover=True),
+                name="catalog_one_business_cover_image",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        errors = {}
+        for field in ("image_url", "source_url", "license_url"):
+            value = getattr(self, field)
+            if value and not value.startswith("https://"):
+                errors[field] = "Image and evidence URLs must use HTTPS."
+        if not self.alt_text.strip():
+            errors["alt_text"] = "Alternative text is required."
+        if self.is_approved:
+            if not self.source_url.startswith("https://"):
+                errors["source_url"] = "An HTTPS source page is required before approval."
+            if not self.attribution_text.strip():
+                errors["attribution_text"] = "Attribution text is required before approval."
+        if self.rights_basis == self.RightsBasis.CREATIVE_COMMONS:
+            if not self.creator.strip():
+                errors["creator"] = "Creator attribution is required."
+            if not self.license_name.strip() or not self.license_url.startswith("https://"):
+                errors["license_url"] = "A named licence and HTTPS licence URL are required."
+        elif self.rights_basis == self.RightsBasis.PUBLIC_DOMAIN:
+            if not self.rights_evidence.strip():
+                errors["rights_evidence"] = "Evidence for public-domain status is required."
+        elif self.rights_basis == self.RightsBasis.WRITTEN_PERMISSION:
+            if not self.rights_holder.strip() or not self.rights_evidence.strip():
+                errors["rights_evidence"] = "Rights holder and written-permission evidence are required."
+        elif self.rights_basis == self.RightsBasis.OWNER_SUBMITTED:
+            if not self.rights_holder.strip() or not self.rights_evidence.strip():
+                errors["rights_evidence"] = "Owner confirmation and rights-holder details are required."
+        if self.is_approved and errors:
+            raise ValidationError(errors)
+        if errors:
+            raise ValidationError(errors)
+
+    def __str__(self):
+        return f"{self.business.name} image"
+
+
 class BusinessLocation(TimestampedModel):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     business = models.ForeignKey(

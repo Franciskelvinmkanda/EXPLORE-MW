@@ -1,0 +1,99 @@
+name: Build EXPLORE MW browser-test version
+on:
+  push:
+    branches: ['catalogue-audit-and-media']
+permissions:
+  contents: read
+concurrency:
+  group: explore-mw-browser-preview-atlas
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install deployment tools
+        run: npm install
+      - name: Generate Worker environment types
+        run: npm run types:worker
+      - name: Install frontend dependencies
+        run: npm install --prefix frontend
+      - name: Run frontend tests
+        run: npm test --prefix frontend
+      - name: Verify live Malawi geography sources and browser CORS
+        run: |
+          node --input-type=module <<'NODE'
+          const datasets = [
+            ["districts", "https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_2/json", 32],
+            ["regions", "https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_1/json", 3],
+            ["country", "https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_0/json", 1],
+            ["Lake Malawi", "https://bitacanalytics.r-universe.dev/mwmapdata/data/major_lakes/json", 1],
+          ];
+          for (const [name, url, expected] of datasets) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+            const allowOrigin = response.headers.get("access-control-allow-origin");
+            if (allowOrigin !== "*") throw new Error(`${name}: browser CORS is not open (header: ${allowOrigin})`);
+            const data = await response.json();
+            const features = data?.type === "FeatureCollection" ? data.features : Array.isArray(data) ? data : data?.type === "Feature" ? [data] : [];
+            if (features.length !== expected) throw new Error(`${name}: expected ${expected} GeoJSON features, received ${features.length}`);
+            if (features.some(feature => !["Polygon", "MultiPolygon"].includes(feature?.geometry?.type))) throw new Error(`${name}: invalid GeoJSON polygon geometry`);
+            console.log(`${name}: ${features.length} polygon feature(s), CORS OK`);
+          }
+          NODE
+      - name: Build frontend
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_HERO_IMAGE_URL: ${{ vars.VITE_HERO_IMAGE_URL }}
+      - name: Upload a browser-test Worker version (no production traffic change)
+        id: upload_preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler versions upload --message 'EXPLORE MW browser test for PR 3' 2>&1 | tee /tmp/wrangler-preview.log
+          preview_url="$(sed -n 's/^Version Preview URL: //p' /tmp/wrangler-preview.log | tail -n 1)"
+          test -n "$preview_url"
+          echo "preview_url=$preview_url" >> "$GITHUB_OUTPUT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Smoke-test the actual browser preview
+        env:
+          PREVIEW_URL: ${{ steps.upload_preview.outputs.preview_url }}
+        run: |
+          node --input-type=module <<'NODE'
+          const url = process.env.PREVIEW_URL;
+          if (!url) throw new Error("Cloudflare did not return a preview URL");
+          const page = await fetch(url);
+          if (!page.ok) throw new Error(`Preview returned HTTP ${page.status}`);
+          const html = await page.text();
+          if (!html.includes("EXPLORE MW")) throw new Error("Preview HTML does not contain the EXPLORE MW app shell");
+          const script = html.match(/<script[^>]+src="([^"]+)"/i)?.[1];
+          if (!script) throw new Error("Preview HTML has no application script");
+          const assetUrl = new URL(script, url);
+          const asset = await fetch(assetUrl);
+          if (!asset.ok) throw new Error(`Frontend bundle returned HTTP ${asset.status}`);
+          const bundle = await asset.text();
+          if (!bundle.includes("Discover the shape") || !bundle.includes("Northern Region")) throw new Error("Deployed bundle is missing the new Malawi atlas experience");
+          const datasets = [["districts",32],["regions",3],["country",1],["lake",1]];
+          for (const [name, expected] of datasets) {
+            const response = await fetch(new URL(`/geo/malawi/${name}`, url));
+            if (!response.ok) throw new Error(`Same-origin map proxy ${name} returned HTTP ${response.status}`);
+            const data = await response.json();
+            const features = data?.type === "FeatureCollection" ? data.features : Array.isArray(data) ? data : data?.type === "Feature" ? [data] : [];
+            if (features.length !== expected || features.some(feature => !["Polygon","MultiPolygon"].includes(feature?.geometry?.type))) throw new Error(`Same-origin map proxy ${name} returned invalid geometry`);
+            console.log(`Map proxy ${name}: ${features.length} polygon feature(s)`);
+          }
+          const catalogueResponse = await fetch(new URL("/api/v1/catalog/destinations/", url));
+          if (!catalogueResponse.ok) throw new Error(`Public destination catalogue returned HTTP ${catalogueResponse.status}`);
+          const cataloguePayload = await catalogueResponse.json();
+          const catalogue = Array.isArray(cataloguePayload) ? cataloguePayload : cataloguePayload.results || [];
+          const verifiedPins = catalogue.filter(place => place.coordinates_verified && place.latitude != null && place.longitude != null);
+          console.log(`Public catalogue: ${catalogue.length} destinations on this page; total count: ${cataloguePayload.count ?? catalogue.length}; ${verifiedPins.length} have verified coordinates for map pins`);
+          console.log(`Published destination sample: ${JSON.stringify(catalogue.slice(0,5).map(place => ({name:place.name,latitude:place.latitude,longitude:place.longitude,coordinates_verified:place.coordinates_verified}))) }`);
+          console.log(`Browser preview smoke test passed: ${url}`);
+          console.log(`Frontend bundle responded with HTTP ${asset.status} and contains the atlas implementation`);
+          NODE

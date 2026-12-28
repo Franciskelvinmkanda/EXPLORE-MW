@@ -3,6 +3,7 @@ from rest_framework import serializers
 from .models import (
     AccommodationProfile,
     Business,
+    BusinessImage,
     BusinessLocation,
     Destination,
     DestinationImage,
@@ -135,20 +136,52 @@ class BusinessLocationSerializer(serializers.ModelSerializer):
         return obj.booking_url or obj.business.booking_url
 
 
+class BusinessImageSerializer(serializers.ModelSerializer):
+    url = serializers.CharField(source="image_url", read_only=True)
+    credit = serializers.CharField(source="attribution_text", read_only=True)
+
+    class Meta:
+        model = BusinessImage
+        fields = (
+            "id", "url", "source_url", "creator", "rights_holder",
+            "rights_basis", "license_name", "license_url", "credit",
+            "alt_text", "is_cover", "sort_order",
+        )
+
+
 class BusinessSerializer(serializers.ModelSerializer):
     branches = BusinessLocationSerializer(source="locations", many=True, read_only=True)
     locations = BusinessLocationSerializer(many=True, read_only=True)
+    images = BusinessImageSerializer(many=True, read_only=True)
+    image_url = serializers.SerializerMethodField()
+    image_alt = serializers.SerializerMethodField()
 
     class Meta:
         model = Business
         fields = (
             "id", "name", "slug", "category", "description", "public_email",
             "public_phone", "website_url", "booking_url", "branches", "locations",
+            "images", "image_url", "image_alt",
         )
+
+    def _cover(self, obj):
+        images = list(obj.images.all())
+        return next((image for image in images if image.is_cover), images[0] if images else None)
+
+    def get_image_url(self, obj):
+        image = self._cover(obj)
+        return image.image_url if image else ""
+
+    def get_image_alt(self, obj):
+        image = self._cover(obj)
+        return image.alt_text if image else ""
 
 
 class ProfileLocationSerializer(serializers.ModelSerializer):
     district = DistrictSerializer(read_only=True)
+    business_images = BusinessImageSerializer(source="business.images", many=True, read_only=True)
+    business_image_url = serializers.SerializerMethodField()
+    business_image_alt = serializers.SerializerMethodField()
     business_name = serializers.CharField(source="business.name", read_only=True)
     business_slug = serializers.CharField(source="business.slug", read_only=True)
     business_category = serializers.CharField(source="business.category", read_only=True)
@@ -163,11 +196,23 @@ class ProfileLocationSerializer(serializers.ModelSerializer):
             "id", "name", "slug", "address", "latitude", "longitude",
             "public_email", "public_phone", "phone", "email", "booking_url",
             "district", "locality", "business_name", "business_slug",
-            "business_category",
+            "business_category", "business_images", "business_image_url", "business_image_alt",
         )
 
     def get_booking_url(self, obj):
         return obj.booking_url or obj.business.booking_url
+
+    def _cover(self, obj):
+        images = list(obj.business.images.all())
+        return next((image for image in images if image.is_cover), images[0] if images else None)
+
+    def get_business_image_url(self, obj):
+        image = self._cover(obj)
+        return image.image_url if image else ""
+
+    def get_business_image_alt(self, obj):
+        image = self._cover(obj)
+        return image.alt_text if image else ""
 
 
 class AccommodationProfileSerializer(serializers.ModelSerializer):

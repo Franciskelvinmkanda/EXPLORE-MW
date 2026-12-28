@@ -1,6 +1,29 @@
-import {afterEach,describe,expect,it,vi} from 'vitest'; import {MemoryRouter} from 'react-router-dom'; import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {MemoryRouter} from 'react-router-dom';
+import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+
 afterEach(cleanup);
-vi.mock('./MalawiScrollExperience',()=>({default:()=> <section aria-label="Explore Malawi through a 3D animated terrain map"><p>SCROLL TO FLY OVER MALAWI</p></section>}));
-vi.mock('./api',()=>({api:vi.fn(async(path:string)=>{if(path==='/auth/me/')throw new Error('Not signed in');return []})}));
+vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockReturnValue(null);
+vi.mock('./api',()=>({api:vi.fn(async(path:string)=>{if(path==='/auth/me/')throw new Error('Not signed in');return []}),apiAll:vi.fn(async()=>[])}));
+
 import App from './App';
-describe('EXPLORE MW discovery',()=>{it('renders brand and discovery sections',()=>{render(<MemoryRouter><App/></MemoryRouter>);expect(screen.getByRole('heading',{name:/Find your own/i})).toBeInTheDocument();expect(screen.getByRole('heading',{name:/Places to discover/i})).toBeInTheDocument();});it('filters by category',async()=>{render(<MemoryRouter><App/></MemoryRouter>);fireEvent.click(screen.getByRole('button',{name:'Culture'}));expect(await screen.findByText(/No published destinations/i)).toBeInTheDocument();});it('searches and shows a useful empty state',async()=>{render(<MemoryRouter><App/></MemoryRouter>);fireEvent.change(screen.getByRole('textbox',{name:'Search destinations'}),{target:{value:'not-a-place'}});expect(await screen.findByText(/No published destinations/i)).toBeInTheDocument();});it('renders the 3D scroll-driven Malawi map experience',()=>{render(<MemoryRouter><App/></MemoryRouter>);expect(screen.getByRole('region',{name:'Explore Malawi through a 3D animated terrain map'})).toBeInTheDocument();expect(screen.getByText('SCROLL TO FLY OVER MALAWI')).toBeInTheDocument();});});
+
+describe('EXPLORE MW map-led homepage',()=>{
+ it('starts with the full-country map story',()=>{
+  render(<MemoryRouter><App/></MemoryRouter>);
+  expect(screen.getByRole('heading',{name:/Discover the shape/i})).toBeInTheDocument();
+  expect(screen.getByRole('region',{name:'Explore Malawi on an interactive geographic map'})).toBeInTheDocument();
+ });
+ it('filters the map by category',()=>{
+  render(<MemoryRouter><App/></MemoryRouter>);
+  const culture=screen.getByRole('button',{name:'Culture'});
+  fireEvent.click(culture);
+  expect(culture).toHaveClass('active');
+ });
+ it('searches places from the map interface',()=>{
+  render(<MemoryRouter><App/></MemoryRouter>);
+  const search=screen.getByRole('textbox',{name:'Search destinations on the map'});
+  fireEvent.change(search,{target:{value:'Cape Maclear'}});
+  expect(search).toHaveValue('Cape Maclear');
+ });
+});

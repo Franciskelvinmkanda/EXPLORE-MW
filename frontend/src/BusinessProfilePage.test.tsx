@@ -19,6 +19,7 @@ describe('published business profile',()=>{
       website_url:'https://bluezebra.mw/',
       is_verified:false,
       is_premium:false,
+      images:[{id:'image-1',url:'https://images.example.com/island.jpg',alt_text:'Aerial view of the island lodge',credit:'Photographer, CC BY-SA 4.0'}],
       branches:[{
         id:'branch-1',
         business_name:'Blue Zebra Island Lodge',
@@ -35,6 +36,8 @@ describe('published business profile',()=>{
     });
     render(<MemoryRouter initialEntries={['/providers/blue-zebra-island-lodge']}><Routes><Route path="/providers/:slug" element={<BusinessProfilePage/>}/></Routes></MemoryRouter>);
     expect(await screen.findByRole('heading',{name:'Blue Zebra Island Lodge'})).toBeInTheDocument();
+    expect(screen.getByRole('img',{name:'Aerial view of the island lodge'})).toHaveAttribute('src','https://images.example.com/island.jpg');
+    expect(screen.getByText('Photographer, CC BY-SA 4.0')).toBeInTheDocument();
     expect(screen.getByRole('link',{name:/Official website/i})).toHaveAttribute('href','https://bluezebra.mw/');
     expect(screen.getByText(/Nankoma Island, Lake Malawi National Park/)).toBeInTheDocument();
     expect(screen.getByRole('link',{name:/Call/i})).toHaveAttribute('href','tel:+265 992 244 244');
