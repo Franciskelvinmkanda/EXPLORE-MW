@@ -36,7 +36,7 @@ export default {
         }
         const headers = new Headers(upstream.headers);
         headers.set('Content-Type', upstream.headers.get('Content-Type') || 'application/geo+json; charset=utf-8');
-        headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400');
+        headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000');
         headers.set('Access-Control-Allow-Origin', url.origin);
         headers.set('Cross-Origin-Resource-Policy', 'same-origin');
         headers.set('X-Content-Type-Options', 'nosniff');
