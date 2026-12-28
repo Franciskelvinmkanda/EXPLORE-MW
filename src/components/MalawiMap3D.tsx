@@ -3,13 +3,9 @@ import {
   ArrowRight,
   Building2,
   Landmark,
-  Layers,
-  LocateFixed,
   MapPin,
-  Minus,
   Mountain,
   PawPrint,
-  Plus,
   Users,
   Waves,
   X,
@@ -17,18 +13,11 @@ import {
 import {
   computeTerrainTransform,
   interpolateTerrainCamera,
-  LAKE_CHILWA_LL,
-  LAKE_CHIUTA_LL,
-  LAKE_MALAWI_LL,
-  LAKE_MALOMBE_LL,
   latLngToTerrainUV,
-  MALAWI_BORDER_LL,
   MAP_CAMERA_STAGES,
   projectTerrainUVToScreen,
-  SHIRE_RIVER_LL,
   TERRAIN_IMAGE_SIZE,
   type MapStageId,
-  type TerrainViewportTransform,
 } from '../data/malawiGeography';
 import {
   CATEGORY_META,
@@ -51,7 +40,6 @@ interface MalawiMap3DProps {
   onSelectDestination: (dest: ApiDestinationDTO | null) => void;
   onExploreDestination: (dest: ApiDestinationDTO) => void;
   onJumpToStage?: (stageId: MapStageId) => void;
-  showControls?: boolean;
 }
 
 function damp(current: number, target: number, lambda: number, dt: number): number {
@@ -91,15 +79,9 @@ export function MalawiMap3D({
   selectedDestination,
   onSelectDestination,
   onExploreDestination,
-  onJumpToStage,
-  showControls = true,
 }: MalawiMap3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const overlaySvgRef = useRef<SVGSVGElement | null>(null);
-  const borderPathRef = useRef<SVGPathElement | null>(null);
-  const lakePathRef = useRef<SVGPathElement | null>(null);
-  const shirePathRef = useRef<SVGPathElement | null>(null);
   const pinElsRef = useRef<Map<string, HTMLDivElement>>(new Map());
   const labelElsRef = useRef<Map<string, HTMLButtonElement>>(new Map());
   const leaderLineRef = useRef<SVGLineElement | null>(null);
@@ -110,8 +92,6 @@ export function MalawiMap3D({
   const hdReadyRef = useRef(false);
   const hoverCloseTimerRef = useRef<number | null>(null);
 
-  const [zoomOffset, setZoomOffset] = useState(0);
-  const [showGeoOverlay, setShowGeoOverlay] = useState(false);
   const [hoveredDestination, setHoveredDestination] = useState<ApiDestinationDTO | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
 
@@ -191,23 +171,19 @@ export function MalawiMap3D({
     onSelectDestination(null);
   };
 
-  const zoomOffsetRef = useRef(zoomOffset);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const activePreviewRef = useRef<ApiDestinationDTO | null>(activePreviewDest);
   const onSelectDestRef = useRef(onSelectDestination);
-  const showGeoOverlayRef = useRef(showGeoOverlay);
   const cardAnchorRef = useRef<{ x: number; y: number } | null>(null);
   const dirtyRef = useRef(true);
 
-  zoomOffsetRef.current = zoomOffset;
   activePreviewRef.current = activePreviewDest;
   onSelectDestRef.current = onSelectDestination;
-  showGeoOverlayRef.current = showGeoOverlay;
 
   // Mark frame dirty whenever React-controlled visual inputs change
   useEffect(() => {
     dirtyRef.current = true;
-  }, [zoomOffset, showGeoOverlay, activePreviewDest, activeCategory]);
+  }, [activePreviewDest, activeCategory]);
 
   // Measure preview card anchor OUTSIDE the RAF loop to prevent forced synchronous reflow
   useEffect(() => {
@@ -267,33 +243,7 @@ export function MalawiMap3D({
     dirtyRef.current = true;
   }, [plottedWithUV]);
 
-  // Precompute normalized UVs for the authoritative WGS84 boundary, lake, and Shire River overlays
-  const borderUVs = useMemo(
-    () => MALAWI_BORDER_LL.map(([lng, lat]) => latLngToTerrainUV(lat, lng)),
-    []
-  );
-  const lakeUVs = useMemo(
-    () => LAKE_MALAWI_LL.map(([lng, lat]) => latLngToTerrainUV(lat, lng)),
-    []
-  );
-  const malombeUVs = useMemo(
-    () => LAKE_MALOMBE_LL.map(([lng, lat]) => latLngToTerrainUV(lat, lng)),
-    []
-  );
-  const chilwaUVs = useMemo(
-    () => LAKE_CHILWA_LL.map(([lng, lat]) => latLngToTerrainUV(lat, lng)),
-    []
-  );
-  const chiutaUVs = useMemo(
-    () => LAKE_CHIUTA_LL.map(([lng, lat]) => latLngToTerrainUV(lat, lng)),
-    []
-  );
-  const shireUVs = useMemo(
-    () => SHIRE_RIVER_LL.map(([lng, lat]) => latLngToTerrainUV(lat, lng)),
-    []
-  );
-
-  // Hardware-accelerated animation loop driving terrain image + locked pins + optional WGS84 overlay
+  // Hardware-accelerated animation loop driving terrain image + locked pins
   useEffect(() => {
     const container = containerRef.current;
     const stageEl = stageRef.current;
@@ -373,23 +323,6 @@ export function MalawiMap3D({
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerCancel);
 
-    const buildPathD = (
-      uvs: { u: number; v: number }[],
-      t: TerrainViewportTransform,
-      close: boolean
-    ): string => {
-      if (!uvs.length) return '';
-      let d = '';
-      for (let i = 0; i < uvs.length; i++) {
-        const pt = projectTerrainUVToScreen(uvs[i].u, uvs[i].v, t);
-        d +=
-          i === 0
-            ? `M${pt.x.toFixed(1)},${pt.y.toFixed(1)}`
-            : ` L${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
-      }
-      return close ? `${d} Z` : d;
-    };
-
     // Dirty-tracking caches so settled frames trigger ZERO DOM writes
     let lastStageTransform = '';
     let lastLodAlpha = -1;
@@ -436,8 +369,7 @@ export function MalawiMap3D({
         targetV = targetV * 0.78 + selUV.v * 0.22;
       }
 
-      const zoomFactor = Math.pow(1.22, zoomOffsetRef.current);
-      const targetScale = Math.max(0.92, Math.min(3.4, stageTarget.scale * zoomFactor));
+      const targetScale = Math.max(0.92, Math.min(3.4, stageTarget.scale));
 
       const stillMoving =
         progressChanged ||
@@ -491,21 +423,6 @@ export function MalawiMap3D({
           hdLayerRef.current.style.opacity = lodAlpha.toFixed(3);
           lastLodAlpha = lodAlpha;
         }
-      }
-
-      // Update optional transparent WGS84 authoritative reference overlay paths
-      if (showGeoOverlayRef.current && overlaySvgRef.current) {
-        borderPathRef.current?.setAttribute('d', buildPathD(borderUVs, transform, true));
-        lakePathRef.current?.setAttribute(
-          'd',
-          [
-            buildPathD(lakeUVs, transform, true),
-            buildPathD(malombeUVs, transform, true),
-            buildPathD(chilwaUVs, transform, true),
-            buildPathD(chiutaUVs, transform, true),
-          ].join(' ')
-        );
-        shirePathRef.current?.setAttribute('d', buildPathD(shireUVs, transform, false));
       }
 
       // Project every verified pin at native resolution using identical math (zero drift, dirty-checked!)
@@ -609,15 +526,7 @@ export function MalawiMap3D({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerCancel);
     };
-  }, [borderUVs, lakeUVs, malombeUVs, chilwaUVs, chiutaUVs, shireUVs, scrollProgressRef, isFlightRef, flightCameraRef]);
-
-  const handleResetView = () => {
-    setZoomOffset(0);
-    dragOffsetRef.current = { x: 0, y: 0 };
-    dirtyRef.current = true;
-    handleDismissPreview();
-    onJumpToStage?.('overview');
-  };
+  }, [scrollProgressRef, isFlightRef, flightCameraRef]);
 
   return (
     <div
@@ -749,39 +658,6 @@ export function MalawiMap3D({
         }}
       />
 
-      {/* Optional Authoritative WGS84 Reference Boundary Overlay */}
-      {showGeoOverlay && (
-        <svg
-          ref={overlaySvgRef}
-          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
-          aria-hidden="true"
-        >
-          <path
-            ref={lakePathRef}
-            fill="rgba(0, 123, 255, 0.16)"
-            stroke="rgba(184, 218, 255, 0.8)"
-            strokeWidth="1.25"
-            strokeDasharray="4 3"
-          />
-          <path
-            ref={shirePathRef}
-            fill="none"
-            stroke="rgba(214, 234, 255, 0.88)"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            ref={borderPathRef}
-            fill="none"
-            stroke="rgba(214, 234, 255, 0.92)"
-            strokeWidth="1.75"
-            strokeDasharray="6 4"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
-
       {/* Leader line connecting active/hovered pin to right-side Destination Preview (desktop) */}
       <svg
         className="pointer-events-none absolute inset-0 z-10 h-full w-full"
@@ -897,74 +773,6 @@ export function MalawiMap3D({
           );
         })}
       </div>
-
-      {/* Right Floating Map Controls (compact on mobile so they never crowd terrain) */}
-      {showControls && (
-        <div
-          data-map-ui="true"
-          className="absolute right-2.5 top-[68px] z-30 flex flex-col gap-2 sm:right-6 sm:top-24 sm:gap-2.5"
-        >
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white/95 shadow-[0_8px_22px_rgba(6,27,53,0.28)]">
-            <button
-              type="button"
-              onClick={() => setZoomOffset((z) => Math.min(4, z + 1))}
-              aria-label="Zoom in map"
-              title="Zoom in"
-              className="flex h-10 w-10 items-center justify-center border-b border-slate-200/80 text-[#168BFF] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#168BFF] sm:h-11 sm:w-11"
-            >
-              <Plus className="h-5 w-5" strokeWidth={2.25} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setZoomOffset((z) => Math.max(-1, z - 1))}
-              aria-label="Zoom out map"
-              title="Zoom out"
-              className="flex h-10 w-10 items-center justify-center text-[#168BFF] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#168BFF] sm:h-11 sm:w-11"
-            >
-              <Minus className="h-5 w-5" strokeWidth={2.25} />
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={handleResetView}
-            aria-label="Recenter map view to full Malawi"
-            title="Recenter on Malawi"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/85 bg-white/95 text-[#168BFF] shadow-[0_8px_22px_rgba(6,27,53,0.28)] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] sm:h-11 sm:w-11"
-          >
-            <LocateFixed className="h-5 w-5" strokeWidth={2.1} />
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowGeoOverlay((prev) => !prev)}
-            aria-label="Toggle authoritative WGS84 boundary overlay"
-            aria-pressed={showGeoOverlay}
-            title={
-              showGeoOverlay
-                ? 'Hide WGS84 reference boundary overlay'
-                : 'Show WGS84 reference boundary overlay'
-            }
-            className={`hidden h-11 w-11 items-center justify-center rounded-2xl border shadow-[0_8px_22px_rgba(6,27,53,0.28)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] sm:flex ${
-              showGeoOverlay
-                ? 'border-[#168BFF] bg-[#168BFF] text-white'
-                : 'border-slate-200/85 bg-white/95 text-[#168BFF] hover:bg-[#EBF5FF]'
-            }`}
-          >
-            <Layers className="h-5 w-5" strokeWidth={2.1} />
-          </button>
-        </div>
-      )}
-
-      {/* Honest Reference Note when Authoritative WGS84 Overlay is Enabled */}
-      {showGeoOverlay && (
-        <div
-          data-map-ui="true"
-          className="anim-fade-in absolute right-16 top-24 z-30 hidden max-w-[230px] rounded-lg border border-primary-border px-3 py-2 text-[11px] leading-snug text-white shadow-xl sm:block"
-          style={{ backgroundColor: 'rgba(0, 43, 92, 0.92)' }}
-        >
-          Dashed outline shows authoritative WGS84 borders &amp; Shire River. Pins always
-          use real API coordinates.
-        </div>
-      )}
 
       {/* Consistent Destination Preview Card — Shared Across All 31 Pins (Hover on desktop, Tap on mobile) */}
       {activePreviewDest && (
