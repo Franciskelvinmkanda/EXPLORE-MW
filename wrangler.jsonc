@@ -1,0 +1,21 @@
+{
+  "name": "explore-mw-web",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-26",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/terrain/*",
+      "/geo/*"
+    ]
+  },
+  "vars": {
+    "API_ORIGIN": "https://explore-mw-api.onrender.com"
+  }
+}
