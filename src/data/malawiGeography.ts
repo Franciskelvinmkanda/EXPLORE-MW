@@ -687,12 +687,26 @@ export function computeTerrainTransform(
   let tx = centerX - focusU * renderedW + dragX;
   let ty = centerY - focusV * renderedH + dragY;
 
-  // Clamp panning gently only once zoomed past the container dimensions so panning stays bounded
-  if (zoomMultiplier > 1.15 && renderedW >= containerW) {
-    tx = Math.min(0, Math.max(containerW - renderedW, tx));
+  // Smooth C1-continuous boundary clamp based on actual overflow beyond the container.
+  // Eliminates the sudden teleport glitch that occurred when crossing zoomMultiplier = 1.15
+  // (especially noticeable transitioning Full Malawi <-> Northern Malawi on desktop & mobile).
+  const smoothStep = (edge0: number, edge1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(0.0001, edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const overflowX = renderedW - containerW;
+  const overflowY = renderedH - containerH;
+
+  if (overflowX > 0) {
+    const blendX = smoothStep(0, Math.max(1, containerW * 0.4), overflowX);
+    const clampedX = Math.min(0, Math.max(containerW - renderedW, tx));
+    tx = tx + (clampedX - tx) * blendX;
   }
-  if (zoomMultiplier > 1.15 && renderedH >= containerH) {
-    ty = Math.min(0, Math.max(containerH - renderedH, ty));
+  if (overflowY > 0) {
+    const blendY = smoothStep(0, Math.max(1, containerH * 0.4), overflowY);
+    const clampedY = Math.min(0, Math.max(containerH - renderedH, ty));
+    ty = ty + (clampedY - ty) * blendY;
   }
 
   return { baseW, baseH, scale, fitScale, tx, ty };

@@ -5,14 +5,17 @@ import {
   ChevronDown,
   ChevronUp,
   Landmark,
+  MapPin,
   Mountain,
   Mouse,
+  Navigation,
   PawPrint,
   Users,
   Waves,
 } from 'lucide-react';
 import {
   getActiveStageFromProgress,
+  interpolateTerrainCamera,
   MAP_CAMERA_STAGES,
   type MapStageId,
 } from '../data/malawiGeography';
@@ -97,31 +100,82 @@ export function MapHomeExperience({
   onNavigate,
 }: MapHomeExperienceProps) {
   const runwayRef = useRef<HTMLDivElement | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
+  const scrollProgressRef = useRef(0);
+  const isFlightRef = useRef(false);
+  const flightCameraRef = useRef<{ focusU: number; focusV: number; scale: number } | null>(null);
+  const flightRafRef = useRef<number | null>(null);
+  const runwayMetricsRef = useRef({ top: 0, maxScroll: 1 });
+  const [activeStageId, setActiveStageId] = useState<MapStageId>('overview');
+  const activeStageIdRef = useRef<MapStageId>('overview');
   const [legendOpen, setLegendOpen] = useState(false);
 
+  const cancelFlight = () => {
+    if (flightRafRef.current !== null) {
+      cancelAnimationFrame(flightRafRef.current);
+      flightRafRef.current = null;
+    }
+    isFlightRef.current = false;
+    flightCameraRef.current = null;
+  };
+
   useEffect(() => {
-    const onScroll = () => {
-      const runway = runwayRef.current;
-      if (!runway) return;
+    const runway = runwayRef.current;
+    if (!runway) return;
+
+    const measure = () => {
       const rect = runway.getBoundingClientRect();
-      const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const progressed = Math.max(0, Math.min(1, -rect.top / maxScroll));
-      setScrollProgress(progressed);
+      const top = rect.top + window.scrollY;
+      const vh = stickyRef.current?.clientHeight || window.innerHeight;
+      const maxScroll = Math.max(1, runway.offsetHeight - vh);
+      runwayMetricsRef.current = { top, maxScroll };
     };
 
+    const onScroll = () => {
+      // Ignore synthetic scroll updates emitted by an active button camera flight
+      if (isFlightRef.current) return;
+      const { top, maxScroll } = runwayMetricsRef.current;
+      const progressed = Math.max(0, Math.min(1, (window.scrollY - top) / maxScroll));
+      scrollProgressRef.current = progressed;
+      const nextStageId = getActiveStageFromProgress(progressed).id;
+      if (nextStageId !== activeStageIdRef.current) {
+        activeStageIdRef.current = nextStageId;
+        setActiveStageId(nextStageId);
+      }
+    };
+
+    // Immediately yield to manual user input so flights never fight scrolling or touch gestures
+    const onUserInterrupt = () => {
+      if (isFlightRef.current) cancelFlight();
+    };
+
+    measure();
     onScroll();
+
+    const ro = new ResizeObserver(() => {
+      measure();
+      onScroll();
+    });
+    ro.observe(runway);
+    if (stickyRef.current) ro.observe(stickyRef.current);
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('wheel', onUserInterrupt, { passive: true });
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
     return () => {
+      cancelFlight();
+      ro.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchstart', onUserInterrupt);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 
   const activeStage = useMemo(
-    () => getActiveStageFromProgress(scrollProgress),
-    [scrollProgress]
+    () => MAP_CAMERA_STAGES.find((s) => s.id === activeStageId) ?? MAP_CAMERA_STAGES[0],
+    [activeStageId]
   );
 
   const regionStats = useMemo(() => {
@@ -148,9 +202,11 @@ export function MapHomeExperience({
     };
   }, [destinations, activeStage.regionSlug, activeCategory]);
 
+  // Unified, interruptible ease-in-out cartographic camera flight between regions
   const jumpToStage = (stageId: MapStageId) => {
     const runway = runwayRef.current;
     if (!runway) return;
+
     const targetProgress =
       stageId === 'overview'
         ? 0
@@ -160,11 +216,73 @@ export function MapHomeExperience({
         ? 0.64
         : 0.96;
 
-    const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
-    window.scrollTo({
-      top: runway.offsetTop + targetProgress * maxScroll,
-      behavior: 'smooth',
-    });
+    const startProgress = scrollProgressRef.current;
+    const distance = Math.abs(targetProgress - startProgress);
+
+    // Gracefully skip redundant animation when already settled on the requested region
+    if (distance < 0.004 && !isFlightRef.current) {
+      if (activeStageIdRef.current !== stageId) {
+        activeStageIdRef.current = stageId;
+        setActiveStageId(stageId);
+      }
+      return;
+    }
+
+    // Start direct camera flight from exact current camera state (even if interrupting mid-flight!)
+    const startCam = flightCameraRef.current
+      ? { ...flightCameraRef.current }
+      : interpolateTerrainCamera(startProgress);
+    const endCam = interpolateTerrainCamera(targetProgress);
+
+    // Cancel any ongoing flight and smoothly redirect from the exact current position
+    cancelFlight();
+    isFlightRef.current = true;
+    flightCameraRef.current = { ...startCam };
+
+    // Switch regional UI directly to target so intermediate regions never flash mid-flight
+    if (activeStageIdRef.current !== stageId) {
+      activeStageIdRef.current = stageId;
+      setActiveStageId(stageId);
+    }
+
+    const durationMs = Math.max(540, Math.min(920, 480 + distance * 460));
+    const startTime = performance.now();
+    const { top, maxScroll } = runwayMetricsRef.current;
+
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (now: number) => {
+      const rawT = Math.max(0, Math.min(1, (now - startTime) / durationMs));
+      const easedT = easeInOutCubic(rawT);
+      const nextProgress = startProgress + (targetProgress - startProgress) * easedT;
+
+      flightCameraRef.current = {
+        focusU: startCam.focusU + (endCam.focusU - startCam.focusU) * easedT,
+        focusV: startCam.focusV + (endCam.focusV - startCam.focusV) * easedT,
+        scale: startCam.scale + (endCam.scale - startCam.scale) * easedT,
+      };
+      scrollProgressRef.current = nextProgress;
+      window.scrollTo({
+        top: top + nextProgress * maxScroll,
+        behavior: 'instant' as ScrollBehavior,
+      });
+
+      if (rawT < 1) {
+        flightRafRef.current = requestAnimationFrame(step);
+      } else {
+        scrollProgressRef.current = targetProgress;
+        window.scrollTo({
+          top: top + targetProgress * maxScroll,
+          behavior: 'instant' as ScrollBehavior,
+        });
+        flightRafRef.current = null;
+        isFlightRef.current = false;
+        flightCameraRef.current = null;
+      }
+    };
+
+    flightRafRef.current = requestAnimationFrame(step);
   };
 
   const isOverview = activeStage.id === 'overview';
@@ -174,10 +292,15 @@ export function MapHomeExperience({
   return (
     <div id="map-experience-runway" ref={runwayRef} className="relative h-[410vh] w-full bg-primary-deep">
       {/* Continuous full-viewport sticky 3D map canvas */}
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div
+        ref={stickyRef}
+        className="sticky top-0 h-screen supports-[height:100dvh]:h-dvh w-full overflow-hidden transform-gpu"
+      >
         <MalawiMap3D
           destinations={destinations}
-          scrollProgress={scrollProgress}
+          scrollProgressRef={scrollProgressRef}
+          isFlightRef={isFlightRef}
+          flightCameraRef={flightCameraRef}
           activeStageId={activeStage.id}
           activeCategory={activeCategory}
           selectedDestination={selectedDestination}
@@ -191,50 +314,80 @@ export function MapHomeExperience({
           className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-full max-w-xl md:block"
           style={{
             background:
-              'linear-gradient(90deg, rgba(0, 43, 92, 0.82) 0%, rgba(0, 43, 92, 0.44) 55%, rgba(0, 43, 92, 0) 100%)',
+              'linear-gradient(90deg, rgba(6, 27, 53, 0.78) 0%, rgba(6, 27, 53, 0.36) 55%, rgba(6, 27, 53, 0) 100%)',
           }}
         />
         <div
           className="pointer-events-none absolute inset-x-0 top-0 z-10 h-44 md:hidden"
           style={{
             background:
-              'linear-gradient(180deg, rgba(0, 43, 92, 0.78) 0%, rgba(0, 43, 92, 0.34) 58%, rgba(0, 43, 92, 0) 100%)',
+              'linear-gradient(180deg, rgba(6, 27, 53, 0.72) 0%, rgba(6, 27, 53, 0.28) 58%, rgba(6, 27, 53, 0) 100%)',
           }}
         />
 
         {/* Left Editorial Overlay: Seamlessly transitions from Hero -> North -> Central -> South */}
-        <div className="pointer-events-none absolute inset-x-0 top-[70px] z-20 mx-auto flex max-w-[1440px] flex-col px-3.5 sm:px-6 md:top-24 lg:px-10">
+        <div className="pointer-events-none absolute inset-x-0 top-[62px] z-20 mx-auto flex max-w-[1440px] transform-gpu flex-col px-3 sm:px-6 md:top-24 lg:px-10">
           {isOverview ? (
-            <div className="pointer-events-auto max-w-[270px] sm:max-w-md md:pt-4 lg:pt-6">
-              <p className="text-[10px] font-semibold tracking-[0.2em] text-primary-on-dark uppercase sm:text-[11px] sm:tracking-[0.22em]">
-                Discover · Explore · Experience
-              </p>
-              <h1 className="font-display mt-1 text-3xl font-extrabold leading-[0.98] tracking-tight text-white sm:mt-2.5 sm:text-6xl lg:text-[68px]">
-                Explore{' '}
-                <span className="text-primary-on-dark sm:block">Malawi</span>
-              </h1>
-              <p className="mt-1.5 hidden max-w-sm text-sm leading-relaxed text-white sm:mt-4 sm:block sm:text-base">
-                From the shores of Lake Malawi to majestic mountains, discover the beauty of
-                Malawi through an interactive geographical journey.
-              </p>
+            <div key="overview" className="anim-stage-in pointer-events-auto max-w-[calc(100%-54px)] sm:max-w-md md:pt-1">
+              {/* Frameless floating title — zero shaded box hiding the map */}
+              <div className="inline-block max-w-full">
+                <p className="text-[8.5px] font-semibold tracking-[0.18em] text-white uppercase drop-shadow-[0_1px_6px_rgba(3,14,30,0.95)] sm:text-[10.5px] sm:tracking-[0.22em]">
+                  Discover • Explore • Experience
+                </p>
+                <h1 className="font-display mt-0.5 text-[26px] font-extrabold leading-[1.04] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(3,14,30,0.92)] sm:mt-1 sm:text-4xl lg:text-[48px]">
+                  Explore <span className="text-[#3BA0FF]">Malawi</span>
+                </h1>
+              </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
+              {/* Primary exploration pill row */}
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:mt-4 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => jumpToStage('north')}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-primary shadow-lg transition-colors hover:bg-primary-soft sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[#168BFF] shadow-[0_6px_18px_rgba(0,0,0,0.28)] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
                 >
-                  Start Exploring
-                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  <Navigation className="h-3 w-3 shrink-0 fill-[#168BFF]/15 sm:h-4 sm:w-4" aria-hidden="true" />
+                  <span>Start Exploring</span>
+                  <ArrowRight className="h-3 w-3 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('destinations')}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/30 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/12 sm:gap-1.5 sm:px-4 sm:py-2.5 sm:text-sm"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#4D78A6]/55 bg-[#082B50]/90 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-[0_6px_18px_rgba(0,0,0,0.24)] backdrop-blur-sm transition-colors hover:border-[#168BFF]/75 hover:bg-[#082B50] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
                 >
-                  All Destinations
+                  <MapPin className="h-3 w-3 shrink-0 text-white/90 sm:h-4 sm:w-4" aria-hidden="true" />
+                  <span>All Destinations</span>
+                  <ChevronDown className="h-3 w-3 shrink-0 text-slate-300 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                 </button>
               </div>
+
+              {/* Regional filter pill row (mobile & desktop) */}
+              <nav
+                aria-label="Regional map navigation"
+                className="pointer-events-auto mt-2 flex flex-wrap items-center gap-1.5 sm:mt-2.5 sm:gap-2"
+              >
+                {MAP_CAMERA_STAGES.filter((s) => s.id !== 'overview').map((stage) => {
+                  const shortLabel =
+                    stage.id === 'north' ? 'North' : stage.id === 'central' ? 'Central' : 'South';
+                  const isActive = activeStage.id === stage.id;
+                  return (
+                    <button
+                      key={stage.id}
+                      type="button"
+                      onClick={() => jumpToStage(stage.id)}
+                      aria-pressed={isActive}
+                      className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs ${
+                        isActive
+                          ? 'border-[#5AB0FF] bg-[#168BFF] text-white shadow-[0_0_0_3px_rgba(22,139,255,0.28)]'
+                          : 'border-[#4D78A6]/55 bg-[#061B35]/85 text-white/95 hover:border-[#168BFF]/75 hover:bg-[#082B50]'
+                      }`}
+                    >
+                      <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      <span>{shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
           ) : (
             activeRegionCopy && (() => {
@@ -247,31 +400,19 @@ export function MapHomeExperience({
 
               return (
                 <>
-                  {/* Dedicated Compact Mobile Regional Journey Bar (< md or short landscape phone) — never covers the 3D map */}
+                  {/* Dedicated Compact Mobile Regional Journey Bar (< md or short landscape phone) — lightweight, never shades or hides the map */}
                   <div
-                    className="pointer-events-auto w-full rounded-xl border border-white/18 px-3 py-2 text-white shadow-xl md:hidden [@media(max-height:500px)]:block"
-                    style={{ backgroundColor: 'rgba(0, 43, 92, 0.9)' }}
+                    key={`mobile-${activeStage.id}`}
+                    className="anim-stage-in pointer-events-auto w-full max-w-[calc(100%-52px)] rounded-full border border-white/20 bg-[#061B35]/58 px-2.5 py-1.5 text-white shadow-md backdrop-blur-sm md:hidden [@media(max-height:500px)]:block"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      {/* Compact 3-stage connected indicator */}
+                      {/* Compact region pills */}
                       <div
                         aria-label="Regional journey progress"
-                        className="relative flex flex-1 items-center justify-between pr-2"
+                        className="flex min-w-0 flex-1 items-center gap-1"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-2 right-4 top-1/2 h-[2px] -translate-y-1/2 bg-white/25"
-                        />
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-2 top-1/2 h-[2px] -translate-y-1/2 bg-primary transition-all duration-300"
-                          style={{
-                            width: `calc(${fillPercent}% - ${fillPercent > 0 ? 16 : 0}px)`,
-                          }}
-                        />
                         {regionStages.map((stage, idx) => {
                           const isActive = idx === activeIdx;
-                          const isComplete = idx < activeIdx;
                           const shortName =
                             stage.id === 'north'
                               ? 'North'
@@ -284,22 +425,13 @@ export function MapHomeExperience({
                               type="button"
                               onClick={() => jumpToStage(stage.id)}
                               aria-current={isActive ? 'step' : undefined}
-                              className="relative z-10 inline-flex items-center gap-1 rounded-full bg-primary-deep/90 px-1.5 py-0.5 text-[10px] font-semibold focus-visible:outline-none"
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold transition-colors focus-visible:outline-none ${
+                                isActive
+                                  ? 'bg-[#168BFF] text-white'
+                                  : 'text-white/80 hover:bg-white/15 hover:text-white'
+                              }`}
                             >
-                              <span
-                                className={`flex h-4 w-4 items-center justify-center rounded-full border text-[9px] font-bold transition-colors ${
-                                  isActive
-                                    ? 'border-white bg-primary text-white shadow-[0_0_0_2px_rgba(0,123,255,0.4)]'
-                                    : isComplete
-                                    ? 'border-primary-on-dark bg-primary text-white'
-                                    : 'border-white/40 bg-primary-deep text-white/65'
-                                }`}
-                              >
-                                {idx + 1}
-                              </span>
-                              <span className={isActive ? 'text-white' : 'text-white/65'}>
-                                {shortName}
-                              </span>
+                              {shortName}
                             </button>
                           );
                         })}
@@ -320,32 +452,22 @@ export function MapHomeExperience({
                       >
                         {activeStage.id === 'south' ? 'Top ↑' : 'Next ↓'}
                       </button>
-                    </div>
-
-                    <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-white/12 pt-1.5">
-                      <div className="min-w-0">
-                        <h2 className="truncate font-display text-sm font-bold leading-tight text-white">
-                          {activeRegionCopy.title}
-                        </h2>
-                        <p className="truncate text-[11px] text-primary-on-dark">
-                          {activeRegionCopy.subtitle}
-                        </p>
-                      </div>
                       <button
                         type="button"
                         onClick={() => onNavigate('destinations')}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold text-white"
+                        aria-label={`Open ${activeRegionCopy.title} directory`}
+                        className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#168BFF]"
                       >
-                        Directory
-                        <ArrowRight className="h-3 w-3" />
+                        List
                       </button>
                     </div>
                   </div>
 
                   {/* Preserved Desktop Regional Card (md+ and tall enough height) */}
                   <div
-                    className="pointer-events-auto hidden max-w-sm rounded-2xl border border-white/15 p-5 text-white shadow-2xl md:block [@media(max-height:500px)]:hidden"
-                    style={{ backgroundColor: 'rgba(0, 43, 92, 0.88)' }}
+                    key={`desktop-${activeStage.id}`}
+                    className="anim-stage-in pointer-events-auto hidden max-w-sm rounded-2xl border border-[#168BFF]/25 p-5 text-white shadow-2xl backdrop-blur-md md:block [@media(max-height:500px)]:hidden"
+                    style={{ backgroundColor: 'rgba(6, 27, 53, 0.88)' }}
                   >
                     {/* Integrated 3-Stage Regional Journey Progress Indicator */}
                     <div aria-label="Regional journey progress" className="mb-4">
@@ -358,9 +480,9 @@ export function MapHomeExperience({
                         {/* Animated progress line */}
                         <span
                           aria-hidden="true"
-                          className="absolute left-3 top-1/2 h-[2px] -translate-y-1/2 bg-primary transition-all duration-300"
+                          className="absolute inset-x-3 top-1/2 h-[2px] -translate-y-1/2 origin-left bg-primary transition-transform duration-300"
                           style={{
-                            width: `calc(${fillPercent}% - ${fillPercent > 0 ? 12 : 0}px)`,
+                            transform: `scaleX(${fillPercent / 100})`,
                           }}
                         />
                         {regionStages.map((stage, idx) => {
@@ -483,84 +605,11 @@ export function MapHomeExperience({
             })()
           )}
 
-          {/* Compact Connected Mobile Regional Progress Strip (shown in Overview before card opens) */}
-          {isOverview && (
-            <nav
-              aria-label="Mobile regional navigation"
-              className="pointer-events-auto mt-2.5 flex items-center gap-1.5 md:hidden"
-            >
-              {MAP_CAMERA_STAGES.filter((s) => s.id !== 'overview').map((stage, idx, arr) => {
-                const shortLabel =
-                  stage.id === 'north' ? 'North' : stage.id === 'central' ? 'Central' : 'South';
-                return (
-                  <div key={stage.id} className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => jumpToStage(stage.id)}
-                      className="flex items-center gap-1.5 rounded-full border border-white/25 bg-primary-deep/80 px-2.5 py-1 text-[11px] font-semibold text-white/90 transition-colors hover:bg-primary"
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-white/70" aria-hidden="true" />
-                      {shortLabel}
-                    </button>
-                    {idx < arr.length - 1 && (
-                      <span aria-hidden="true" className="h-[1.5px] w-2 bg-white/30" />
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
-          )}
-
-          {/* Vertical Region Progress Rail (Desktop — Connected 3-Stage Storytelling Rail) */}
-          <nav
-            aria-label="Regional scroll progress"
-            className="pointer-events-auto mt-6 hidden flex-col md:flex"
-          >
-            {isOverview &&
-              MAP_CAMERA_STAGES.filter((s) => s.id !== 'overview').map((stage, i, arr) => {
-                const isCurrent = activeStage.id === stage.id;
-                return (
-                  <div key={stage.id} className="relative flex items-start gap-3">
-                    {i < arr.length - 1 && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-[9px] top-6 h-6 w-[1.5px] bg-white/30"
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => jumpToStage(stage.id)}
-                      className="group flex h-9 items-center gap-3 text-left focus-visible:outline-none"
-                    >
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                          isCurrent
-                            ? 'border-white bg-primary shadow-[0_0_0_4px_rgba(0,123,255,0.4)]'
-                            : 'border-white/55 bg-primary-deep/70 group-hover:border-white group-hover:bg-primary'
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isCurrent ? 'bg-white' : 'bg-white/65'
-                          }`}
-                        />
-                      </span>
-                      <span
-                        className={`text-xs font-semibold transition-colors ${
-                          isCurrent ? 'text-white' : 'text-white/80 group-hover:text-white'
-                        }`}
-                      >
-                        {stage.label}
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
-          </nav>
+          {/* Spacer keeping overview layout clean without duplicate region rails */}
         </div>
 
         {/* Bottom Interactive Category Strip & Compact Category Pin Legend */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto max-w-[1440px] px-3 pb-3 sm:px-6 sm:pb-4 lg:px-10">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto max-w-[1440px] transform-gpu px-3 pb-3 sm:px-6 sm:pb-4 lg:px-10">
           {/* Desktop Scroll Hint + Inline Category Pin Legend */}
           <div className="mb-2 flex items-end justify-between gap-3">
             {/* Mobile Collapsible Legend Trigger */}
@@ -569,7 +618,7 @@ export function MapHomeExperience({
                 <div
                   role="region"
                   aria-label="Map pin category legend"
-                  className="mb-1.5 w-44 rounded-xl border border-slate-200 bg-white/95 p-2.5 shadow-xl"
+                  className="anim-panel-up mb-1.5 w-44 rounded-xl border border-slate-200 bg-white/95 p-2.5 shadow-xl"
                 >
                   <p className="mb-1.5 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                     Pin legend
@@ -605,22 +654,22 @@ export function MapHomeExperience({
                 type="button"
                 onClick={() => setLegendOpen((open) => !open)}
                 aria-expanded={legendOpen}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-primary shadow-md"
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/85 bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#168BFF] shadow-[0_6px_18px_rgba(6,27,53,0.28)] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF]"
               >
                 <span className="flex items-center -space-x-1" aria-hidden="true">
                   {CATEGORY_ORDER.slice(0, 3).map((cat) => (
                     <span
                       key={cat}
-                      className="h-2 w-2 rounded-full border border-white"
+                      className="h-2.5 w-2.5 rounded-full border border-white"
                       style={{ backgroundColor: CATEGORY_META[cat].pinColor }}
                     />
                   ))}
                 </span>
                 <span>Legend</span>
                 {legendOpen ? (
-                  <ChevronDown className="h-3 w-3" />
+                  <ChevronUp className="h-3.5 w-3.5" />
                 ) : (
-                  <ChevronUp className="h-3 w-3" />
+                  <ChevronDown className="h-3.5 w-3.5" />
                 )}
               </button>
             </div>
@@ -651,10 +700,10 @@ export function MapHomeExperience({
                     type="button"
                     onClick={() => onChangeCategory(isSelected ? 'all' : cat)}
                     aria-pressed={isSelected}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] ${
                       isSelected
-                        ? 'bg-primary text-white'
-                        : 'text-slate-700 hover:bg-primary-soft hover:text-primary'
+                        ? 'bg-[#168BFF] text-white'
+                        : 'text-slate-700 hover:bg-[#EBF5FF] hover:text-[#168BFF]'
                     }`}
                   >
                     <span
@@ -682,8 +731,8 @@ export function MapHomeExperience({
                   onClick={() => onChangeCategory(isSelected ? 'all' : cat)}
                   className={`group relative h-14 min-w-[116px] flex-1 overflow-hidden rounded-xl border text-left transition-transform duration-200 hover:-translate-y-0.5 sm:h-24 sm:min-w-[148px] ${
                     isSelected
-                      ? 'border-white ring-2 ring-primary'
-                      : 'border-white/25 hover:border-white/60'
+                      ? 'border-white ring-2 ring-[#168BFF]'
+                      : 'border-[#4D78A6]/45 hover:border-[#168BFF]/70'
                   }`}
                 >
                   <img
@@ -697,7 +746,7 @@ export function MapHomeExperience({
                     style={{
                       background: isSelected
                         ? `linear-gradient(to top, ${meta.accentHex}E6 0%, rgba(0,0,0,0.2) 100%)`
-                        : 'linear-gradient(to top, rgba(0, 43, 92, 0.88) 0%, rgba(0, 43, 92, 0.18) 100%)',
+                        : 'linear-gradient(to top, rgba(6, 27, 53, 0.9) 0%, rgba(6, 27, 53, 0.16) 100%)',
                     }}
                   />
                   <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-2.5 pb-1.5 text-white sm:px-3 sm:pb-2.5">

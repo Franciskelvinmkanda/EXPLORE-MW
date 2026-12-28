@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   ArrowRight,
   Building2,
-  Compass,
   Landmark,
   Layers,
+  LocateFixed,
   MapPin,
   Minus,
   Mountain,
@@ -36,9 +36,15 @@ import {
   type DestinationCategory,
 } from '../services/destinationsApi';
 
+// Fixed native HD stage size (exact 2x TERRAIN_IMAGE_SIZE) so RAF moves strictly via GPU transform with zero layout thrash
+const MASTER_STAGE_W = TERRAIN_IMAGE_SIZE.width * 2;
+const MASTER_STAGE_H = TERRAIN_IMAGE_SIZE.height * 2;
+
 interface MalawiMap3DProps {
   destinations: ApiDestinationDTO[];
-  scrollProgress: number; // 0 (full Malawi) -> 1 (Southern Region)
+  scrollProgressRef: RefObject<number>; // 0 (full Malawi) -> 1 (Southern Region), read in RAF without React re-renders
+  isFlightRef?: RefObject<boolean>; // true while MapHomeExperience executes a unified ease-in-out button flight
+  flightCameraRef?: RefObject<{ focusU: number; focusV: number; scale: number } | null>;
   activeStageId: MapStageId;
   activeCategory: DestinationCategory | 'all';
   selectedDestination: ApiDestinationDTO | null;
@@ -77,7 +83,9 @@ function CategoryGlyph({
 
 export function MalawiMap3D({
   destinations,
-  scrollProgress,
+  scrollProgressRef,
+  isFlightRef,
+  flightCameraRef,
   activeStageId,
   activeCategory,
   selectedDestination,
@@ -98,6 +106,8 @@ export function MalawiMap3D({
   const leaderDotRef = useRef<SVGCircleElement | null>(null);
   const previewCardRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
+  const hdLayerRef = useRef<HTMLDivElement | null>(null);
+  const hdReadyRef = useRef(false);
   const hoverCloseTimerRef = useRef<number | null>(null);
 
   const [zoomOffset, setZoomOffset] = useState(0);
@@ -112,7 +122,27 @@ export function MalawiMap3D({
     if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
       setImageLoaded(true);
     }
+
+    // Pre-decode all 3 regional HD tiles off the hot path so zooming into North/Central/South never flashes
+    let cancelled = false;
+    const hdImages = hdLayerRef.current?.querySelectorAll('img');
+    if (hdImages && hdImages.length > 0) {
+      Promise.all(
+        Array.from(hdImages).map((el) =>
+          typeof el.decode === 'function' ? el.decode().catch(() => {}) : Promise.resolve()
+        )
+      ).then(() => {
+        if (!cancelled) {
+          hdReadyRef.current = true;
+          dirtyRef.current = true;
+        }
+      });
+    } else {
+      hdReadyRef.current = true;
+    }
+
     return () => {
+      cancelled = true;
       if (hoverCloseTimerRef.current !== null) {
         window.clearTimeout(hoverCloseTimerRef.current);
       }
@@ -161,18 +191,54 @@ export function MalawiMap3D({
     onSelectDestination(null);
   };
 
-  const scrollProgressRef = useRef(scrollProgress);
   const zoomOffsetRef = useRef(zoomOffset);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const activePreviewRef = useRef<ApiDestinationDTO | null>(activePreviewDest);
   const onSelectDestRef = useRef(onSelectDestination);
   const showGeoOverlayRef = useRef(showGeoOverlay);
+  const cardAnchorRef = useRef<{ x: number; y: number } | null>(null);
+  const dirtyRef = useRef(true);
 
-  scrollProgressRef.current = scrollProgress;
   zoomOffsetRef.current = zoomOffset;
   activePreviewRef.current = activePreviewDest;
   onSelectDestRef.current = onSelectDestination;
   showGeoOverlayRef.current = showGeoOverlay;
+
+  // Mark frame dirty whenever React-controlled visual inputs change
+  useEffect(() => {
+    dirtyRef.current = true;
+  }, [zoomOffset, showGeoOverlay, activePreviewDest, activeCategory]);
+
+  // Measure preview card anchor OUTSIDE the RAF loop to prevent forced synchronous reflow
+  useEffect(() => {
+    const updateAnchor = () => {
+      const card = previewCardRef.current;
+      const container = containerRef.current;
+      if (card && container) {
+        const rect = card.getBoundingClientRect();
+        const cRect = container.getBoundingClientRect();
+        cardAnchorRef.current = {
+          x: rect.left - cRect.left,
+          y: rect.top - cRect.top + 88,
+        };
+      } else {
+        cardAnchorRef.current = null;
+      }
+      dirtyRef.current = true;
+    };
+
+    const id = requestAnimationFrame(updateAnchor);
+    const card = previewCardRef.current;
+    if (!card) {
+      return () => cancelAnimationFrame(id);
+    }
+    const ro = new ResizeObserver(updateAnchor);
+    ro.observe(card);
+    return () => {
+      cancelAnimationFrame(id);
+      ro.disconnect();
+    };
+  }, [activePreviewDest]);
 
   // Strictly verified coordinates only — 13 unverified records stay unpinned.
   const plottedDestinations = useMemo(() => {
@@ -196,6 +262,10 @@ export function MalawiMap3D({
 
   const plottedRef = useRef(plottedWithUV);
   plottedRef.current = plottedWithUV;
+
+  useEffect(() => {
+    dirtyRef.current = true;
+  }, [plottedWithUV]);
 
   // Precompute normalized UVs for the authoritative WGS84 boundary, lake, and Shire River overlays
   const borderUVs = useMemo(
@@ -237,11 +307,21 @@ export function MalawiMap3D({
         cw = entry.contentRect.width || window.innerWidth;
         ch = entry.contentRect.height || window.innerHeight;
       }
+      const card = previewCardRef.current;
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const cRect = container.getBoundingClientRect();
+        cardAnchorRef.current = {
+          x: rect.left - cRect.left,
+          y: rect.top - cRect.top + 88,
+        };
+      }
+      dirtyRef.current = true;
     });
     ro.observe(container);
 
     // Damped camera state initialized directly at starting scroll stage (zero initial jump)
-    const initCam = interpolateTerrainCamera(scrollProgressRef.current);
+    const initCam = interpolateTerrainCamera(scrollProgressRef.current ?? 0);
     const cam = {
       focusU: initCam.focusU,
       focusV: initCam.focusV,
@@ -272,6 +352,7 @@ export function MalawiMap3D({
       lastY = e.clientY;
       dragOffsetRef.current.x = Math.max(-420, Math.min(420, dragOffsetRef.current.x + dx));
       dragOffsetRef.current.y = Math.max(-320, Math.min(320, dragOffsetRef.current.y + dy));
+      dirtyRef.current = true;
     };
     const onPointerUp = (e: PointerEvent) => {
       if (isDragging && movedDistance < 6) {
@@ -283,10 +364,14 @@ export function MalawiMap3D({
       }
       isDragging = false;
     };
+    const onPointerCancel = () => {
+      isDragging = false;
+    };
 
     container.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
 
     const buildPathD = (
       uvs: { u: number; v: number }[],
@@ -305,16 +390,32 @@ export function MalawiMap3D({
       return close ? `${d} Z` : d;
     };
 
+    // Dirty-tracking caches so settled frames trigger ZERO DOM writes
+    let lastStageTransform = '';
+    let lastLodAlpha = -1;
+    let lastLeaderVisible = false;
+    let lastLeaderCoords = '';
+    let lastProgressSeen = -1;
+    const pinCache = new Map<
+      string,
+      { visible: boolean; x: number; y: number; align: 'l' | 'r' | 'c' }
+    >();
+
     let rafId = 0;
     let lastTime = performance.now();
 
     const tick = () => {
       const now = performance.now();
-      const dt = Math.min(0.08, Math.max(0.001, (now - lastTime) / 1000));
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
+      const currentProgress = scrollProgressRef.current ?? 0;
+      const progressChanged = Math.abs(currentProgress - lastProgressSeen) > 1e-5;
+      lastProgressSeen = currentProgress;
+
       const isDesktop = cw >= 768;
-      const stageTarget = interpolateTerrainCamera(scrollProgressRef.current);
+      const directCam = isFlightRef?.current ? flightCameraRef?.current : null;
+      const stageTarget = directCam ?? interpolateTerrainCamera(currentProgress);
 
       let targetU = stageTarget.focusU;
       let targetV = stageTarget.focusV;
@@ -338,11 +439,30 @@ export function MalawiMap3D({
       const zoomFactor = Math.pow(1.22, zoomOffsetRef.current);
       const targetScale = Math.max(0.92, Math.min(3.4, stageTarget.scale * zoomFactor));
 
-      cam.focusU = damp(cam.focusU, targetU, 6.2, dt);
-      cam.focusV = damp(cam.focusV, targetV, 6.2, dt);
-      cam.scale = damp(cam.scale, targetScale, 6.2, dt);
-      cam.dragX = damp(cam.dragX, dragOffsetRef.current.x, 12, dt);
-      cam.dragY = damp(cam.dragY, dragOffsetRef.current.y, 12, dt);
+      const stillMoving =
+        progressChanged ||
+        dirtyRef.current ||
+        isDragging ||
+        Math.abs(targetU - cam.focusU) > 0.00015 ||
+        Math.abs(targetV - cam.focusV) > 0.00015 ||
+        Math.abs(targetScale - cam.scale) > 0.0004 ||
+        Math.abs(dragOffsetRef.current.x - cam.dragX) > 0.08 ||
+        Math.abs(dragOffsetRef.current.y - cam.dragY) > 0.08;
+
+      if (!stillMoving) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      dirtyRef.current = false;
+
+      // Track the unified ease-in-out button flight tightly; gently damp manual scroll/wheel
+      const camLambda = isFlightRef?.current ? 22 : 8.5;
+      cam.focusU = damp(cam.focusU, targetU, camLambda, dt);
+      cam.focusV = damp(cam.focusV, targetV, camLambda, dt);
+      cam.scale = damp(cam.scale, targetScale, camLambda, dt);
+      cam.dragX = damp(cam.dragX, dragOffsetRef.current.x, 14, dt);
+      cam.dragY = damp(cam.dragY, dragOffsetRef.current.y, 14, dt);
 
       const transform = computeTerrainTransform(
         cw,
@@ -355,12 +475,23 @@ export function MalawiMap3D({
         isDesktop
       );
 
-      // Directly size stage at exact rendered dimensions with 1:1 translate3d — zero CSS scale() bitmap blur!
+      // Pure GPU-composited translate3d + uniform scale on fixed 2752x1536 native HD stage (zero layout thrash!)
       const renderedW = transform.baseW * transform.scale;
-      const renderedH = transform.baseH * transform.scale;
-      stageEl.style.width = `${renderedW.toFixed(1)}px`;
-      stageEl.style.height = `${renderedH.toFixed(1)}px`;
-      stageEl.style.transform = `translate3d(${transform.tx.toFixed(1)}px, ${transform.ty.toFixed(1)}px, 0)`;
+      const gpuScale = renderedW / MASTER_STAGE_W;
+      const nextStageTransform = `translate3d(${transform.tx.toFixed(2)}px, ${transform.ty.toFixed(2)}px, 0) scale(${gpuScale.toFixed(5)})`;
+      if (nextStageTransform !== lastStageTransform) {
+        stageEl.style.transform = nextStageTransform;
+        lastStageTransform = nextStageTransform;
+      }
+
+      // Crossfade native 1200x896 regional HD detail tiles ONLY after all tiles are pre-decoded (zero flicker!)
+      if (hdLayerRef.current && hdReadyRef.current) {
+        const lodAlpha = Math.max(0, Math.min(1, (cam.scale - 1.12) / 0.42));
+        if (Math.abs(lodAlpha - lastLodAlpha) > 0.004) {
+          hdLayerRef.current.style.opacity = lodAlpha.toFixed(3);
+          lastLodAlpha = lodAlpha;
+        }
+      }
 
       // Update optional transparent WGS84 authoritative reference overlay paths
       if (showGeoOverlayRef.current && overlaySvgRef.current) {
@@ -377,7 +508,7 @@ export function MalawiMap3D({
         shirePathRef.current?.setAttribute('d', buildPathD(shireUVs, transform, false));
       }
 
-      // Project every verified pin at native resolution using identical math (zero drift!)
+      // Project every verified pin at native resolution using identical math (zero drift, dirty-checked!)
       let activeSX = 0;
       let activeSY = 0;
       let hasActive = false;
@@ -388,24 +519,38 @@ export function MalawiMap3D({
 
         const { x: sx, y: sy } = projectTerrainUVToScreen(uv.u, uv.v, transform);
         const insideView = sx > -48 && sx < cw + 48 && sy > -48 && sy < ch + 48;
+        const rx = Math.round(sx * 10) / 10;
+        const ry = Math.round(sy * 10) / 10;
+        const prev = pinCache.get(dest.id);
+
         if (!insideView) {
-          el.style.opacity = '0';
-          el.style.pointerEvents = 'none';
+          if (!prev || prev.visible) {
+            el.style.visibility = 'hidden';
+            el.style.opacity = '0';
+            el.style.pointerEvents = 'none';
+            pinCache.set(dest.id, { visible: false, x: rx, y: ry, align: 'c' });
+          }
           continue;
         }
 
-        el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
-        el.style.opacity = '1';
-        el.style.pointerEvents = 'auto';
+        if (!prev || !prev.visible || Math.abs(rx - prev.x) > 0.05 || Math.abs(ry - prev.y) > 0.05) {
+          el.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -100%)`;
+          if (!prev || !prev.visible) {
+            el.style.visibility = 'visible';
+            el.style.opacity = '1';
+            el.style.pointerEvents = 'auto';
+          }
+        }
 
-        // Flip active floating destination label horizontally if too close to viewport edges
+        // Flip active floating destination label horizontally only when alignment band changes
+        const align: 'l' | 'r' | 'c' = sx < 140 ? 'l' : sx > cw - 190 ? 'r' : 'c';
         const labelEl = labelElsRef.current.get(dest.id);
-        if (labelEl) {
-          if (sx < 140) {
+        if (labelEl && (!prev || prev.align !== align)) {
+          if (align === 'l') {
             labelEl.style.left = '0px';
             labelEl.style.right = 'auto';
             labelEl.style.transform = 'translateX(0)';
-          } else if (sx > cw - 190) {
+          } else if (align === 'r') {
             labelEl.style.right = '0px';
             labelEl.style.left = 'auto';
             labelEl.style.transform = 'translateX(0)';
@@ -416,33 +561,39 @@ export function MalawiMap3D({
           }
         }
 
+        pinCache.set(dest.id, { visible: true, x: rx, y: ry, align });
+
         if (activeDest && activeDest.id === dest.id) {
-          activeSX = sx;
-          activeSY = sy - 16;
+          activeSX = rx;
+          activeSY = ry - 16;
           hasActive = true;
         }
       }
 
-      // Update crisp leader line connecting hovered/selected pin to right-side preview card (desktop)
+      // Update crisp leader line using cached card anchor (zero forced reflow inside RAF!)
       const line = leaderLineRef.current;
       const dot = leaderDotRef.current;
-      const card = previewCardRef.current;
-      if (line && dot && card && hasActive && cw >= 768) {
-        const rect = card.getBoundingClientRect();
-        const cRect = container.getBoundingClientRect();
-        const anchorX = rect.left - cRect.left;
-        const anchorY = rect.top - cRect.top + 88;
-        line.setAttribute('x1', activeSX.toFixed(1));
-        line.setAttribute('y1', activeSY.toFixed(1));
-        line.setAttribute('x2', anchorX.toFixed(1));
-        line.setAttribute('y2', anchorY.toFixed(1));
-        line.style.opacity = '0.9';
-        dot.setAttribute('cx', activeSX.toFixed(1));
-        dot.setAttribute('cy', activeSY.toFixed(1));
-        dot.style.opacity = '1';
-      } else if (line && dot) {
+      const anchor = cardAnchorRef.current;
+      if (line && dot && anchor && hasActive && cw >= 768) {
+        const coordsKey = `${activeSX.toFixed(1)},${activeSY.toFixed(1)},${anchor.x.toFixed(1)},${anchor.y.toFixed(1)}`;
+        if (coordsKey !== lastLeaderCoords) {
+          line.setAttribute('x1', activeSX.toFixed(1));
+          line.setAttribute('y1', activeSY.toFixed(1));
+          line.setAttribute('x2', anchor.x.toFixed(1));
+          line.setAttribute('y2', anchor.y.toFixed(1));
+          dot.setAttribute('cx', activeSX.toFixed(1));
+          dot.setAttribute('cy', activeSY.toFixed(1));
+          lastLeaderCoords = coordsKey;
+        }
+        if (!lastLeaderVisible) {
+          line.style.opacity = '0.9';
+          dot.style.opacity = '1';
+          lastLeaderVisible = true;
+        }
+      } else if (line && dot && lastLeaderVisible) {
         line.style.opacity = '0';
         dot.style.opacity = '0';
+        lastLeaderVisible = false;
       }
 
       rafId = requestAnimationFrame(tick);
@@ -456,12 +607,14 @@ export function MalawiMap3D({
       container.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
     };
-  }, [borderUVs, lakeUVs, malombeUVs, chilwaUVs, chiutaUVs, shireUVs]);
+  }, [borderUVs, lakeUVs, malombeUVs, chilwaUVs, chiutaUVs, shireUVs, scrollProgressRef, isFlightRef, flightCameraRef]);
 
   const handleResetView = () => {
     setZoomOffset(0);
     dragOffsetRef.current = { x: 0, y: 0 };
+    dirtyRef.current = true;
     handleDismissPreview();
     onJumpToStage?.('overview');
   };
@@ -469,25 +622,29 @@ export function MalawiMap3D({
   return (
     <div
       ref={containerRef}
-      className="relative h-full w-full overflow-hidden bg-primary-deep select-none cursor-grab active:cursor-grabbing"
+      className="relative h-full w-full touch-pan-y overflow-hidden bg-primary-deep select-none cursor-grab active:cursor-grabbing"
     >
-      {/* Photorealistic HD 3D Malawi Terrain Image Layer (1:1 Native Size, Zero CSS scale() Blur) */}
+      {/* Photorealistic HD 3D Malawi Terrain Image Layer (fixed 2752x1536 GPU backing store, pure translate3d + scale) */}
       <div
         ref={stageRef}
         className="pointer-events-none absolute left-0 top-0"
         style={{
-          width: `${TERRAIN_IMAGE_SIZE.width}px`,
-          height: `${TERRAIN_IMAGE_SIZE.height}px`,
+          width: `${MASTER_STAGE_W}px`,
+          height: `${MASTER_STAGE_H}px`,
+          transformOrigin: '0 0',
+          willChange: 'transform',
+          backfaceVisibility: 'hidden',
+          contain: 'layout style size paint',
         }}
       >
         <picture className="block h-full w-full">
-          <source srcSet="/assets/map/malawi-terrain-1376.webp" type="image/webp" />
+          <source srcSet="/assets/map/malawi-terrain-2752.webp" type="image/webp" />
           <img
             ref={imgRef}
-            src="/assets/map/malawi-terrain-1376.jpg"
+            src="/assets/map/malawi-terrain-2752.jpg"
             alt="Photorealistic 3D geographical relief terrain of Malawi and Lake Malawi"
-            width={TERRAIN_IMAGE_SIZE.width}
-            height={TERRAIN_IMAGE_SIZE.height}
+            width={2752}
+            height={1536}
             decoding="sync"
             fetchPriority="high"
             draggable={false}
@@ -498,6 +655,89 @@ export function MalawiMap3D({
             }`}
           />
         </picture>
+
+        {/* Progressive native 1200x896 regional HD detail tiles (fade in smoothly on cached compositor layer) */}
+        <div
+          ref={hdLayerRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: 0,
+            willChange: 'opacity',
+            transform: 'translateZ(0)',
+            contain: 'layout paint',
+          }}
+        >
+          <img
+            src="/assets/map/malawi-hd-north.webp"
+            alt=""
+            width={1200}
+            height={896}
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="absolute block object-fill"
+            style={{
+              left: '34.0116%',
+              top: '0%',
+              width: '31.9767%',
+              height: '42.9688%',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to bottom, black 0%, black 90%, transparent 100%)',
+              maskComposite: 'intersect',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to bottom, black 0%, black 90%, transparent 100%)',
+              WebkitMaskComposite: 'source-in',
+            }}
+          />
+          <img
+            src="/assets/map/malawi-hd-south.webp"
+            alt=""
+            width={1200}
+            height={896}
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="absolute block object-fill"
+            style={{
+              left: '34.0116%',
+              top: '57.0312%',
+              width: '31.9767%',
+              height: '42.9688%',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to top, black 0%, black 90%, transparent 100%)',
+              maskComposite: 'intersect',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to top, black 0%, black 90%, transparent 100%)',
+              WebkitMaskComposite: 'source-in',
+            }}
+          />
+          <img
+            src="/assets/map/malawi-hd-central.webp"
+            alt=""
+            width={1200}
+            height={896}
+            decoding="sync"
+            loading="eager"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            className="absolute block object-fill"
+            style={{
+              left: '34.0116%',
+              top: '28.5156%',
+              width: '31.9767%',
+              height: '42.9688%',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+              maskComposite: 'intersect',
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%)',
+              WebkitMaskComposite: 'source-in',
+            }}
+          />
+        </div>
       </div>
 
       {/* Subtle atmospheric viewport vignette (keeps terrain pixels crisp with zero offscreen masking) */}
@@ -585,8 +825,9 @@ export function MalawiMap3D({
               className="absolute left-0 top-0 flex flex-col items-center"
               style={{
                 opacity: 0,
+                visibility: 'hidden',
+                willChange: 'transform',
                 zIndex: isActive ? 50 : inActiveRegion ? 25 : 10,
-                transition: 'opacity 180ms ease',
               }}
               onPointerEnter={(e) => handlePinPointerEnter(dest, e.pointerType)}
               onPointerLeave={(e) => handlePinPointerLeave(e.pointerType)}
@@ -633,7 +874,7 @@ export function MalawiMap3D({
                     ? 'scale(1)'
                     : 'scale(0.76)',
                   opacity: isActive ? 1 : inActiveRegion ? 1 : 0.46,
-                  transition: 'transform 160ms ease, opacity 160ms ease',
+                  transition: 'transform 220ms var(--ease-out-expo), opacity 200ms ease',
                 }}
               >
                 <div
@@ -661,36 +902,36 @@ export function MalawiMap3D({
       {showControls && (
         <div
           data-map-ui="true"
-          className="absolute right-2.5 top-[72px] z-30 flex flex-col gap-1.5 sm:right-6 sm:top-24 sm:gap-2"
+          className="absolute right-2.5 top-[68px] z-30 flex flex-col gap-2 sm:right-6 sm:top-24 sm:gap-2.5"
         >
-          <div className="flex flex-col overflow-hidden rounded-xl border border-white/25 bg-white/95 shadow-lg">
+          <div className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/85 bg-white/95 shadow-[0_8px_22px_rgba(6,27,53,0.28)]">
             <button
               type="button"
               onClick={() => setZoomOffset((z) => Math.min(4, z + 1))}
               aria-label="Zoom in map"
               title="Zoom in"
-              className="flex h-9 w-9 items-center justify-center border-b border-slate-200 text-primary hover:bg-primary-soft sm:h-10 sm:w-10"
+              className="flex h-10 w-10 items-center justify-center border-b border-slate-200/80 text-[#168BFF] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#168BFF] sm:h-11 sm:w-11"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-5 w-5" strokeWidth={2.25} />
             </button>
             <button
               type="button"
               onClick={() => setZoomOffset((z) => Math.max(-1, z - 1))}
               aria-label="Zoom out map"
               title="Zoom out"
-              className="flex h-9 w-9 items-center justify-center text-primary hover:bg-primary-soft sm:h-10 sm:w-10"
+              className="flex h-10 w-10 items-center justify-center text-[#168BFF] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#168BFF] sm:h-11 sm:w-11"
             >
-              <Minus className="h-4 w-4" />
+              <Minus className="h-5 w-5" strokeWidth={2.25} />
             </button>
           </div>
           <button
             type="button"
             onClick={handleResetView}
-            aria-label="Reset map view to full Malawi"
-            title="Reset view"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-white/95 text-primary shadow-lg hover:bg-primary-soft sm:h-10 sm:w-10"
+            aria-label="Recenter map view to full Malawi"
+            title="Recenter on Malawi"
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/85 bg-white/95 text-[#168BFF] shadow-[0_8px_22px_rgba(6,27,53,0.28)] transition-colors hover:bg-[#EBF5FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] sm:h-11 sm:w-11"
           >
-            <Compass className="h-4 w-4" />
+            <LocateFixed className="h-5 w-5" strokeWidth={2.1} />
           </button>
           <button
             type="button"
@@ -702,13 +943,13 @@ export function MalawiMap3D({
                 ? 'Hide WGS84 reference boundary overlay'
                 : 'Show WGS84 reference boundary overlay'
             }
-            className={`hidden h-10 w-10 items-center justify-center rounded-xl border shadow-lg transition-colors sm:flex ${
+            className={`hidden h-11 w-11 items-center justify-center rounded-2xl border shadow-[0_8px_22px_rgba(6,27,53,0.28)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168BFF] sm:flex ${
               showGeoOverlay
-                ? 'border-primary-border bg-primary text-white'
-                : 'border-white/25 bg-white/95 text-primary hover:bg-primary-soft'
+                ? 'border-[#168BFF] bg-[#168BFF] text-white'
+                : 'border-slate-200/85 bg-white/95 text-[#168BFF] hover:bg-[#EBF5FF]'
             }`}
           >
-            <Layers className="h-4 w-4" />
+            <Layers className="h-5 w-5" strokeWidth={2.1} />
           </button>
         </div>
       )}
@@ -717,7 +958,7 @@ export function MalawiMap3D({
       {showGeoOverlay && (
         <div
           data-map-ui="true"
-          className="absolute right-16 top-24 z-30 hidden max-w-[230px] rounded-lg border border-primary-border px-3 py-2 text-[11px] leading-snug text-white shadow-xl sm:block"
+          className="anim-fade-in absolute right-16 top-24 z-30 hidden max-w-[230px] rounded-lg border border-primary-border px-3 py-2 text-[11px] leading-snug text-white shadow-xl sm:block"
           style={{ backgroundColor: 'rgba(0, 43, 92, 0.92)' }}
         >
           Dashed outline shows authoritative WGS84 borders &amp; Shire River. Pins always
@@ -728,13 +969,14 @@ export function MalawiMap3D({
       {/* Consistent Destination Preview Card — Shared Across All 31 Pins (Hover on desktop, Tap on mobile) */}
       {activePreviewDest && (
         <div
+          key={activePreviewDest.id}
           ref={previewCardRef}
           data-map-ui="true"
           role="dialog"
           aria-label={`Preview of ${activePreviewDest.name}`}
           onPointerEnter={(e) => handleCardPointerEnter(e.pointerType)}
           onPointerLeave={(e) => handleCardPointerLeave(e.pointerType)}
-          className="absolute bottom-[98px] left-3 right-3 z-30 flex overflow-hidden rounded-2xl border border-white/80 bg-white shadow-2xl md:bottom-auto md:left-auto md:right-20 md:top-1/2 md:block md:w-[290px] md:-translate-y-1/2"
+          className="anim-fade-scale absolute bottom-[98px] left-3 right-3 z-30 flex overflow-hidden rounded-2xl border border-white/80 bg-white shadow-2xl md:bottom-auto md:left-auto md:right-20 md:top-1/2 md:block md:w-[290px] md:-translate-y-1/2"
         >
           {/* Photograph */}
           <div className="relative h-auto w-28 shrink-0 bg-slate-200 md:h-36 md:w-full">

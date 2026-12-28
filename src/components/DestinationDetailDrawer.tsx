@@ -43,11 +43,11 @@ export function DestinationDetailDrawer({
       role="dialog"
       aria-modal="true"
       aria-labelledby="drawer-dest-title"
-      className="fixed inset-0 z-50 flex items-center justify-end bg-black/50 p-0 sm:p-4"
+      className="anim-fade-in fixed inset-0 z-50 flex items-center justify-end bg-black/50 p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="flex h-full w-full max-w-xl flex-col overflow-y-auto bg-white shadow-2xl sm:rounded-2xl"
+        className="anim-drawer-in flex h-full w-full max-w-xl flex-col overflow-y-auto bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative h-64 shrink-0 bg-slate-200">

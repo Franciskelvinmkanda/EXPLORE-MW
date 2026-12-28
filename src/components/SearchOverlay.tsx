@@ -47,11 +47,11 @@ export function SearchOverlay({
       role="dialog"
       aria-modal="true"
       aria-label="Search Malawi destinations"
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-black/55 px-4 pt-20"
+      className="anim-fade-in fixed inset-0 z-[60] flex items-start justify-center bg-black/55 px-4 pt-20"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="anim-panel-up w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3">

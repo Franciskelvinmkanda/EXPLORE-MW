@@ -290,6 +290,9 @@ export function App() {
           />
         )}
 
+        {route !== 'explore' && (
+          <div key={route} className="anim-route-in">
+
         {route === 'destinations' && (
           <DestinationsView
             destinations={destinations}
@@ -379,6 +382,8 @@ export function App() {
         )}
 
         {route === 'docs' && <DocsHubView />}
+          </div>
+        )}
       </main>
 
       <Footer
@@ -442,7 +447,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-xl"
+          className="anim-toast-in fixed bottom-6 left-1/2 z-[80] rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-xl"
         >
           {toast}
         </div>

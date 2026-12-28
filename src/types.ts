@@ -79,7 +79,6 @@ export interface AccommodationRecord {
   lastChecked: string;
   mapX: number;
   mapY: number;
-  isFixture: true;
 }
 
 export interface ExperienceRecord {
@@ -100,7 +99,6 @@ export interface ExperienceRecord {
   verificationStatus: VerificationStatus;
   premiumStatus: PremiumStatus;
   lastChecked: string;
-  isFixture: true;
 }
 
 export interface GuideRecord {
@@ -162,17 +160,4 @@ export interface CorrectionSubmission {
   sourceUrl: string;
   submittedAt: string;
   status: 'pending_review';
-}
-
-export interface PrototypeListingSubmission {
-  id: string;
-  businessName: string;
-  category: 'Accommodation' | 'Experience provider';
-  regionName: string;
-  district: string;
-  contactMethod: string;
-  requestedVerification: boolean;
-  listingStatus: ListingStatus;
-  verificationStatus: VerificationStatus;
-  submittedAt: string;
 }

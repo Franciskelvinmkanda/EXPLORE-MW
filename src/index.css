@@ -15,6 +15,11 @@
   --color-primary-border: #99CAFF;
   --color-primary-on-dark: #B8DAFF;
 
+  /* Map exploration surface & accent tokens */
+  --color-navy-deep: #061B35;
+  --color-navy-surface: #082B50;
+  --color-electric: #168BFF;
+
   /* Semantic aliases inheriting the universal primary blue palette */
   --color-lake-deep: var(--color-primary);
   --color-lake-mid: var(--color-primary-hover);
@@ -32,6 +37,9 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     background-color: var(--color-primary-deep);
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -69,6 +77,103 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Unified GPU-composited transitions (respects prefers-reduced-motion below) */
+:root {
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes panelUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fadeScale {
+  from {
+    opacity: 0;
+    scale: 0.965;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.anim-fade-in {
+  animation: fadeIn 220ms ease-out both;
+}
+
+.anim-stage-in {
+  animation: stageIn 360ms var(--ease-out-expo) both;
+}
+
+.anim-panel-up {
+  animation: panelUp 260ms var(--ease-out-expo) both;
+}
+
+.anim-fade-scale {
+  animation: fadeScale 260ms var(--ease-out-expo) both;
+}
+
+.anim-drawer-in {
+  animation: drawerIn 300ms var(--ease-out-expo) both;
+}
+
+.anim-route-in {
+  animation: stageIn 300ms var(--ease-out-expo) both;
+}
+
+.anim-toast-in {
+  animation: toastIn 260ms var(--ease-out-expo) both;
 }
 
 /* Editorial markdown styling for imported repository documentation */

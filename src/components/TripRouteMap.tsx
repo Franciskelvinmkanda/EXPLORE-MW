@@ -303,6 +303,7 @@ function RouteLayer({
 
 export function TripRouteMap({ stops, unmappedCount }: TripRouteMapProps) {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const mapId = import.meta.env.VITE_GOOGLE_MAPS_MAP_ID as string | undefined;
   const [routeStatus, setRouteStatus] = useState<RouteStatus>({ state: 'idle' });
   const [activeStopId, setActiveStopId] = useState<string | null>(null);
 
@@ -335,13 +336,13 @@ export function TripRouteMap({ stops, unmappedCount }: TripRouteMapProps) {
 
       {/* Explicit sized container prevents 0x0 map collapse */}
       <div className="relative h-[340px] w-full bg-slate-100 sm:h-[380px]">
-        {apiKey ? (
+        {apiKey && mapId ? (
           <APIProvider apiKey={apiKey} language="en" region="MW">
             <GoogleMap
               style={{ width: '100%', height: '100%' }}
               defaultCenter={MALAWI_CENTER}
               defaultZoom={MALAWI_DEFAULT_ZOOM}
-              mapId="DEMO_MAP_ID"
+              mapId={mapId}
               mapTypeId="terrain"
               gestureHandling="cooperative"
               mapTypeControl={true}

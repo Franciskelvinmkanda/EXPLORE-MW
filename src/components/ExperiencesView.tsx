@@ -1,7 +1,6 @@
-import { Bookmark, BookmarkCheck, Plus, RotateCcw } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { EXPERIENCE_FIXTURES } from '../data/catalog';
-import type { RegionSlug, SaveableItemType } from '../types';
+import { Bookmark, BookmarkCheck, Compass, Plus, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import type { ExperienceRecord, RegionSlug, SaveableItemType } from '../types';
 
 interface ExperiencesViewProps {
   savedIds: Set<string>;
@@ -29,16 +28,48 @@ const EXP_TYPES = [
 ];
 
 export function ExperiencesView({ savedIds, onToggleSave, onAddToTrip }: ExperiencesViewProps) {
+  const [experiences, setExperiences] = useState<ExperienceRecord[]>([]);
+  const [loading, setLoading] = useState(false);
   const [regionFilter, setRegionFilter] = useState<RegionSlug | 'all'>('all');
   const [typeFilter, setTypeFilter] = useState('All');
 
+  useEffect(() => {
+    const baseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
+    if (!baseUrl || !baseUrl.startsWith('http')) {
+      setExperiences([]);
+      return;
+    }
+
+    let active = true;
+    setLoading(true);
+    fetch(`${baseUrl.replace(/\/$/, '')}/experiences/`, {
+      headers: { Accept: 'application/json' },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const rows = Array.isArray(data) ? data : Array.isArray(data.results) ? data.results : [];
+        setExperiences(rows as ExperienceRecord[]);
+      })
+      .catch(() => {
+        if (active) setExperiences([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filtered = useMemo(() => {
-    return EXPERIENCE_FIXTURES.filter((e) => {
+    return experiences.filter((e) => {
       const matchRegion = regionFilter === 'all' || e.regionSlug === regionFilter;
       const matchType = typeFilter === 'All' || e.experienceType === typeFilter;
       return matchRegion && matchType;
     });
-  }, [regionFilter, typeFilter]);
+  }, [experiences, regionFilter, typeFilter]);
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] pt-24 pb-20">
@@ -103,84 +134,104 @@ export function ExperiencesView({ savedIds, onToggleSave, onAddToTrip }: Experie
           )}
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2">
-          {filtered.map((exp) => {
-            const isSaved = savedIds.has(exp.id);
-            return (
-              <article
-                key={exp.id}
-                className="flex flex-col rounded-xl border border-slate-200 bg-white p-5"
-              >
-                <p className="text-xs text-slate-500">
-                  {exp.district} · {exp.experienceType} ·{' '}
-                  {exp.verificationStatus === 'verified'
-                    ? 'Verified fixture'
-                    : exp.verificationStatus === 'pending'
-                    ? 'Verification pending'
-                    : 'Unverified'}
-                </p>
-                <h2 className="font-display mt-1.5 text-xl font-bold text-primary">{exp.name}</h2>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{exp.summary}</p>
+        {loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-600">
+            Loading approved experiences…
+          </div>
+        ) : experiences.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center">
+            <Compass className="mx-auto h-8 w-8 text-primary/70" aria-hidden="true" />
+            <h2 className="mt-3 font-display text-lg font-semibold text-slate-900">
+              No experiences available yet
+            </h2>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+            <p className="text-sm font-medium text-slate-900">No experiences match those filters.</p>
+          </div>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {filtered.map((exp) => {
+              const isSaved = savedIds.has(exp.id);
+              return (
+                <article
+                  key={exp.id}
+                  className="flex flex-col rounded-xl border border-slate-200 bg-white p-5"
+                >
+                  <p className="text-xs text-slate-500">
+                    {exp.district} · {exp.experienceType} ·{' '}
+                    {exp.verificationStatus === 'verified'
+                      ? 'Verified'
+                      : exp.verificationStatus === 'pending'
+                      ? 'Verification pending'
+                      : 'Unverified'}
+                  </p>
+                  <h2 className="font-display mt-1.5 text-xl font-bold text-primary">{exp.name}</h2>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{exp.summary}</p>
 
-                <dl className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
-                  <div>
-                    <span className="font-semibold text-primary">Provider:</span> {exp.providerName}
-                  </div>
-                  <div>
-                    <span className="font-semibold text-primary">Duration:</span> {exp.durationNote}
-                  </div>
-                  <div>
-                    <span className="font-semibold text-primary">Safety note:</span> {exp.safetyNote}
-                  </div>
-                </dl>
+                  <dl className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
+                    <div>
+                      <span className="font-semibold text-primary">Provider:</span>{' '}
+                      {exp.providerName}
+                    </div>
+                    <div>
+                      <span className="font-semibold text-primary">Duration:</span>{' '}
+                      {exp.durationNote}
+                    </div>
+                    <div>
+                      <span className="font-semibold text-primary">Safety note:</span>{' '}
+                      {exp.safetyNote}
+                    </div>
+                  </dl>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onAddToTrip({
-                        itemType: 'experience',
-                        refId: exp.id,
-                        title: exp.name,
-                        locationLabel: `${exp.district}, ${exp.regionName}`,
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    Add to trip
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onToggleSave({
-                        itemType: 'experience',
-                        refId: exp.id,
-                        title: exp.name,
-                        subtitle: `${exp.district} · ${exp.experienceType}`,
-                        regionName: exp.regionName,
-                      })
-                    }
-                    aria-label={isSaved ? 'Remove saved experience' : 'Save experience'}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
-                  >
-                    {isSaved ? (
-                      <>
-                        <BookmarkCheck className="h-4 w-4 text-primary" />
-                        Saved
-                      </>
-                    ) : (
-                      <>
-                        <Bookmark className="h-4 w-4" />
-                        Save
-                      </>
-                    )}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onAddToTrip({
+                          itemType: 'experience',
+                          refId: exp.id,
+                          title: exp.name,
+                          locationLabel: `${exp.district}, ${exp.regionName}`,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white hover:bg-primary-hover"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add to trip
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onToggleSave({
+                          itemType: 'experience',
+                          refId: exp.id,
+                          title: exp.name,
+                          subtitle: `${exp.district} · ${exp.experienceType}`,
+                          regionName: exp.regionName,
+                        })
+                      }
+                      aria-label={isSaved ? 'Remove saved experience' : 'Save experience'}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                    >
+                      {isSaved ? (
+                        <>
+                          <BookmarkCheck className="h-4 w-4 text-primary" />
+                          Saved
+                        </>
+                      ) : (
+                        <>
+                          <Bookmark className="h-4 w-4" />
+                          Save
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
