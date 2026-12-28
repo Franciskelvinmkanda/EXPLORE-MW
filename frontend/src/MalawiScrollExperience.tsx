@@ -41,9 +41,28 @@ export default function MalawiScrollExperience({destinations,onRegionChange,onDe
  const verified=useMemo(()=>getVerifiedDestinations(destinations),[destinations]);
  const pins=useMemo(()=>getStageDestinations(verified,active),[active,verified]);
  const stageTransform=useMemo(()=>transformForStage(active),[active]);
+ // Convert detailed geographic geometry into SVG paths once, not on every scroll/story render.
+ const districtPaths=useMemo(()=>districts.map((feature,index)=>({key:index,path:geometryPath(feature.geometry)})),[districts]);
+ const regionPaths=useMemo(()=>regions.map((feature,index)=>({key:index,path:geometryPath(feature.geometry)})),[regions]);
+ const countryPath=useMemo(()=>country.map(feature=>geometryPath(feature.geometry)).join(' '),[country]);
+ const lakePaths=useMemo(()=>lakes.map((feature,index)=>({key:index,path:geometryPath(feature.geometry)})),[lakes]);
  useEffect(()=>{onRegionChange(active===0?'':STAGES[active].region);},[active,onRegionChange]);
  useEffect(()=>{const cards=Array.from(document.querySelectorAll<HTMLElement>('.terrain-story'));if(!cards.length||typeof IntersectionObserver==='undefined')return;const io=new IntersectionObserver(entries=>{const hit=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];const n=Number((hit?.target as HTMLElement|undefined)?.dataset.stage);if(Number.isInteger(n)&&n>=0&&n<4)setActive(n);},{rootMargin:'-34% 0px -38% 0px',threshold:[.15,.35,.6]});cards.forEach(card=>io.observe(card));return()=>io.disconnect();},[]);
- useEffect(()=>{const controller=new AbortController();Promise.all([fetch(DISTRICTS_URL,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Malawi district boundaries unavailable');return r.json();}),fetch(REGIONS_URL,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Malawi regional boundaries unavailable');return r.json();}),fetch(COUNTRY_URL,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Malawi national boundary unavailable');return r.json();})]).then(async([districtData,regionData,countryData])=>{if(controller.signal.aborted)return;const d=normalizeGeoFeatures(districtData),r=normalizeGeoFeatures(regionData),c=normalizeGeoFeatures(countryData);if(!d.length||!r.length||!c.length)throw Error(`Official Malawi boundary data returned incomplete geometry (districts: ${d.length}, regions: ${r.length}, country: ${c.length})`);setDistricts(d);setRegions(r);setCountry(c);setGeoState('ready');fetch(LAKE_URL,{signal:controller.signal}).then(response=>{if(!response.ok)throw Error('Lake geography unavailable');return response.json();}).then(data=>{if(!controller.signal.aborted)setLakes(normalizeGeoFeatures(data));}).catch(error=>{if(!controller.signal.aborted)console.warn('Lake Malawi polygon is temporarily unavailable',error);});}).catch(error=>{if(!controller.signal.aborted){setGeoState('error');setGeoError(error instanceof Error?error.message:String(error));console.error('EXPLORE MW geography could not be loaded',error);}});return()=>controller.abort();},[]);
+ useEffect(()=>{
+  const controller=new AbortController();
+  const load=(url:string)=>fetch(url,{signal:controller.signal,cache:'force-cache'}).then(response=>{if(!response.ok)throw Error(`Geography request failed: ${url}`);return response.json();});
+  // Show the country outline as soon as its small payload arrives; district detail must not
+  // block the first meaningful map paint. All layers download concurrently.
+  load(COUNTRY_URL).then(data=>{if(controller.signal.aborted)return;const features=normalizeGeoFeatures(data);if(!features.length)throw Error('National boundary data returned no geometry');setCountry(features);}).catch(error=>{if(!controller.signal.aborted){setGeoState('error');setGeoError(error instanceof Error?error.message:String(error));}});
+  Promise.all([load(DISTRICTS_URL),load(REGIONS_URL)]).then(([districtData,regionData])=>{
+   if(controller.signal.aborted)return;
+   const d=normalizeGeoFeatures(districtData),r=normalizeGeoFeatures(regionData);
+   if(!d.length||!r.length)throw Error(`Official Malawi boundary data returned incomplete geometry (districts: ${d.length}, regions: ${r.length})`);
+   setDistricts(d);setRegions(r);setGeoState('ready');
+  }).catch(error=>{if(!controller.signal.aborted){setGeoState('error');setGeoError(error instanceof Error?error.message:String(error));console.error('EXPLORE MW geography could not be loaded',error);}});
+  load(LAKE_URL).then(data=>{if(!controller.signal.aborted)setLakes(normalizeGeoFeatures(data));}).catch(error=>{if(!controller.signal.aborted)console.warn('Lake Malawi polygon is temporarily unavailable',error);});
+  return()=>controller.abort();
+ },[]);
  const palette=category==='Culture'?'heritage':category==='Nature'?'nature':category==='Lake & beaches'?'water':category==='Wildlife'?'wildlife':category==='Adventure'?'adventure':'default';
  return <section className="terrain-experience map-first-experience" id="map" aria-label="Explore Malawi on an interactive geographic map">
   <div className="terrain-intro"><span className="terrain-kicker">A COUNTRY, ONE CONTINUOUS JOURNEY</span><h2>Discover the shape<br/><em>of Malawi.</em></h2><p>Start with the whole country. Scroll north to south and discover the places that make Malawi extraordinary.</p><div className="terrain-controls"><div className="terrain-filters" role="group" aria-label="Filter destinations by category">{CATEGORIES.map(item=><button type="button" key={item} className={category===item?'active':''} onClick={()=>onCategoryChange(item)}>{item}</button>)}</div><label className="terrain-search"><Search size={15}/><input aria-label="Search destinations on the map" placeholder="Find a place or district…" value={query} onChange={event=>onQueryChange(event.target.value)}/></label></div>{(loading||apiError)&&<p className="terrain-data-status" role="status">{loading?'Loading published destinations…':'Destination data is temporarily unavailable.'}</p>}<span className="terrain-scroll-cue"><ArrowDown size={14}/> SCROLL TO TRAVEL THROUGH MALAWI</span></div>
@@ -53,10 +72,10 @@ export default function MalawiScrollExperience({destinations,onRegionChange,onDe
      <svg className="malawi-atlas" viewBox="0 0 400 1000" role="img" aria-label="Map of Malawi showing official district and regional boundaries and Lake Malawi">
       <defs><linearGradient id="malawi-land" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stopColor="#e9e3d3"/><stop offset="100%" stopColor="#c9d4c6"/></linearGradient><filter id="map-shadow" x="-30%" y="-10%" width="160%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="12" floodColor="#061e30" floodOpacity=".25"/></filter></defs>
       <g className="malawi-map-geography" transform={stageTransform}>
-       {lakes.map((feature,index)=><path key={'lake-'+index} className="malawi-lake" d={geometryPath(feature.geometry)}/>)}
-       <g className="malawi-districts" filter="url(#map-shadow)">{districts.map((feature,index)=><path key={'district-'+index} d={geometryPath(feature.geometry)} />)}</g>
-       <g className="malawi-regions">{regions.map((feature,index)=><path key={'region-'+index} d={geometryPath(feature.geometry)} />)}</g>
-       <path className="malawi-country-outline" d={country.map(feature=>geometryPath(feature.geometry)).join(' ')}/>
+       {lakePaths.map(feature=><path key={'lake-'+feature.key} className="malawi-lake" d={feature.path}/>)}
+       <g className="malawi-districts" filter="url(#map-shadow)">{districtPaths.map(feature=><path key={'district-'+feature.key} d={feature.path} />)}</g>
+       <g className="malawi-regions">{regionPaths.map(feature=><path key={'region-'+feature.key} d={feature.path} />)}</g>
+       <path className="malawi-country-outline" d={countryPath}/>
        <text className="map-label lake-label" x="226" y="505" transform="rotate(-5 226 505)">LAKE MALAWI</text>
        <text className="map-label country-label" x="116" y="518" transform="rotate(-90 116 518)">MALAWI</text>
        {pins.map(destination=>{const p=projectMalawiPoint(Number(destination.longitude),Number(destination.latitude));return <g key={destination.id} className="malawi-destination-pin" role="button" tabIndex={0} aria-label={'Explore '+destination.name} onClick={()=>onDestinationSelect(destination)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onDestinationSelect(destination);}}} transform={`translate(${p.x} ${p.y})`}><circle className="pin-halo" r="13"/><circle className="pin-core" r="5.5"/><circle className="pin-center" r="2"/><title>{destination.name}</title></g>;})}
