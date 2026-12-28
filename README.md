@@ -23,6 +23,13 @@ EXPLORE MW is a Malawi-first tourism discovery, travel-planning and experiences 
 - [Proposed Backend Architecture](docs/architecture/BACKEND-ARCHITECTURE.md)
 - [Proposed Database Schema](docs/architecture/DATABASE-SCHEMA.md)
 - [Proposed API Contract](docs/api/API-CONTRACT.md)
+- [Approved Backend Decisions and Setup](docs/architecture/BACKEND-DECISIONS-AND-SETUP.md)
+- [Database Schema Decisions](docs/architecture/DATABASE-SCHEMA-DECISIONS.md)
+- [API Decisions Addendum](docs/api/API-DECISIONS-ADDENDUM.md)
+
+## Backend foundation
+The initial Django REST Framework scaffold is in the `backend/` directory. See [Backend Setup](backend/README.md). The scaffold includes the custom email-based user model, PostgreSQL development service, session/CSRF foundations, health endpoint and initial CI workflow. Domain features are not yet implemented.
+
 - [Backend Decisions and Development Setup](docs/architecture/BACKEND-DECISIONS-AND-SETUP.md)
 
 ## Initial technology direction

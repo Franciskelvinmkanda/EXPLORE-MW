@@ -75,3 +75,14 @@ This log records approved decisions and material changes. Proposals remain propo
 - **Rationale:**
 - **Consequences:**
 - **Approver:**
+
+## D-011 — Backend foundation decisions
+- **Date:** 2026-12-21
+- **Status:** Approved
+- **Decisions:**
+  - Deploy React and Django API under the same registered domain family. Use Django sessions with Secure, HttpOnly cookies and CSRF protection.
+  - Defer public traveller reviews and star ratings until after the initial release.
+  - Allow guest trip planning using unguessable guest credentials, expiry and a safe claim/transfer flow when a guest registers. Never expose guest credentials in URLs, logs or analytics.
+  - Support multiple physical branches under one Business parent. Each branch is a separate BusinessLocation with its own address, coordinates and public contact details.
+  - Support external provider contact/booking links and platform-mediated business enquiries. Enquiries require abuse controls, a privacy notice, restricted access and a retention/deletion policy before production.
+- **Consequences:** Update schema and API contract before implementing affected domain models. Do not implement evidence uploads or public reviews in this foundation stage.

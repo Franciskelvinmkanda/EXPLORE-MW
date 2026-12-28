@@ -171,3 +171,16 @@ Other recommendations can remain provisional and be revisited during implementat
 ## 10. Readiness rule
 
 Backend scaffolding may begin after the five decisions above are confirmed. The first migration must include the custom user model and agreed ownership structure. No production deployment, paid integration, public listing or sensitive evidence collection is authorised by this planning document.
+
+
+## 11. Approved Product Owner decisions (2026-12-21)
+
+This section supersedes conflicting recommendations and open questions earlier in this document:
+
+1. **Authentication:** React and Django API will use the same registered domain family. Use Django session authentication with Secure, HttpOnly cookies and CSRF protection. Prefer host-only cookies unless deployment proves shared subdomain cookies are required. Configure exact trusted origins and credentialed requests.
+2. **Reviews:** Public traveller reviews and star ratings are deferred until after the initial release.
+3. **Trips:** Guest trip planning is approved. Guest access must use a cryptographically random secret, store only its hash, use a Secure, HttpOnly cookie, enforce expiry and support atomic claim/transfer to an authenticated account. A UUID is never an access secret. Guest expiry duration and cross-device recovery remain pre-production decisions.
+4. **Branches:** A Business is the parent provider. BusinessLocation represents each physical branch. Accommodation and experience profiles attach to a BusinessLocation. Each branch has its own address, coordinates, contact information and publication review.
+5. **Enquiries:** Support both external provider links and platform-mediated enquiries. Enquiry content is private, accessible only to the submitting traveller and authorised business recipients, with audited staff access. Abuse controls, privacy notice and retention/deletion rules are mandatory before production.
+
+See DATABASE-SCHEMA-DECISIONS.md and API-DECISIONS-ADDENDUM.md for the detailed implications. These approvals do not authorise public launch or sensitive evidence collection.
