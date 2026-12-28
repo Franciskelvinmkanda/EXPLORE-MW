@@ -81,7 +81,7 @@ export async function apiAll<T>(path: string): Promise<T[]> {
   while (pageUrl) {
     if (visited.has(pageUrl)) throw new Error("The API returned a repeated pagination link.");
     visited.add(pageUrl);
-    const response = await fetch(pageUrl, { credentials: "include" });
+    const response: Response = await fetch(pageUrl, { credentials: "include" });
     if (!response.ok) {
       let message = `Request failed (${response.status})`;
       try {
@@ -93,14 +93,15 @@ export async function apiAll<T>(path: string): Promise<T[]> {
       throw new Error(message);
     }
 
-    const payload = await response.json();
+    const payload: unknown = await response.json();
     if (Array.isArray(payload)) {
       results.push(...payload);
       pageUrl = null;
-    } else if (payload && Array.isArray(payload.results)) {
-      results.push(...payload.results);
-      if (payload.next) {
-        const nextSearch = new URL(payload.next, window.location.origin).search;
+    } else if (payload && typeof payload === "object" && "results" in payload && Array.isArray((payload as {results: unknown[]}).results)) {
+      results.push(...(payload as {results: T[]}).results);
+      const next = (payload as {next?: string | null}).next;
+      if (next) {
+        const nextSearch: string = new URL(next, window.location.origin).search;
         pageUrl = `${requestUrl}${nextSearch}`;
       } else {
         pageUrl = null;
