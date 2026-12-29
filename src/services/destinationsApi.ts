@@ -1,14 +1,14 @@
-import heroLakeMalawi from '../assets/images/hero_lake_malawi_1798452639595.jpg';
-import destNyikaPlateau from '../assets/images/dest_nyika_plateau_1798452638517.jpg';
-import destMountMulanje from '../assets/images/dest_mount_mulanje_1798452639681.jpg';
-import destLiwondeRiver from '../assets/images/dest_liwonde_river_1798452640203.jpg';
-import destZombaPlateau from '../assets/images/dest_zomba_plateau_1798452640641.jpg';
-import destLikomaIsland from '../assets/images/dest_likoma_island_1798452640454.jpg';
-import catWildlifeMalawi from '../assets/images/cat_wildlife_malawi_1798452875297.jpg';
-import catLakeshoreMalawi from '../assets/images/cat_lakeshore_malawi_1798452875128.jpg';
-import catHeritageMalawi from '../assets/images/cat_heritage_malawi_1798452875550.jpg';
-import catCultureMalawi from '../assets/images/cat_culture_malawi_1798452875632.jpg';
-import catChongoniHills from '../assets/images/cat_chongoni_hills_1798452876681.jpg';
+const heroLakeMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Island_in_the_malawi_lake.jpg?width=1800';
+const destNyikaPlateau = 'https://commons.wikimedia.org/wiki/Special:FilePath/Nyika_grassland.jpg?width=1600';
+const destMountMulanje = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Mulanje_%2815507716559%29.jpg?width=1800';
+const destLiwondeRiver = 'https://commons.wikimedia.org/wiki/Special:FilePath/Elephants_in_Liwonde_National_Park.JPG?width=1400';
+const destZombaPlateau = 'https://commons.wikimedia.org/wiki/Special:FilePath/Zomba_Plateau_seen_from_south.jpg?width=1600';
+const destLikomaIsland = 'https://commons.wikimedia.org/wiki/Special:FilePath/Ilala_in_Likoma_Island.jpg?width=1600';
+const catWildlifeMalawi = destLiwondeRiver;
+const catLakeshoreMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbo_Island_jetty.jpg?width=1600';
+const catHeritageMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Chongoni_rock_art.jpg?width=1400';
+const catCultureMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mganda_dance.jpg?width=1400';
+const catChongoniHills = catHeritageMalawi;
 import type { RegionSlug } from '../types';
 
 export type DestinationCategory =
