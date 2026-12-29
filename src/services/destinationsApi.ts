@@ -647,7 +647,7 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     region: { name: 'Southern Region', slug: 'southern-region' },
     district: { name: 'Mangochi', slug: 'mangochi' },
     location: { latitude: -14.03, longitude: 34.84, locality: 'Nankumba Peninsula', coordinates_verified: true },
-    images: [],
+    images: makeImg(destCapeMaclear, 'Dugout canoe on the beach at Cape Maclear, Lake Malawi'),
     practical_information: 'Inside Lake Malawi National Park buffer; confirm conservation fees locally.',
     source_name: 'Public geography reference · No live DB connected',
     updated_at: '2026-12-21T10:00:00Z',
