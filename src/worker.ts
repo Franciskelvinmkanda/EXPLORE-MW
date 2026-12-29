@@ -18,7 +18,7 @@ export default {
         return new Response('Invalid Malawi geography request.', { status: 400 });
       }
       const dataset = geographyMatch[1];
-      const cache = caches.default;
+      const cache = (caches as unknown as { default: Cache }).default;
       const cacheKey = new Request(new URL(url.pathname, url.origin).toString());
       let cached: Response | undefined;
       try {
@@ -120,4 +120,4 @@ export default {
       return Response.json({ detail: 'The API service is temporarily unavailable.' }, { status: 502 });
     }
   }
-} satisfies ExportedHandler<Env>;
+};
