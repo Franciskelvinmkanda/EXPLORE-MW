@@ -476,7 +476,7 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     region: { name: 'Central Region', slug: 'central-region' },
     district: { name: 'Dedza', slug: 'dedza' },
     location: { latitude: -14.23, longitude: 34.23, locality: 'Dedza Highlands', coordinates_verified: true },
-    images: makeImg(catChongoniHills, 'Granite inselberg hills of the Chongoni highlands in central Malawi'),
+    images: [],
     practical_information: 'Visit with authorised local heritage guides to protect delicate rock art.',
     source_name: 'Public geography reference · No live DB connected',
     updated_at: '2026-12-21T10:00:00Z',
@@ -886,7 +886,6 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     updated_at: '2026-12-21T10:00:00Z',
     is_reference_fallback: true,
   },
-,
   {
     id: 'mw-c-14',
     slug: 'kuti-wildlife-reserve',
