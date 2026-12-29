@@ -9,6 +9,7 @@ interface OpenLicensedPhoto {
   license: string;
   licenseVersion: string;
   licenseUrl: string;
+  tags?: string[];
 }
 interface PhotoProps {
   placeName: string;
@@ -30,11 +31,9 @@ function safeUrl(value: string | undefined): string {
 function isRelevant(photo: OpenLicensedPhoto, placeName: string, district: string): boolean {
   const title = normalize(photo.title);
   const place = normalize(placeName);
-  const area = normalize(district);
-  // Never show a merely scenic Malawi image as if it depicts a named property.
-  // Require the actual place name or a highly specific place-name phrase in the indexed title.
-  return Boolean(place && title.includes(place)) ||
-    Boolean(area && title.includes(area) && place.length > 5 && title.includes(place.slice(0, Math.min(9, place.length))));
+  const indexedTags = normalize((photo.tags || []).join(' '));
+  // Require the actual place name in the indexed title or tags; never substitute a generic Malawi photo.
+  return Boolean(place && (title.includes(place) || indexedTags.includes(place)));
 }
 
 export function GooglePlacePhoto({ placeName, district, regionName, layout = 'single' }: PhotoProps) {
