@@ -81,7 +81,7 @@ export interface AccommodationRecord {
   mapX: number;
   mapY: number;
   providerWebsiteUrl?: string;
-  galleryImages?: { url: string; alt: string; sourceUrl: string }[];
+  galleryImages?: { url: string; alt: string; sourceUrl: string; reuseApproved?: boolean }[];
 }
 
 export interface ExperienceRecord {
