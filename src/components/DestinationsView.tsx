@@ -30,6 +30,8 @@ interface DestinationsViewProps {
     locationLabel: string;
     latitude?: number;
     longitude?: number;
+    mapX?: number;
+    mapY?: number;
   }) => void;
   onOpenDetail: (dest: ApiDestinationDTO) => void;
   onViewOnMap: (dest: ApiDestinationDTO) => void;
