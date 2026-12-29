@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { REFERENCE_ACCOMMODATIONS } from '../accommodations';
 
 describe('reference accommodation catalogue', () => {
-  it('contains 40 uniquely identified accommodation records with source links', () => {
+  it('contains 42 uniquely identified accommodation records with source links', () => {
     expect(REFERENCE_ACCOMMODATIONS).toHaveLength(42);
     expect(new Set(REFERENCE_ACCOMMODATIONS.map((stay) => stay.id)).size).toBe(42);
     for (const stay of REFERENCE_ACCOMMODATIONS) {
