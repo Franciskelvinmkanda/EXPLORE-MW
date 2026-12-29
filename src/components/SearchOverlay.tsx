@@ -101,7 +101,7 @@ export function SearchOverlay({
                   <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-primary">
                     <MapPin className="h-4 w-4" aria-hidden="true" />
                   </span>
-                )
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-primary">{dest.name}</p>
                   <p className="flex items-center gap-1 text-xs text-slate-500">
