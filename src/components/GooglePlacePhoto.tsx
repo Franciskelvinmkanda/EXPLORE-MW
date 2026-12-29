@@ -28,7 +28,7 @@ function safeUrl(value: string | undefined): string {
     return url.protocol === 'https:' ? url.toString() : '';
   } catch { return ''; }
 }
-function isRelevant(photo: OpenLicensedPhoto, placeName: string, district: string): boolean {
+function isRelevant(photo: OpenLicensedPhoto, placeName: string): boolean {
   const title = normalize(photo.title);
   const place = normalize(placeName);
   const indexedTags = normalize((photo.tags || []).join(' '));
@@ -62,7 +62,7 @@ export function GooglePlacePhoto({ placeName, district, regionName, layout = 'si
         const seen = new Set<string>();
         const matches = (data.results || []).filter((photo) => {
           const url = safeUrl(photo.url);
-          if (!url || !safeUrl(photo.sourceUrl) || !photo.license || !isRelevant(photo, placeName, district)) return false;
+          if (!url || !safeUrl(photo.sourceUrl) || !photo.license || !isRelevant(photo, placeName)) return false;
           if (seen.has(url)) return false;
           seen.add(url);
           return true;
