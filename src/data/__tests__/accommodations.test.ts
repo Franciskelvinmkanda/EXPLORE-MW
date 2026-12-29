@@ -3,8 +3,8 @@ import { REFERENCE_ACCOMMODATIONS } from '../accommodations';
 
 describe('reference accommodation catalogue', () => {
   it('contains 40 uniquely identified accommodation records with source links', () => {
-    expect(REFERENCE_ACCOMMODATIONS).toHaveLength(40);
-    expect(new Set(REFERENCE_ACCOMMODATIONS.map((stay) => stay.id)).size).toBe(40);
+    expect(REFERENCE_ACCOMMODATIONS).toHaveLength(42);
+    expect(new Set(REFERENCE_ACCOMMODATIONS.map((stay) => stay.id)).size).toBe(42);
     for (const stay of REFERENCE_ACCOMMODATIONS) {
       expect(stay.sourceUrl).toMatch(/^https:\/\//);
       expect(stay.verificationStatus).toBe('pending');
@@ -26,6 +26,8 @@ describe('reference accommodation catalogue', () => {
       'Ntchisi Forest Lodge',
       'Dzalanyama Forest House',
       'Game Haven Lodge',
+      'Kande Beach Resort',
+      'Dedza Pottery Lodge',
     ]) {
       expect(names.has(name)).toBe(true);
     }
