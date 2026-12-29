@@ -74,7 +74,7 @@ export async function findNearbyPlaces(
     throw new Error('Choose a supported search radius.');
   }
 
-  const cacheKey = `${latitude.toFixed(3)}|${longitude.toFixed(3)}|${radiusMetres}`;
+  const cacheKey = `${latitude.toFixed(4)}|${longitude.toFixed(4)}|${radiusMetres}`;
   const cached = nearbyCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.places;
 
