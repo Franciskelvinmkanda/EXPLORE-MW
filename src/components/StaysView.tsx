@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ALL_AMENITIES } from '../data/catalog';
 import { REFERENCE_ACCOMMODATIONS } from '../data/accommodations';
 import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
@@ -405,11 +406,11 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
         )}
 
         {/* Detail Modal */}
-        {selectedStay && (
+        {selectedStay && createPortal(
           <div
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4"
             onClick={() => setSelectedStay(null)}
           >
             <div
@@ -536,7 +537,8 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 </button>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* External Booking Boundary Notice Modal */}
