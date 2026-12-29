@@ -100,5 +100,7 @@ export const REFERENCE_ACCOMMODATIONS: AccommodationRecord[] = [
   record('stay-s-22', 'game-haven-lodge', 'Game Haven Lodge', 'southern-region', 'Southern Region', 'Thyolo', 'chimwenya-game-park', 'Lodge', 'Lodge accommodation associated with Chimwenya Game Park in Thyolo.', touringSource, 128, 362),
 
   record('stay-n-09', 'kande-beach-resort', 'Kande Beach Resort', 'northern-region', 'Northern Region', 'Nkhata Bay', 'kande-beach', 'Hotel', 'Beach resort and campsite on the northern shore of Lake Malawi.', 'https://www.kandebeach.com/location/', 129, 116),
-  record('stay-c-11', 'dedza-pottery-lodge', 'Dedza Pottery Lodge', 'central-region', 'Central Region', 'Dedza', 'dedza-pottery', 'Hotel', 'Hotel and lodge accommodation at the Dedza Pottery craft centre.', 'https://www.dedza-pottery.com/contact-and-directions', 121, 250),
+  record('stay-c-11', 'dedza-pottery-lodge', 'Dedza Pottery Lodge', 'central-region', 'Central Region', 'Dedza', 'dedza-pottery', 'Hotel', 'Hotel and lodge accommodation at the Dedza Pottery craft centre.', 'https://www.dedza-pottery.com/contact-and-directions', 121, 250),,
+
+  record('stay-n-10', 'mwaya-beach-visitor-chalets', 'Mwaya Beach Visitor Chalets', 'northern-region', 'Northern Region', 'Nkhata Bay', 'mwaya-beach', 'Lodge', 'Visitor chalets and guest accommodation operated by Ripple Africa at Mwaya Beach.', 'https://rippleafrica.org/lake-malawi-accommodation/', 132, 145),
 ];
