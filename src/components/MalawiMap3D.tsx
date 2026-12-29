@@ -533,9 +533,13 @@ export function MalawiMap3D({
           continue;
         }
 
-        if (!prev || !prev.visible || Math.abs(rx - prev.x) > 0.05 || Math.abs(ry - prev.y) > 0.05) {
+        // React may recreate a pin after a category filter removes and restores it.
+        // The RAF cache survives that render, so also inspect the actual DOM state:
+        // a newly mounted pin starts hidden even if the cached entry says it was visible.
+        const needsReveal = el.style.visibility !== 'visible' || el.style.opacity === '0';
+        if (!prev || !prev.visible || needsReveal || Math.abs(rx - prev.x) > 0.05 || Math.abs(ry - prev.y) > 0.05) {
           el.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -100%)`;
-          if (!prev || !prev.visible) {
+          if (!prev || !prev.visible || needsReveal) {
             el.style.visibility = 'visible';
             el.style.opacity = '1';
             el.style.pointerEvents = 'auto';
