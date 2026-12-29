@@ -1,64 +1,59 @@
 type WorkerEnv = {
   ASSETS: { fetch(request: Request): Promise<Response> };
   API_ORIGIN?: string;
-  GOOGLE_MAPS_API_KEY?: string;
 };
 
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
-    // Keep the Google API key server-side; browsers receive only short-lived photo URLs.
-    if (url.pathname.startsWith('/places/')) {
+    // Free, openly licensed photo search. No API key or billing is required.
+    if (url.pathname === '/media/search') {
       if (request.method !== 'GET') return Response.json({ detail: 'Method not allowed.' }, { status: 405, headers: { Allow: 'GET' } });
-      if (!env.GOOGLE_MAPS_API_KEY) return Response.json({ detail: 'Google Places is not configured.' }, { status: 503 });
-      if (url.pathname === '/places/search') {
-        const query = (url.searchParams.get('query') || '').trim();
-        if (query.length < 3 || query.length > 180) return Response.json({ detail: 'Provide a place search between 3 and 180 characters.' }, { status: 400 });
-        try {
-          const upstream = await fetch('https://places.googleapis.com/v1/places:searchText', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_MAPS_API_KEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.photos' },
-            body: JSON.stringify({ textQuery: query, regionCode: 'MW', maxResultCount: 3 }),
-          });
-          if (!upstream.ok) {
-            console.error(JSON.stringify({ message: 'Google Places search failed', status: upstream.status }));
-            return Response.json({ detail: 'Place photo search is temporarily unavailable.' }, { status: upstream.status >= 500 ? 502 : upstream.status });
-          }
-          const data = await upstream.json() as {
-            places?: Array<{ id?: string; displayName?: { text?: string }; formattedAddress?: string; photos?: Array<{ name?: string; authorAttributions?: Array<{ displayName?: string; uri?: string }> }> }>;
-          };
-          const places = (data.places || []).slice(0, 3).map((place) => ({
-            id: place.id || '', displayName: place.displayName?.text || '', formattedAddress: place.formattedAddress || '',
-            photos: (place.photos || []).slice(0, 3).filter((photo) => Boolean(photo.name)).map((photo) => ({
-              name: photo.name, authorAttributions: (photo.authorAttributions || []).map((author) => ({ displayName: author.displayName || '', uri: author.uri || '' })),
-            })),
-          }));
-          return Response.json({ places }, { headers: { 'Cache-Control': 'no-store' } });
-        } catch (error) {
-          console.error(JSON.stringify({ message: 'Google Places search request failed', error: error instanceof Error ? error.message : String(error) }));
-          return Response.json({ detail: 'Place photo search is temporarily unavailable.' }, { status: 502 });
+      const query = (url.searchParams.get('query') || '').trim();
+      if (query.length < 3 || query.length > 180) return Response.json({ detail: 'Provide a photo search between 3 and 180 characters.' }, { status: 400 });
+      const cache = (caches as unknown as { default: Cache }).default;
+      const cacheKey = new Request(new URL(`/media/search?query=${encodeURIComponent(query.toLocaleLowerCase())}`, url.origin));
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      } catch { /* Cache is an optimization only. */ }
+      try {
+        const upstreamUrl = new URL('https://api.openverse.org/v1/images/');
+        upstreamUrl.searchParams.set('q', query);
+        upstreamUrl.searchParams.set('page_size', '20');
+        upstreamUrl.searchParams.set('mature', 'false');
+        upstreamUrl.searchParams.set('license_type', 'commercial');
+        upstreamUrl.searchParams.set('size', 'large');
+        upstreamUrl.searchParams.set('filter_dead', 'true');
+        const upstream = await fetch(upstreamUrl, { headers: { Accept: 'application/json' } });
+        if (!upstream.ok) {
+          console.error(JSON.stringify({ message: 'Openverse image search failed', status: upstream.status }));
+          return Response.json({ detail: 'Open photo search is temporarily unavailable.' }, { status: 502 });
         }
+        const data = await upstream.json() as { results?: Array<{
+          url?: string; title?: string; creator?: string; creator_url?: string;
+          foreign_landing_url?: string; license?: string; license_version?: string; license_url?: string;
+          width?: number; height?: number;
+        }> };
+        const results = (data.results || []).filter((item) =>
+          item.url?.startsWith('https://') && item.foreign_landing_url?.startsWith('https://') &&
+          Boolean(item.license) && (item.width || 0) >= 800 && (item.height || 0) >= 450
+        ).slice(0, 20).map((item) => ({
+          url: item.url, title: item.title || '', creator: item.creator || '',
+          creatorUrl: item.creator_url || '', sourceUrl: item.foreign_landing_url || '',
+          license: item.license || '', licenseVersion: item.license_version || '',
+          licenseUrl: item.license_url || '',
+        }));
+        const response = Response.json({ results }, { headers: {
+          'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+          'Access-Control-Allow-Origin': url.origin,
+        } });
+        try { await cache.put(cacheKey, response.clone()); } catch { /* Cache unavailable. */ }
+        return response;
+      } catch (error) {
+        console.error(JSON.stringify({ message: 'Openverse image search request failed', error: error instanceof Error ? error.message : String(error) }));
+        return Response.json({ detail: 'Open photo search is temporarily unavailable.' }, { status: 502 });
       }
-      if (url.pathname === '/places/photo') {
-        const name = url.searchParams.get('name') || '';
-        if (!/^places\/[A-Za-z0-9_-]+\/photos\/[A-Za-z0-9_-]+$/.test(name)) return Response.json({ detail: 'Invalid Google photo reference.' }, { status: 400 });
-        try {
-          const photoUrl = new URL(`https://places.googleapis.com/v1/${name}/media`);
-          photoUrl.searchParams.set('maxWidthPx', '1600');
-          photoUrl.searchParams.set('skipHttpRedirect', 'true');
-          const upstream = await fetch(photoUrl, { headers: { 'X-Goog-Api-Key': env.GOOGLE_MAPS_API_KEY } });
-          if (!upstream.ok) return Response.json({ detail: 'This photo is no longer available. Please refresh the listing.' }, { status: upstream.status >= 500 ? 502 : upstream.status });
-          const data = await upstream.json() as { photoUri?: string };
-          if (!data.photoUri) return Response.json({ detail: 'No photo is available for this place.' }, { status: 404 });
-          const resolved = new URL(data.photoUri);
-          if (resolved.protocol !== 'https:' || !resolved.hostname.endsWith('googleusercontent.com')) return Response.json({ detail: 'Google returned an unsupported photo URL.' }, { status: 502 });
-          return Response.json({ photoUri: resolved.toString() }, { headers: { 'Cache-Control': 'no-store' } });
-        } catch (error) {
-          console.error(JSON.stringify({ message: 'Google Places photo request failed', error: error instanceof Error ? error.message : String(error) }));
-          return Response.json({ detail: 'Place photo is temporarily unavailable.' }, { status: 502 });
-        }
-      }
-      return Response.json({ detail: 'Unknown Places endpoint.' }, { status: 404 });
     }
     const geographySources: Record<string, string> = {
       districts: 'https://bitacanalytics.r-universe.dev/mwmapdata/data/mw_level_2/json',
