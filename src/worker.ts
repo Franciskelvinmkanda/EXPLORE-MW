@@ -33,7 +33,7 @@ export default {
         const data = await upstream.json() as { results?: Array<{
           url?: string; title?: string; creator?: string; creator_url?: string;
           foreign_landing_url?: string; license?: string; license_version?: string; license_url?: string;
-          width?: number; height?: number;
+          width?: number; height?: number; tags?: Array<{ name?: string }>;
         }> };
         const results = (data.results || []).filter((item) =>
           item.url?.startsWith('https://') && item.foreign_landing_url?.startsWith('https://') &&
@@ -42,7 +42,7 @@ export default {
           url: item.url, title: item.title || '', creator: item.creator || '',
           creatorUrl: item.creator_url || '', sourceUrl: item.foreign_landing_url || '',
           license: item.license || '', licenseVersion: item.license_version || '',
-          licenseUrl: item.license_url || '',
+          licenseUrl: item.license_url || '', tags: (item.tags || []).map((tag) => tag.name || '').filter(Boolean),
         }));
         const response = Response.json({ results }, { headers: {
           'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
