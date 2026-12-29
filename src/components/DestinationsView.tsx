@@ -244,7 +244,24 @@ export function DestinationsView({
                 {filteredAccommodations.map((stay) => {
                   const isSaved = savedIds.has(stay.id);
                   return (
-                    <article key={stay.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5">
+                    <article key={stay.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+                        {stay.galleryImages?.[0]?.url ? (
+                          <img
+                            src={stay.galleryImages[0].url}
+                            alt={stay.galleryImages[0].alt || stay.name}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
+                            <MapPin className="h-6 w-6" aria-hidden="true" />
+                            <span className="text-[11px] font-medium">Photo not yet verified</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-start justify-between gap-3">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
                           <MapPin className="h-3 w-3" />
@@ -293,6 +310,7 @@ export function DestinationsView({
                             <Plus className="h-4 w-4" />
                           </button>
                         </div>
+                      </div>
                       </div>
                     </article>
                   );
