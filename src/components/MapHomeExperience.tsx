@@ -314,7 +314,7 @@ export function MapHomeExperience({
           className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-full max-w-xl md:block"
           style={{
             background:
-              'linear-gradient(90deg, rgba(6, 27, 53, 0.78) 0%, rgba(6, 27, 53, 0.36) 55%, rgba(6, 27, 53, 0) 100%)',
+              'linear-gradient(90deg, rgba(6, 27, 53, 0.18) 0%, rgba(6, 27, 53, 0.08) 48%, rgba(6, 27, 53, 0) 100%)',
           }}
         />
         <div
