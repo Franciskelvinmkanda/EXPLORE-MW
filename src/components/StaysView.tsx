@@ -457,6 +457,11 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
               <p className="mt-4 text-xs leading-relaxed text-[#555E5B]">
                 {selectedStay.contactNote}
               </p>
+              {selectedStay.sourceUrl && (
+                <a href={selectedStay.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                  View directory source <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
 
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
