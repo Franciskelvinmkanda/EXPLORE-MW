@@ -6,7 +6,7 @@ import {
   type DestinationCategory,
 } from '../services/destinationsApi';
 import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
-import { GooglePlacePhoto } from './GooglePlacePhoto';
+import { OpenLicensedPhoto } from './OpenLicensedPhoto';
 
 interface DestinationsViewProps {
   destinations: ApiDestinationDTO[];
@@ -256,7 +256,7 @@ export function DestinationsView({
                             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                           />
                         ) : (
-                          <GooglePlacePhoto placeName={stay.name} district={stay.district} regionName={stay.regionName} />
+                          <OpenLicensedPhoto placeName={stay.name} district={stay.district} regionName={stay.regionName} />
                         )}
                       </div>
                       <div className="flex flex-1 flex-col p-5">
@@ -354,7 +354,7 @@ export function DestinationsView({
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                     ) : (
-                      <GooglePlacePhoto
+                      <OpenLicensedPhoto
                         placeName={dest.name}
                         district={dest.district.name}
                         regionName={dest.region.name}
