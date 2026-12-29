@@ -249,6 +249,19 @@ export function Footer({
           <p>&copy; {year} EXPLORE MW. All rights reserved.</p>
           <p>Discover Malawi. Experience more.</p>
         </div>
+        <p className="mt-3 max-w-5xl text-[11px] leading-relaxed text-white/65">
+          Photography:
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Island_in_the_malawi_lake.jpg" target="_blank" rel="noreferrer">i_pinz</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Nyika_grassland.jpg" target="_blank" rel="noreferrer">Dr. Thomas Wagner</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Mount_Mulanje_(15507716559).jpg" target="_blank" rel="noreferrer">David Davies</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Elephants_in_Liwonde_National_Park.JPG" target="_blank" rel="noreferrer">Brian Dell</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Zomba_Plateau_seen_from_south.jpg" target="_blank" rel="noreferrer">Felefuchs</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Ilala_in_Likoma_Island.jpg" target="_blank" rel="noreferrer">Davidktorza</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Mumbo_Island_jetty.jpg" target="_blank" rel="noreferrer">Akerbeltz</a>,
+          {' '}<a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Chongoni_rock_art.jpg" target="_blank" rel="noreferrer">Malawi</a>
+          {' '}and the <a className="underline underline-offset-2 hover:text-white" href="https://commons.wikimedia.org/wiki/File:Mganda_dance.jpg" target="_blank" rel="noreferrer">National Archives of Malawi</a>.
+          {' '}Licence details are listed on each source page.
+        </p>
       </div>
     </footer>
   );
