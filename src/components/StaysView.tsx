@@ -431,6 +431,20 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 {selectedStay.description}
               </p>
 
+              <div className="mt-4 rounded-lg bg-slate-50 p-3">
+                <p className="text-xs text-slate-600">
+                  No property photograph has been verified for this listing yet.
+                </p>
+                <a
+                  href={`https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(`${selectedStay.name} ${selectedStay.district} Malawi`)}&title=Special:MediaSearch&type=image`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 inline-flex text-xs font-semibold text-primary underline underline-offset-2"
+                >
+                  Search openly licensed photos
+                </a>
+              </div>
+
               <dl className="mt-5 divide-y divide-[#ECEEEB] border-y border-[#E4E5E2] text-sm">
                 <div className="flex justify-between gap-4 py-2.5">
                   <dt className="text-[#555E5B]">Listing status</dt>
