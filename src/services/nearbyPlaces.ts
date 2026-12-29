@@ -96,15 +96,15 @@ export async function findNearbyPlaces(
   const places = (payload.elements ?? []).flatMap((element) => {
     const tags = element.tags ?? {};
     const name = tags.name || tags['name:en'];
-    const point = element.type === 'node'
-      ? { latitude: element.lat, longitude: element.lon }
-      : element.center
+    const point: { latitude: number; longitude: number } | null = element.type === 'node'
+      ? typeof element.lat === 'number' && typeof element.lon === 'number'
+        ? { latitude: element.lat, longitude: element.lon }
+        : null
+      : element.center && typeof element.center.lat === 'number' && typeof element.center.lon === 'number'
         ? { latitude: element.center.lat, longitude: element.center.lon }
         : null;
     const category = classify(tags);
-    if (!name || !point || !category || typeof point.latitude !== 'number' || typeof point.longitude !== 'number') {
-      return [];
-    }
+    if (!name || !point || !category) return [];
     const distanceMetres = distanceBetweenMetres(origin, point);
     return [{
       id: `${element.type}-${element.id}`,
