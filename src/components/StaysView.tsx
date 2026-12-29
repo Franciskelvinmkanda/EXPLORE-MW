@@ -3,6 +3,7 @@ import {
   BookmarkCheck,
   Building2,
   ExternalLink,
+  ImageOff,
   List,
   Map as MapIcon,
   Plus,
@@ -333,14 +334,21 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
 
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECEEEB] pt-4">
                     <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setExternalNotice(stay)}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-primary-hover"
-                      >
-                        Provider link
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </button>
+                      {stay.providerWebsiteUrl ? (
+                        <a
+                          href={stay.providerWebsiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-primary-hover"
+                        >
+                          Provider website
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md bg-slate-100 px-3.5 py-2 text-xs font-medium text-slate-500" title="A verified provider website has not been found yet">
+                          Website unavailable
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => setSelectedStay(stay)}
@@ -405,7 +413,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
             onClick={() => setSelectedStay(null)}
           >
             <div
-              className="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl"
+              className="max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-4">
@@ -427,23 +435,36 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 </button>
               </div>
 
-              <p className="mt-3 text-sm leading-relaxed text-[#252B29]">
+              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2">
+                {selectedStay.galleryImages?.[0] ? (
+                  <a href={selectedStay.galleryImages[0].url} target="_blank" rel="noreferrer" className="group relative col-span-2 row-span-2 min-h-52 overflow-hidden rounded-lg bg-slate-100 sm:min-h-80">
+                    <img src={selectedStay.galleryImages[0].url} alt={selectedStay.galleryImages[0].alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  </a>
+                ) : (
+                  <div className="col-span-2 row-span-2 flex min-h-52 flex-col items-center justify-center gap-2 rounded-lg bg-slate-100 text-slate-500 sm:min-h-80">
+                    <ImageOff className="h-7 w-7" />
+                    <span className="text-xs">No verified property photo yet</span>
+                  </div>
+                )}
+                {[1, 2].map((index) => {
+                  const photo = selectedStay.galleryImages?.[index];
+                  return photo ? (
+                    <a key={index} href={photo.url} target="_blank" rel="noreferrer" className="group relative min-h-24 overflow-hidden rounded-lg bg-slate-100 sm:min-h-0">
+                      <img src={photo.url} alt={photo.alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    </a>
+                  ) : (
+                    <div key={index} className="flex min-h-24 items-center justify-center rounded-lg bg-slate-100 text-slate-400 sm:min-h-0">
+                      <ImageOff className="h-5 w-5" />
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[10px] text-slate-500">
+                {selectedStay.galleryImages?.length ? 'Property photos from the provider’s official website.' : 'Property photography is awaiting verification. No unrelated or generated photos are shown.'}
+              </p>
+              <p className="mt-4 text-sm leading-relaxed text-[#252B29]">
                 {selectedStay.description}
               </p>
-
-              <div className="mt-4 rounded-lg bg-slate-50 p-3">
-                <p className="text-xs text-slate-600">
-                  No property photograph has been verified for this listing yet.
-                </p>
-                <a
-                  href={`https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(`${selectedStay.name} ${selectedStay.district} Malawi`)}&title=Special:MediaSearch&type=image`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-1 inline-flex text-xs font-semibold text-primary underline underline-offset-2"
-                >
-                  Search openly licensed photos
-                </a>
-              </div>
 
               <dl className="mt-5 divide-y divide-[#ECEEEB] border-y border-[#E4E5E2] text-sm">
                 <div className="flex justify-between gap-4 py-2.5">
@@ -471,11 +492,18 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
               <p className="mt-4 text-xs leading-relaxed text-[#555E5B]">
                 {selectedStay.contactNote}
               </p>
-              {selectedStay.sourceUrl && (
-                <a href={selectedStay.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                  View directory source <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
+              <div className="mt-4 flex flex-wrap gap-3">
+                {selectedStay.providerWebsiteUrl && (
+                  <a href={selectedStay.providerWebsiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover">
+                    Visit provider website <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+                {selectedStay.sourceUrl && (
+                  <a href={selectedStay.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:underline">
+                    Directory source <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
                 <button
@@ -499,12 +527,11 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 <button
                   type="button"
                   onClick={() => {
-                    setExternalNotice(selectedStay);
-                    setSelectedStay(null);
+                    if (selectedStay.providerWebsiteUrl) window.open(selectedStay.providerWebsiteUrl, '_blank', 'noopener,noreferrer');
                   }}
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D8D3] px-4 py-2 text-sm font-medium text-[#171C1B] hover:bg-[#F3F4F2]"
                 >
-                  External booking boundary
+                  Visit provider website
                   <ExternalLink className="h-3.5 w-3.5" />
                 </button>
               </div>
