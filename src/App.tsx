@@ -302,6 +302,7 @@ export function App() {
         {route === 'destinations' && (
           <DestinationsView
             destinations={destinations}
+            accommodations={REFERENCE_ACCOMMODATIONS}
             loading={dataLoading}
             dataSource={dataSource}
             pagesFetched={pagesFetched}
