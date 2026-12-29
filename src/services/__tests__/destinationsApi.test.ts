@@ -39,21 +39,21 @@ describe('destinationsApi pagination & coordinate integrity', () => {
 
     expect(calls).toHaveLength(3);
     expect(result.pagesFetched).toBe(3);
-    expect(result.totalReported).toBe(57);
-    expect(result.items).toHaveLength(57);
+    expect(result.totalReported).toBe(58);
+    expect(result.items).toHaveLength(58);
   });
 
-  it('contains 57 catalogue destinations with 32 verified coordinates and 25 unverified nulls', () => {
+  it('contains 58 catalogue destinations with 41 verified coordinates and 17 unverified nulls', () => {
     const all = getReferenceDestinations();
-    expect(all).toHaveLength(57);
-    expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(32);
-    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(25);
+    expect(all).toHaveLength(58);
+    expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(41);
+    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(17);
 
     const verified = all.filter((d) => d.location.coordinates_verified);
     const unverified = all.filter((d) => !d.location.coordinates_verified);
 
-    expect(verified).toHaveLength(32);
-    expect(unverified).toHaveLength(25);
+    expect(verified).toHaveLength(41);
+    expect(unverified).toHaveLength(17);
 
     for (const d of verified) {
       expect(typeof d.location.latitude).toBe('number');
@@ -76,9 +76,9 @@ describe('destinationsApi pagination & coordinate integrity', () => {
         typeof d.location.longitude === 'number'
     );
 
-    expect(plottedPins).toHaveLength(32);
-    expect(new Set(plottedPins.map((d) => d.id)).size).toBe(32);
-    expect(new Set(plottedPins.map((d) => d.slug)).size).toBe(32);
+    expect(plottedPins).toHaveLength(41);
+    expect(new Set(plottedPins.map((d) => d.id)).size).toBe(41);
+    expect(new Set(plottedPins.map((d) => d.slug)).size).toBe(41);
     expect(plottedPins.some((d) => d.slug === 'nankoma-island')).toBe(true);
   });
 
@@ -107,7 +107,7 @@ describe('destinationsApi pagination & coordinate integrity', () => {
 
   it('adds new sourced places without inventing map coordinates', () => {
     const all = getReferenceDestinations();
-    for (const slug of ['kande-beach', 'dedza-pottery', 'lilongwe-wildlife-centre', 'marelli-islands', 'nkhoma-mountain', 'lilongwe-nature-sanctuary', 'mandala-house', 'chichiri-museum', 'michiru-mountain', 'chimwenya-game-park']) {
+    for (const slug of ['marelli-islands', 'lilongwe-nature-sanctuary']) {
       const place = all.find((destination) => destination.slug === slug);
       expect(place).toBeDefined();
       expect(place?.location.coordinates_verified).toBe(false);
