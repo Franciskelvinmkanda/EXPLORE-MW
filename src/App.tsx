@@ -289,7 +289,7 @@ export function App() {
             onExploreDestination={(dest) => setDetailDest(dest)}
             onNavigate={(next) => setRoute(next)}
           />
-          <NearbyPlaces />
+          <NearbyPlaces destinations={destinations} />
         )}
 
         {route !== 'explore' && (
@@ -318,7 +318,7 @@ export function App() {
               onToggleSave={handleToggleSave}
               onAddToTrip={handleAddToTrip}
             />
-            <NearbyPlaces />
+            <NearbyPlaces destinations={destinations} />
           </>
         )}
 
