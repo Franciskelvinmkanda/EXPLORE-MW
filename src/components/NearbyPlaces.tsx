@@ -161,6 +161,13 @@ export function NearbyPlaces() {
                           {formatDistance(place.distanceMetres)}
                         </span>
                       </div>
+                      {(place.openingHours || place.phone || place.website) && (
+                        <div className="mt-3 space-y-1 text-xs text-slate-500">
+                          {place.openingHours && <p>Hours: {place.openingHours}</p>}
+                          {place.phone && <p>Phone: <a href={`tel:${place.phone}`} className="hover:text-primary">{place.phone}</a></p>}
+                          {place.website && <p><a href={place.website} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">Visit website</a></p>}
+                        </div>
+                      )}
                       <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
                         <a href={place.osmUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-primary">
                           <MapPin className="h-3.5 w-3.5" /> OpenStreetMap
