@@ -80,6 +80,8 @@ export interface AccommodationRecord {
   lastChecked: string;
   mapX: number;
   mapY: number;
+  providerWebsiteUrl?: string;
+  galleryImages?: { url: string; alt: string; sourceUrl: string }[];
 }
 
 export interface ExperienceRecord {
