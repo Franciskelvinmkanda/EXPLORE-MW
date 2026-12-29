@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ApiDestinationDTO } from '../services/destinationsApi';
 import { Compass, ExternalLink, LocateFixed, MapPin, RefreshCw } from 'lucide-react';
 import {
   findNearbyPlaces,
@@ -23,14 +24,40 @@ const CATEGORY_ORDER: NearbyPlaceCategory[] = [
   'food',
 ];
 
-export function NearbyPlaces() {
+export function NearbyPlaces({ destinations }: { destinations: ApiDestinationDTO[] }) {
   const [places, setPlaces] = useState<NearbyPlace[]>([]);
   const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [originLabel, setOriginLabel] = useState('your location');
+  const [selectedDestination, setSelectedDestination] = useState('');
   const [radius, setRadius] = useState(10_000);
   const [activeCategory, setActiveCategory] = useState<NearbyPlaceCategory | 'all'>('all');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
+
+  const searchAt = async (latitude: number, longitude: number, label: string) => {
+    setPosition({ latitude, longitude });
+    setOriginLabel(label);
+    setLoading(true);
+    setError('');
+    try {
+      setPlaces(await findNearbyPlaces(latitude, longitude, radius));
+      setSearched(true);
+      setActiveCategory('all');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Nearby places could not be loaded.');
+      setPlaces([]);
+      setSearched(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const searchSelectedDestination = () => {
+    const destination = destinations.find((item) => item.slug === selectedDestination);
+    if (!destination || typeof destination.location.latitude !== 'number' || typeof destination.location.longitude !== 'number') return;
+    void searchAt(destination.location.latitude, destination.location.longitude, destination.name);
+  };
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -41,18 +68,7 @@ export function NearbyPlaces() {
     setError('');
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
-        const nextPosition = { latitude: coords.latitude, longitude: coords.longitude };
-        setPosition(nextPosition);
-        try {
-          const results = await findNearbyPlaces(coords.latitude, coords.longitude, radius);
-          setPlaces(results);
-          setSearched(true);
-        } catch (err) {
-          setError(err instanceof Error ? err.message : 'Nearby places could not be loaded.');
-          setPlaces([]);
-        } finally {
-          setLoading(false);
-        }
+        await searchAt(coords.latitude, coords.longitude, 'your current location');
       },
       (geoError) => {
         setLoading(false);
@@ -94,7 +110,7 @@ export function NearbyPlaces() {
               What’s nearby?
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Find attractions, places to stay and places to eat around your current location in Malawi.
+              Find attractions, places to stay and places to eat around your current location or a mapped destination in Malawi.
               Your location is only requested when you choose to search.
             </p>
           </div>
@@ -106,6 +122,30 @@ export function NearbyPlaces() {
           >
             {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
             {loading ? 'Finding places…' : searched ? 'Refresh nearby places' : 'Use my location'}
+          </button>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label className="min-w-0 flex-1">
+            <span className="mb-1.5 block text-xs font-semibold text-slate-600">Or explore around a destination</span>
+            <select
+              value={selectedDestination}
+              onChange={(event) => setSelectedDestination(event.target.value)}
+              className="min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-primary"
+            >
+              <option value="">Choose a mapped destination</option>
+              {destinations.filter((item) => item.location.coordinates_verified && typeof item.location.latitude === 'number' && typeof item.location.longitude === 'number').map((item) => (
+                <option key={item.id} value={item.slug}>{item.name} · {item.region.name}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={searchSelectedDestination}
+            disabled={!selectedDestination || loading}
+            className="mt-5 inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-primary px-5 py-3 text-sm font-semibold text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40 sm:mt-5"
+          >
+            Search destination
           </button>
         </div>
 
@@ -131,7 +171,7 @@ export function NearbyPlaces() {
                   </button>
                 ))}
               </div>
-              <span className="text-xs text-slate-500">{filteredPlaces.length} places found</span>
+              <span className="text-xs text-slate-500">{filteredPlaces.length} places within {radius / 1_000} km of {originLabel}</span>
             </div>
 
             <div className="flex gap-2 overflow-x-auto pb-1">
@@ -188,8 +228,8 @@ export function NearbyPlaces() {
               </div>
             )}
             <p className="text-[11px] leading-relaxed text-slate-500">
-              Place data © OpenStreetMap contributors, available under the Open Database Licence (ODbL).
-              Listings may be incomplete or out of date; confirm details with the provider before travelling.
+              Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="font-medium underline">OpenStreetMap contributors</a>, available under the Open Database Licence (ODbL).
+              Your location is sent to OpenStreetMap only when you search and is not saved by EXPLORE MW. Listings may be incomplete or out of date; confirm details with the provider before travelling.
             </p>
           </div>
         )}
