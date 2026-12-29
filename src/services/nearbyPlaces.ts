@@ -59,6 +59,8 @@ function classify(tags: Record<string, string>): NearbyPlaceCategory | null {
   return null;
 }
 
+const nearbyCache = new Map<string, { expiresAt: number; places: NearbyPlace[] }>();
+
 export async function findNearbyPlaces(
   latitude: number,
   longitude: number,
@@ -71,6 +73,10 @@ export async function findNearbyPlaces(
   if (![2_000, 5_000, 10_000, 25_000].includes(radiusMetres)) {
     throw new Error('Choose a supported search radius.');
   }
+
+  const cacheKey = `${latitude.toFixed(3)}|${longitude.toFixed(3)}|${radiusMetres}`;
+  const cached = nearbyCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.places;
 
   const around = `around:${radiusMetres},${latitude},${longitude}`;
   const query = `[out:json][timeout:25];(
@@ -121,7 +127,9 @@ export async function findNearbyPlaces(
     const existing = unique.get(key);
     if (!existing || place.distanceMetres < existing.distanceMetres) unique.set(key, place);
   }
-  return [...unique.values()].sort((a, b) => a.distanceMetres - b.distanceMetres).slice(0, 40);
+  const sorted = [...unique.values()].sort((a, b) => a.distanceMetres - b.distanceMetres).slice(0, 40);
+  nearbyCache.set(cacheKey, { expiresAt: Date.now() + 5 * 60 * 1000, places: sorted });
+  return sorted;
 }
 
 export function formatDistance(distanceMetres: number): string {
