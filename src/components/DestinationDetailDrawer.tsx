@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Bookmark, BookmarkCheck, Flag, MapPin, Navigation, Plus, X } from 'lucide-react';
 import { CATEGORY_META, type ApiDestinationDTO } from '../services/destinationsApi';
+import { GooglePlacePhoto } from './GooglePlacePhoto';
 import type { SaveableItemType } from '../types';
 
 interface DestinationDetailDrawerProps {
@@ -72,18 +73,11 @@ export function DestinationDetailDrawer({
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
-              <MapPin className="h-8 w-8" aria-hidden="true" />
-              <span className="text-xs font-medium">Photo not yet verified</span>
-              <a
-                href={`https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(`${destination.name} Malawi`)}&title=Special:MediaSearch&type=image`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs font-semibold text-primary underline underline-offset-2"
-              >
-                Find openly licensed photos
-              </a>
-            </div>
+            <GooglePlacePhoto
+              placeName={destination.name}
+              district={destination.district.name}
+              regionName={destination.region.name}
+            />
           )}
           <button
             type="button"
