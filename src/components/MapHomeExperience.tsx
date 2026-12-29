@@ -25,10 +25,12 @@ import {
   type DestinationCategory,
 } from '../services/destinationsApi';
 import { MalawiMap3D } from './MalawiMap3D';
+import type { AccommodationRecord } from '../types';
 import type { AppRoute } from './Header';
 
 interface MapHomeExperienceProps {
   destinations: ApiDestinationDTO[];
+  accommodations: AccommodationRecord[];
   loading: boolean;
   dataSource: 'live-api' | 'reference-fallback';
   pagesFetched: number;
@@ -73,6 +75,7 @@ const CATEGORY_ORDER: DestinationCategory[] = [
   'mountains',
   'heritage',
   'culture',
+  'accommodation',
 ];
 
 function CategoryIcon({ cat }: { cat: DestinationCategory }) {
@@ -87,11 +90,14 @@ function CategoryIcon({ cat }: { cat: DestinationCategory }) {
       return <Landmark className="h-4 w-4" />;
     case 'culture':
       return <Users className="h-4 w-4" />;
+    case 'accommodation':
+      return <Building2 className="h-4 w-4" />;
   }
 }
 
 export function MapHomeExperience({
   destinations,
+  accommodations,
   activeCategory,
   onChangeCategory,
   selectedDestination,
@@ -178,18 +184,58 @@ export function MapHomeExperience({
     [activeStageId]
   );
 
+  // Group stays by their linked destination area. The pin marks the destination area,
+  // not an independently verified property entrance or exact building coordinate.
+  const accommodationAreaPins = useMemo<ApiDestinationDTO[]>(() => {
+    const groups = new Map<string, AccommodationRecord[]>();
+    for (const stay of accommodations) {
+      const current = groups.get(stay.destinationSlug) ?? [];
+      current.push(stay);
+      groups.set(stay.destinationSlug, current);
+    }
+    return Array.from(groups.entries()).flatMap(([destinationSlug, stays]) => {
+      const destination = destinations.find((item) => item.slug === destinationSlug);
+      if (
+        !destination?.location.coordinates_verified ||
+        typeof destination.location.latitude !== 'number' ||
+        typeof destination.location.longitude !== 'number'
+      ) return [];
+      return [{
+        id: `accommodation-area-${destinationSlug}`,
+        slug: `accommodation-${destinationSlug}`,
+        name: `${stays.length} stays near ${destination.name}`,
+        summary: `${stays.length} accommodation listings are associated with this destination area. Individual property coordinates have not been independently verified.`,
+        description: `Accommodation area for ${destination.name}.`,
+        destination_type: 'accommodation',
+        region: destination.region,
+        district: destination.district,
+        location: destination.location,
+        images: [],
+        practical_information: 'Open Accommodation to review listings and contact providers directly.',
+        source_name: 'EXPLORE MW accommodation directory',
+        updated_at: new Date().toISOString(),
+        is_reference_fallback: true,
+      }];
+    });
+  }, [accommodations, destinations]);
+
+  const mapDestinations = useMemo(
+    () => activeCategory === 'accommodation'
+      ? accommodationAreaPins
+      : activeCategory === 'all'
+        ? [...destinations, ...accommodationAreaPins]
+        : destinations,
+    [activeCategory, accommodationAreaPins, destinations]
+  );
+
   const regionStats = useMemo(() => {
     const regionSlug = activeStage.regionSlug;
     if (regionSlug === 'all') {
-      const verified = destinations.filter((d) => d.location.coordinates_verified).length;
-      return {
-        verified,
-        unverified: destinations.length - verified,
-        featured: [],
-      };
+      const verified = mapDestinations.filter((d) => d.location.coordinates_verified).length;
+      return { verified, unverified: mapDestinations.length - verified, featured: [] };
     }
 
-    const inRegion = destinations.filter((d) => d.region.slug === regionSlug);
+    const inRegion = mapDestinations.filter((d) => d.region.slug === regionSlug);
     const verifiedItems = inRegion.filter(
       (d) =>
         d.location.coordinates_verified &&
@@ -200,7 +246,7 @@ export function MapHomeExperience({
       unverified: inRegion.filter((d) => !d.location.coordinates_verified).length,
       featured: verifiedItems,
     };
-  }, [destinations, activeStage.regionSlug, activeCategory]);
+  }, [mapDestinations, activeStage.regionSlug, activeCategory]);
 
   // Unified, interruptible ease-in-out cartographic camera flight between regions
   const jumpToStage = (stageId: MapStageId) => {
@@ -297,7 +343,7 @@ export function MapHomeExperience({
         className="sticky top-0 h-screen supports-[height:100dvh]:h-dvh w-full overflow-hidden transform-gpu"
       >
         <MalawiMap3D
-          destinations={destinations}
+          destinations={mapDestinations}
           scrollProgressRef={scrollProgressRef}
           isFlightRef={isFlightRef}
           flightCameraRef={flightCameraRef}
@@ -305,7 +351,10 @@ export function MapHomeExperience({
           activeCategory={activeCategory}
           selectedDestination={selectedDestination}
           onSelectDestination={onSelectDestination}
-          onExploreDestination={onExploreDestination}
+          onExploreDestination={(dest) => {
+            if (dest.destination_type === 'accommodation') onNavigate('stays');
+            else onExploreDestination(dest);
+          }}
           onJumpToStage={jumpToStage}
         />
 
