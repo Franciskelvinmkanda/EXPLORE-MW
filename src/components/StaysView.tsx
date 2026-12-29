@@ -15,7 +15,7 @@ import { ALL_AMENITIES } from '../data/catalog';
 import { REFERENCE_ACCOMMODATIONS } from '../data/accommodations';
 import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
 import { MalawiMap } from './MalawiMap';
-import { GooglePlacePhoto } from './GooglePlacePhoto';
+import { OpenLicensedPhoto } from './OpenLicensedPhoto';
 
 interface StaysViewProps {
   savedIds: Set<string>;
@@ -305,7 +305,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                     ) : (
-                      <GooglePlacePhoto placeName={stay.name} district={stay.district} regionName={stay.regionName} />
+                      <OpenLicensedPhoto placeName={stay.name} district={stay.district} regionName={stay.regionName} />
                     )}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
@@ -472,7 +472,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 </div>
               ) : (
                 <div className="mt-5">
-                  <GooglePlacePhoto
+                  <OpenLicensedPhoto
                     layout="gallery"
                     placeName={selectedStay.name}
                     district={selectedStay.district}
@@ -483,7 +483,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
               <p className="mt-2 text-[10px] text-slate-500">
                 {selectedStay.galleryImages?.length
                   ? 'Property photos from the provider’s official website.'
-                  : 'Openly licensed photographs are shown only when the property can be matched. Photographer and licence credits are displayed.'}
+                  : 'Provider-owned photographs are not embedded until reuse permission is confirmed. Visit the provider website to view the original property gallery.'}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#252B29]">
                 {selectedStay.description}
