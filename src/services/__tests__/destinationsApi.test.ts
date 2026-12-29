@@ -39,21 +39,21 @@ describe('destinationsApi pagination & coordinate integrity', () => {
 
     expect(calls).toHaveLength(3);
     expect(result.pagesFetched).toBe(3);
-    expect(result.totalReported).toBe(46);
-    expect(result.items).toHaveLength(46);
+    expect(result.totalReported).toBe(56);
+    expect(result.items).toHaveLength(56);
   });
 
   it('contains 46 published destinations with 31 verified coordinates and 15 unverified nulls', () => {
     const all = getReferenceDestinations();
     expect(all).toHaveLength(46);
     expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(31);
-    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(15);
+    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(25);
 
     const verified = all.filter((d) => d.location.coordinates_verified);
     const unverified = all.filter((d) => !d.location.coordinates_verified);
 
     expect(verified).toHaveLength(31);
-    expect(unverified).toHaveLength(15);
+    expect(unverified).toHaveLength(25);
 
     for (const d of verified) {
       expect(typeof d.location.latitude).toBe('number');
@@ -80,6 +80,37 @@ describe('destinationsApi pagination & coordinate integrity', () => {
     expect(new Set(plottedPins.map((d) => d.id)).size).toBe(31);
     expect(new Set(plottedPins.map((d) => d.slug)).size).toBe(31);
     expect(plottedPins.some((d) => d.slug === 'nankoma-island')).toBe(true);
+  });
+
+  it('only shows destination-specific photos with photographer and licence attribution', () => {
+    const all = getReferenceDestinations();
+    const pictured = all.filter((destination) => destination.images.length > 0);
+    expect(pictured.map((destination) => destination.slug).sort()).toEqual([
+      'chongoni-rock-art-area',
+      'likoma-island',
+      'liwonde-national-park',
+      'mount-mulanje',
+      'nyika-national-park',
+      'zomba-plateau',
+    ]);
+    for (const destination of pictured) {
+      expect(destination.images[0].source_name).toBeTruthy();
+      expect(destination.images[0].licence_note).toBeTruthy();
+      expect(destination.images[0].source_url).toMatch(/^https:\\/\\/commons\\.wikimedia\\.org\\/wiki\\/File:/);
+    }
+    expect(new Set(pictured.map((destination) => destination.images[0].url)).size).toBe(pictured.length);
+  });
+
+  it('adds new sourced places without inventing map coordinates', () => {
+    const all = getReferenceDestinations();
+    for (const slug of ['kande-beach', 'dedza-pottery', 'lilongwe-wildlife-centre', 'marelli-islands', 'nkhoma-mountain', 'lilongwe-nature-sanctuary', 'mandala-house', 'chichiri-museum', 'michiru-mountain', 'chimwenya-game-park']) {
+      const place = all.find((destination) => destination.slug === slug);
+      expect(place).toBeDefined();
+      expect(place?.location.coordinates_verified).toBe(false);
+      expect(place?.location.latitude).toBeNull();
+      expect(place?.location.longitude).toBeNull();
+      expect(place?.images).toEqual([]);
+    }
   });
 
   it('maps every real destination category to a distinct pin colour', () => {
