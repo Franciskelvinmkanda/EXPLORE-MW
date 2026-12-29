@@ -50,7 +50,7 @@ const record = (
   mapY,
 });
 
-export const REFERENCE_ACCOMMODATIONS: AccommodationRecord[] = [
+const accommodationRecords: AccommodationRecord[] = [
   // Northern Region
   record('stay-n-01', 'sunbird-chintheche', 'Sunbird Chintheche', 'northern-region', 'Northern Region', 'Nkhata Bay', 'chintheche', 'Lodge', 'A lakeside inn on the northern shores of Lake Malawi.', sunbirdSource, 126, 104),
   record('stay-n-02', 'makuzi-beach-lodge', 'Makuzi Beach Lodge', 'northern-region', 'Northern Region', 'Nkhata Bay', 'chintheche', 'Lodge', 'A private-bay lakeshore lodge near Chintheche.', directorySource, 129, 116),
@@ -104,3 +104,39 @@ export const REFERENCE_ACCOMMODATIONS: AccommodationRecord[] = [
 
   record('stay-n-10', 'mwaya-beach-visitor-chalets', 'Mwaya Beach Visitor Chalets', 'northern-region', 'Northern Region', 'Nkhata Bay', 'mwaya-beach', 'Lodge', 'Visitor chalets and guest accommodation operated by Ripple Africa at Mwaya Beach.', 'https://rippleafrica.org/lake-malawi-accommodation/', 132, 145),
 ];
+
+
+const providerWebsites: Record<string, string> = {
+  'sunbird-chintheche': 'https://www.sunbirdmalawi.com/hotels/sunbird-chintheche.html',
+  'makuzi-beach-lodge': 'https://www.makuzibeachlodge.com/',
+  'butterfly-space': 'https://butterflyspacemalawi.com/',
+  'kaya-mawa-lodge': 'https://greensafaris.com/kaya-mawa/',
+  'luwawa-forest-lodge': 'https://luwawalodge.com/',
+  'sunbird-capital': 'https://www.sunbirdmalawi.com/hotels/sunbird-capital.html',
+  'sunbird-lilongwe': 'https://www.sunbirdmalawi.com/hotels/sunbird-lilongwe.html',
+  'sunbird-livingstonia': 'https://www.sunbirdmalawi.com/hotels/sunbird-livingstonia.html',
+  'sunbird-waterfront': 'https://www.sunbirdmalawi.com/hotels/sunbird-waterfront.html',
+  'sunbird-mount-soche': 'https://www.sunbirdmalawi.com/hotels/sunbird-mount-soche.html',
+  'sunbird-ku-chawe': 'https://www.sunbirdmalawi.com/hotels/sunbird-ku-chawe.html',
+  'sunbird-nkopola': 'https://www.sunbirdmalawi.com/hotels/sunbird-nkopola.html',
+  'mvuu-lodge': 'https://cawsmw.com/lodges/mvuu-lodge/',
+};
+
+const propertyGalleries: Record<string, AccommodationRecord['galleryImages']> = {
+  'makuzi-beach-lodge': [
+    { url: 'https://static.wixstatic.com/media/9484a6_5e1b1314f5bb456cb1f7ac75feb86443~mv2_d_4000_3000_s_4_2.jpg/v1/fill/w_779%2Ch_584%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/9484a6_5e1b1314f5bb456cb1f7ac75feb86443~mv2_d_4000_3000_s_4_2.jpg', alt: 'Makuzi Beach Lodge lakeshore', sourceUrl: 'https://www.makuzibeachlodge.com/' },
+    { url: 'https://static.wixstatic.com/media/9484a6_f85b02a4261d47adb1b1bd107ba84648~mv2.jpg/v1/fit/w_416%2Ch_234%2Cq_90%2Cenc_avif%2Cquality_auto/9484a6_f85b02a4261d47adb1b1bd107ba84648~mv2.jpg', alt: 'Makuzi Beach Lodge accommodation', sourceUrl: 'https://www.makuzibeachlodge.com/' },
+    { url: 'https://static.wixstatic.com/media/9484a6_184dfab9309e419fafc40c394b031747~mv2.jpg/v1/fit/w_416%2Ch_234%2Cq_90%2Cenc_avif%2Cquality_auto/9484a6_184dfab9309e419fafc40c394b031747~mv2.jpg', alt: 'Makuzi Beach Lodge property', sourceUrl: 'https://www.makuzibeachlodge.com/' },
+  ],
+  'kaya-mawa-lodge': [
+    { url: 'https://greensafaris.com/img/kaya-mawa/accommodation/accommodation-standard-rooms.webp', alt: 'Kaya Mawa standard room', sourceUrl: 'https://greensafaris.com/kaya-mawa/' },
+    { url: 'https://greensafaris.com/img/processed/kaya-new/kaya-mawa-lodge-nkhwazi-bath.jpg', alt: 'Kaya Mawa Nkhwazi bathroom', sourceUrl: 'https://greensafaris.com/kaya-mawa/' },
+    { url: 'https://greensafaris.com/img/kaya-mawa/accommodation/accommodation-mbamba.webp', alt: 'Kaya Mawa Mbamba room', sourceUrl: 'https://greensafaris.com/kaya-mawa/' },
+  ],
+};
+
+export const REFERENCE_ACCOMMODATIONS: AccommodationRecord[] = accommodationRecords.map((stay) => ({
+  ...stay,
+  ...(providerWebsites[stay.slug] ? { providerWebsiteUrl: providerWebsites[stay.slug] } : {}),
+  ...(propertyGalleries[stay.slug] ? { galleryImages: propertyGalleries[stay.slug] } : {}),
+}));
