@@ -1,4 +1,5 @@
-import { Bookmark, BookmarkCheck, Flag, MapPin, Plus, X } from 'lucide-react';
+import { useState } from 'react';
+import { Bookmark, BookmarkCheck, Flag, MapPin, Navigation, Plus, X } from 'lucide-react';
 import { CATEGORY_META, type ApiDestinationDTO } from '../services/destinationsApi';
 import type { SaveableItemType } from '../types';
 
@@ -37,6 +38,18 @@ export function DestinationDetailDrawer({
   if (!destination) return null;
   const meta = CATEGORY_META[destination.destination_type];
   const img = destination.images[0];
+  const [showDirectionsPrompt, setShowDirectionsPrompt] = useState(false);
+  const mapsDestination = destination.location.coordinates_verified &&
+    typeof destination.location.latitude === 'number' &&
+    typeof destination.location.longitude === 'number'
+    ? `${destination.location.latitude},${destination.location.longitude}`
+    : `${destination.name}, ${destination.district.name}, Malawi`;
+  const openGoogleMapsDirections = (useCurrentLocation: boolean) => {
+    const params = new URLSearchParams({ api: '1', destination: mapsDestination });
+    if (useCurrentLocation) params.set('dir_action', 'navigate');
+    window.open(`https://www.google.com/maps/dir/?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    setShowDirectionsPrompt(false);
+  };
 
   return (
     <div
@@ -92,6 +105,14 @@ export function DestinationDetailDrawer({
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setShowDirectionsPrompt((visible) => !visible)}
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover"
+            >
+              <Navigation className="h-4 w-4" />
+              Get directions
+            </button>
             <button
               type="button"
               onClick={() =>
@@ -156,6 +177,22 @@ export function DestinationDetailDrawer({
               </button>
             )}
           </div>
+
+          {showDirectionsPrompt && (
+            <section className="rounded-xl border border-primary/15 bg-primary/5 p-4" aria-label="Google Maps directions">
+              <h3 className="text-sm font-semibold text-primary">Where are you starting your journey?</h3>
+              <p className="mt-1 text-sm text-slate-600">Would you like Google Maps to use your current location as the starting point?</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" onClick={() => openGoogleMapsDirections(true)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-hover">
+                  <Navigation className="h-4 w-4" /> Yes, use my current location
+                </button>
+                <button type="button" onClick={() => openGoogleMapsDirections(false)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-primary hover:bg-slate-50">
+                  I’ll choose my starting point
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">Google Maps opens in a new tab. It may ask for location permission if your current location is not available.</p>
+            </section>
+          )}
 
           <dl className="divide-y divide-slate-100 border-y border-slate-200 text-sm">
             <div className="py-3">
