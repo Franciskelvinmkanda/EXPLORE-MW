@@ -229,7 +229,7 @@ export function NearbyPlaces({ destinations }: { destinations: ApiDestinationDTO
             )}
             <p className="text-[11px] leading-relaxed text-slate-500">
               Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="font-medium underline">OpenStreetMap contributors</a>, available under the Open Database Licence (ODbL).
-              Search coordinates are sent to OpenStreetMap only when you search and are not saved by EXPLORE MW. Listings may be incomplete or out of date; confirm details with the provider before travelling.
+              Distances are straight-line estimates, so travel routes may be longer. Search coordinates are sent to OpenStreetMap only when you search and are not saved by EXPLORE MW. Listings may be incomplete or out of date; confirm details with the provider before travelling.
             </p>
           </div>
         )}
