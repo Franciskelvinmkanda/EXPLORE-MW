@@ -10,6 +10,7 @@ import { GuidesView } from './components/GuidesView';
 import { Header, type AppRoute } from './components/Header';
 import { LegalPageView } from './components/LegalPageView';
 import { MapHomeExperience } from './components/MapHomeExperience';
+import { REFERENCE_ACCOMMODATIONS } from './data/accommodations';
 import { NearbyPlaces } from './components/NearbyPlaces';
 import { SearchOverlay } from './components/SearchOverlay';
 import { StaysView } from './components/StaysView';
@@ -280,6 +281,7 @@ export function App() {
           <>
             <MapHomeExperience
               destinations={destinations}
+              accommodations={REFERENCE_ACCOMMODATIONS}
               loading={dataLoading}
               dataSource={dataSource}
               pagesFetched={pagesFetched}
