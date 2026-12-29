@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
+  Building2,
   ChevronDown,
   ChevronUp,
   Landmark,
