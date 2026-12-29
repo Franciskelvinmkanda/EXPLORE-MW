@@ -125,9 +125,19 @@ export function GooglePlacePhoto({
             />
             <span className="absolute inset-x-0 bottom-0 flex flex-wrap gap-x-1 bg-black/55 px-2 py-1 text-[9px] leading-tight text-white">
               {photo.attributions.map((author, authorIndex) => (
-                <span key={author.uri || author.displayName || authorIndex}>{author.displayName}</span>
+                <a
+                  key={author.uri || author.displayName || authorIndex}
+                  href={authorHref(author.uri)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  {author.displayName}
+                </a>
               ))}
-              <span>Google Photos</span>
+              <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                Google Maps
+              </a>
             </span>
           </a>
         )) : (
