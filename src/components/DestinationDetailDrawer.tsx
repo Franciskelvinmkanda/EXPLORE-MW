@@ -75,6 +75,14 @@ export function DestinationDetailDrawer({
             <div className="flex h-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
               <MapPin className="h-8 w-8" aria-hidden="true" />
               <span className="text-xs font-medium">Photo not yet verified</span>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${destination.name}, ${destination.district.name}, Malawi`)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs font-semibold text-primary underline underline-offset-2"
+              >
+                View place photos on Google Maps
+              </a>
             </div>
           )}
           <button
