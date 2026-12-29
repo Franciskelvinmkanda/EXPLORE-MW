@@ -88,11 +88,11 @@ describe('destinationsApi pagination & coordinate integrity', () => {
     expect(pictured.map((destination) => destination.slug).sort()).toEqual([
       'cape-maclear',
       'chichiri-museum',
-      'kande-beach',
-      'mandala-house',
       'chongoni-rock-art-area',
+      'kande-beach',
       'likoma-island',
       'liwonde-national-park',
+      'mandala-house',
       'mount-mulanje',
       'nyika-national-park',
       'zomba-plateau',
