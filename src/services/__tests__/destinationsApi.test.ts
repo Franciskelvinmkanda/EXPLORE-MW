@@ -39,21 +39,21 @@ describe('destinationsApi pagination & coordinate integrity', () => {
 
     expect(calls).toHaveLength(3);
     expect(result.pagesFetched).toBe(3);
-    expect(result.totalReported).toBe(58);
-    expect(result.items).toHaveLength(58);
+    expect(result.totalReported).toBe(56);
+    expect(result.items).toHaveLength(56);
   });
 
-  it('contains 58 catalogue destinations with 41 verified coordinates and 17 unverified nulls', () => {
+  it('contains 56 catalogue destinations with 41 verified coordinates and 15 unverified nulls', () => {
     const all = getReferenceDestinations();
-    expect(all).toHaveLength(58);
+    expect(all).toHaveLength(56);
     expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(41);
-    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(17);
+    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(15);
 
     const verified = all.filter((d) => d.location.coordinates_verified);
     const unverified = all.filter((d) => !d.location.coordinates_verified);
 
     expect(verified).toHaveLength(41);
-    expect(unverified).toHaveLength(17);
+    expect(unverified).toHaveLength(15);
 
     for (const d of verified) {
       expect(typeof d.location.latitude).toBe('number');
@@ -105,15 +105,26 @@ describe('destinationsApi pagination & coordinate integrity', () => {
     expect(new Set(pictured.map((destination) => destination.images[0].url)).size).toBe(pictured.length);
   });
 
-  it('adds new sourced places without inventing map coordinates', () => {
+  it('adds newly discovered places only when their map coordinates are verified', () => {
     const all = getReferenceDestinations();
-    for (const slug of ['marelli-islands', 'lilongwe-nature-sanctuary']) {
+    for (const slug of [
+      'kande-beach',
+      'dedza-pottery',
+      'lilongwe-wildlife-centre',
+      'nkhoma-mountain',
+      'mandala-house',
+      'chichiri-museum',
+      'michiru-mountain',
+      'chimwenya-game-park',
+      'mwaya-beach',
+      'maleri-island',
+    ]) {
       const place = all.find((destination) => destination.slug === slug);
       expect(place).toBeDefined();
-      expect(place?.location.coordinates_verified).toBe(false);
-      expect(place?.location.latitude).toBeNull();
-      expect(place?.location.longitude).toBeNull();
-      expect(place?.images).toEqual([]);
+      expect(place?.location.coordinates_verified).toBe(true);
+      expect(typeof place?.location.latitude).toBe('number');
+      expect(typeof place?.location.longitude).toBe('number');
+      expect(isWithinMalawiBbox(place!.location.latitude!, place!.location.longitude!)).toBe(true);
     }
   });
 
