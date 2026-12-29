@@ -18,7 +18,8 @@ export type DestinationCategory =
   | 'lakeshore'
   | 'mountains'
   | 'heritage'
-  | 'culture';
+  | 'culture'
+  | 'accommodation';
 
 export interface ApiDestinationDTO {
   id: string;
@@ -123,6 +124,16 @@ export const CATEGORY_META: Record<
     accentHex: '#6D3B9E',
     image: catCultureMalawi,
     description: 'Living traditions, craft centres, markets, and community hubs.',
+  },
+  accommodation: {
+    label: 'Accommodation',
+    shortLabel: 'Accommodation',
+    pinColor: '#D97706',
+    badgeBg: '#FEF3C7',
+    badgeText: '#92400E',
+    accentHex: '#D97706',
+    image: catLakeshoreMalawi,
+    description: 'Hotels, lodges, camps, guesthouses, and places to stay across Malawi.',
   },
 };
 
