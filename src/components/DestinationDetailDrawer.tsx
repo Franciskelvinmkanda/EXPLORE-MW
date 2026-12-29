@@ -181,7 +181,7 @@ export function DestinationDetailDrawer({
           </div>
 
           {showDirectionsPrompt && (
-            <section className="rounded-xl border border-primary/15 bg-primary/5 p-4" aria-label="Google Maps directions">
+            <section className="rounded-xl border border-primary/15 bg-primary/5 p-4" aria-label="OpenStreetMap directions">
               <h3 className="text-sm font-semibold text-primary">Where are you starting your journey?</h3>
               <p className="mt-1 text-sm text-slate-600">Would you like Google Maps to use your current location as the starting point?</p>
               <div className="mt-3 flex flex-wrap gap-2">
