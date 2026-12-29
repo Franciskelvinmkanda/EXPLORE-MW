@@ -28,6 +28,13 @@ describe('nearby places discovery', () => {
     expect(fetcher).toHaveBeenCalledOnce();
   });
 
+  it('reuses recent nearby results for the same search centre and radius', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ elements: [] }), { status: 200 }));
+    await findNearbyPlaces(-15.21, 34.51, 2_000, fetcher as typeof fetch);
+    await findNearbyPlaces(-15.21, 34.51, 2_000, fetcher as typeof fetch);
+    expect(fetcher).toHaveBeenCalledOnce();
+  });
+
   it('refuses to query outside Malawi', async () => {
     const fetcher = vi.fn();
     await expect(findNearbyPlaces(38.9, -77.0, 5_000, fetcher as typeof fetch)).rejects.toThrow('currently available for locations in Malawi');
