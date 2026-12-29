@@ -52,7 +52,7 @@ export function DestinationsView({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return destinations.filter((d) => {
-      const matchCat = activeCategory === 'all' || d.destination_type === activeCategory;
+      const matchCat = activeCategory === 'all' || activeCategory === 'accommodation' || d.destination_type === activeCategory;
       const matchRegion = regionFilter === 'all' || d.region.slug === regionFilter;
       const matchCoord =
         coordFilter === 'all' ||
@@ -172,7 +172,7 @@ export function DestinationsView({
           >
             All categories
           </button>
-          {(Object.keys(CATEGORY_META) as DestinationCategory[]).map((cat) => {
+          {(Object.keys(CATEGORY_META).filter((cat) => cat !== 'accommodation') as DestinationCategory[]).map((cat) => {
             const meta = CATEGORY_META[cat];
             const active = activeCategory === cat;
             return (
