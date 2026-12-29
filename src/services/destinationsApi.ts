@@ -135,8 +135,7 @@ function makeImg(url: string, alt: string) {
 }
 
 // Helper for concise real public Malawi geography entries.
-// Exactly 31 entries carry verified WGS84 coordinates (approx real centerpoints of public parks/towns/landmarks).
-// Exactly 13 entries strictly keep latitude/longitude = null (coordinates_verified: false) — never guessed!
+// Verified coordinates are retained only where previously checked. Newly discovered places remain unpinned until coordinates are independently confirmed.
 const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
   // === NORTHERN REGION (10 verified, 4 pending = 14) ===
   {
@@ -850,6 +849,39 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     updated_at: '2026-12-21T10:00:00Z',
     is_reference_fallback: true,
   },
+,
+  {
+    id: 'mw-c-14',
+    slug: 'kuti-wildlife-reserve',
+    name: 'Kuti Wildlife Reserve',
+    summary: 'Community-managed wildlife reserve near Salima, offering accessible nature and wildlife experiences.',
+    description: 'Kuti Wildlife Reserve is a conservation and community tourism area near Salima. It is also a useful stop between Lilongwe and the central lakeshore. Map coordinates and a destination-specific photograph are withheld until independently confirmed.',
+    destination_type: 'wildlife',
+    region: { name: 'Central Region', slug: 'central-region' },
+    district: { name: 'Salima', slug: 'salima' },
+    location: { latitude: null, longitude: null, locality: 'Near Salima', coordinates_verified: false },
+    images: [],
+    practical_information: 'Confirm current access, activities and conservation arrangements with the reserve before travelling.',
+    source_name: 'Malawi Tourism accommodation directory · destination reference; coordinates and image pending verification',
+    updated_at: '2026-12-29T09:00:00Z',
+    is_reference_fallback: true,
+  },
+  {
+    id: 'mw-c-15',
+    slug: 'dzalanyama-forest-reserve',
+    name: 'Dzalanyama Forest Reserve',
+    summary: 'Miombo woodland and forest reserve west of Lilongwe, known for birdlife and outdoor stays.',
+    description: 'Dzalanyama Forest Reserve protects extensive miombo woodland and is a recognised birding and nature destination west of Lilongwe. The catalogue entry is included without a map pin or photograph until the exact visitor location and image rights are checked.',
+    destination_type: 'mountains',
+    region: { name: 'Central Region', slug: 'central-region' },
+    district: { name: 'Lilongwe', slug: 'lilongwe' },
+    location: { latitude: null, longitude: null, locality: 'West of Lilongwe', coordinates_verified: false },
+    images: [],
+    practical_information: 'Arrange visits and accommodation directly; confirm road conditions and access before departure.',
+    source_name: 'Malawi Tourism accommodation directory · destination reference; coordinates and image pending verification',
+    updated_at: '2026-12-29T09:00:00Z',
+    is_reference_fallback: true,
+  }
 ];
 
 export const REFERENCE_DATASET_STATS = {
@@ -932,7 +964,7 @@ export async function loadAllDestinations(): Promise<{
     }
   }
 
-  // Simulate exact 3-page DRF pagination (20 / 20 / 4 = 44) through the same pagination loop
+  // Simulate DRF pagination for the full reference catalogue through the same pagination loop
   const PAGE_SIZE = 20;
   const mockFetch: typeof fetch = async (input) => {
     const urlStr = typeof input === 'string' ? input : input.toString();
