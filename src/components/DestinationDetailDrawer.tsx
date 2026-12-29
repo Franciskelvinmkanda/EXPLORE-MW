@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bookmark, BookmarkCheck, Flag, MapPin, Navigation, Plus, X } from 'lucide-react';
 import { CATEGORY_META, type ApiDestinationDTO } from '../services/destinationsApi';
-import { GooglePlacePhoto } from './GooglePlacePhoto';
+import { OpenLicensedPhoto } from './OpenLicensedPhoto';
 import type { SaveableItemType } from '../types';
 
 interface DestinationDetailDrawerProps {
@@ -73,7 +73,7 @@ export function DestinationDetailDrawer({
               className="h-full w-full object-cover"
             />
           ) : (
-            <GooglePlacePhoto
+            <OpenLicensedPhoto
               placeName={destination.name}
               district={destination.district.name}
               regionName={destination.region.name}
