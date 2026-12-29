@@ -17,5 +17,10 @@
   },
   "vars": {
     "API_ORIGIN": "https://explore-mw-api.onrender.com"
+  },
+  "previews": {
+    "vars": {
+      "API_ORIGIN": ""
+    }
   }
 }
