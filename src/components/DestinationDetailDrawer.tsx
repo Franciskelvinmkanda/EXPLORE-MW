@@ -51,13 +51,18 @@ export function DestinationDetailDrawer({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative h-64 shrink-0 bg-slate-200">
-          {img && (
+          {img?.url ? (
             <img
               src={img.url}
               alt={img.alt || destination.name}
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
             />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
+              <MapPin className="h-8 w-8" aria-hidden="true" />
+              <span className="text-xs font-medium">Photo not yet verified</span>
+            </div>
           )}
           <button
             type="button"
@@ -172,7 +177,19 @@ export function DestinationDetailDrawer({
             <div className="py-3">
               <dt className="font-semibold text-primary">Image attribution & licence</dt>
               <dd className="mt-1 text-xs text-slate-600">
-                {img?.source_name} · {img?.licence_note}
+                {img ? (
+                  <>
+                    {img.source_name} · {img.licence_note}
+                    {img.source_url && (
+                      <>
+                        {' · '}
+                        <a href={img.source_url} target="_blank" rel="noreferrer" className="font-medium text-primary underline">
+                          View source
+                        </a>
+                      </>
+                    )}
+                  </>
+                ) : 'No destination-specific photograph has passed the source and licence check yet.'}
               </dd>
             </div>
             <div className="py-3">
