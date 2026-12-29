@@ -1,6 +1,9 @@
 const destNyikaPlateau = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Nyika_grassland.jpg/1280px-Nyika_grassland.jpg';
 const destMountMulanje = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Mount_Mulanje_%2815507716559%29.jpg/1280px-Mount_Mulanje_%2815507716559%29.jpg';
-const destLiwondeRiver = 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Elephants_in_Liwonde_National_Park.JPG';
+const destLiwondeRiver = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Elephants_I_%2815060901612%29.jpg/1280px-Elephants_I_%2815060901612%29.jpg';
+const destKandeBeach = 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Kande_Beach_%286645710637%29.jpg';
+const destMandalaHouse = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Mandalahouse.jpg/1280px-Mandalahouse.jpg';
+const destChichiriMuseum = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/2018-10-06_Blantyre_Chichiri_Museum_Dampfmaschine.jpg/1280px-2018-10-06_Blantyre_Chichiri_Museum_Dampfmaschine.jpg';
 const destZombaPlateau = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Zomba_Plateau_seen_from_south.jpg/1280px-Zomba_Plateau_seen_from_south.jpg';
 const destLikomaIsland = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Ilala_in_Likoma_Island.jpg/1280px-Ilala_in_Likoma_Island.jpg';
 const destCapeMaclear = 'https://commons.wikimedia.org/wiki/Special:FilePath/Dugout_canoe.jpg?width=1280';
@@ -135,9 +138,24 @@ const IMAGE_CREDITS: Record<string, { source_name: string; licence_note: string;
     source_url: 'https://commons.wikimedia.org/wiki/File:Mount_Mulanje_(15507716559).jpg',
   },
   [destLiwondeRiver]: {
-    source_name: 'Brian Dell',
-    licence_note: 'Public domain · Wikimedia Commons',
-    source_url: 'https://commons.wikimedia.org/wiki/File:Elephants_in_Liwonde_National_Park.JPG',
+    source_name: 'Ludger Heide',
+    licence_note: 'CC BY-SA 2.0 · Wikimedia Commons',
+    source_url: 'https://commons.wikimedia.org/wiki/File:Elephants_I_(15060901612).jpg',
+  },
+  [destKandeBeach]: {
+    source_name: 'Martijn.Munneke',
+    licence_note: 'CC BY 2.0 · Wikimedia Commons',
+    source_url: 'https://commons.wikimedia.org/wiki/File:Kande_Beach_(6645710637).jpg',
+  },
+  [destMandalaHouse]: {
+    source_name: 'Felefuchs',
+    licence_note: 'CC BY-SA 3.0 · Wikimedia Commons',
+    source_url: 'https://commons.wikimedia.org/wiki/File:Mandalahouse.jpg',
+  },
+  [destChichiriMuseum]: {
+    source_name: 'Carola Schelle-Wolff',
+    licence_note: 'CC BY-SA 4.0 · Wikimedia Commons',
+    source_url: 'https://commons.wikimedia.org/wiki/File:2018-10-06_Blantyre_Chichiri_Museum_Dampfmaschine.jpg',
   },
   [destZombaPlateau]: {
     source_name: 'Felefuchs',
@@ -935,7 +953,7 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     region: { name: 'Northern Region', slug: 'northern-region' },
     district: { name: 'Nkhata Bay', slug: 'nkhata-bay' },
     location: { latitude: null, longitude: null, locality: 'Northern Lake Malawi shoreline', coordinates_verified: false },
-    images: [],
+    images: makeImg(destKandeBeach, 'Kande Beach on the northern shore of Lake Malawi'),
     practical_information: 'Confirm beach access, water conditions and accommodation directly before travelling.',
     source_name: 'Malawi Tourism Council · Best Places to Visit; Malawi Tourism destination guidance',
     updated_at: '2026-12-29T09:00:00Z',
@@ -1031,7 +1049,7 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     region: { name: 'Southern Region', slug: 'southern-region' },
     district: { name: 'Blantyre', slug: 'blantyre' },
     location: { latitude: null, longitude: null, locality: 'Blantyre City', coordinates_verified: false },
-    images: [],
+    images: makeImg(destMandalaHouse, 'Historic Mandala House in Blantyre'),
     practical_information: 'Check current gallery, café and heritage-site opening times before visiting.',
     source_name: 'Malawi Tourism Council · Best Places to Visit; Malawi Tourism cultural places guide',
     updated_at: '2026-12-29T09:00:00Z',
@@ -1047,7 +1065,7 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     region: { name: 'Southern Region', slug: 'southern-region' },
     district: { name: 'Blantyre', slug: 'blantyre' },
     location: { latitude: null, longitude: null, locality: 'Chichiri, Blantyre', coordinates_verified: false },
-    images: [],
+    images: makeImg(destChichiriMuseum, 'Historic steam engine displayed outside Chichiri Museum in Blantyre'),
     practical_information: 'Confirm current opening hours and admission details with the museum.',
     source_name: 'Malawi Tourism Council · Best Places to Visit',
     updated_at: '2026-12-29T09:00:00Z',
