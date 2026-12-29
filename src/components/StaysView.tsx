@@ -293,8 +293,25 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
               return (
                 <article
                   key={stay.id}
-                  className="flex flex-col rounded-lg border border-[#E4E5E2] bg-white p-5"
+                  className="flex flex-col overflow-hidden rounded-lg border border-[#E4E5E2] bg-white transition-colors hover:border-slate-300"
                 >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
+                    {stay.galleryImages?.[0]?.url ? (
+                      <img
+                        src={stay.galleryImages[0].url}
+                        alt={stay.galleryImages[0].alt || stay.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
+                        <Building2 className="h-6 w-6" aria-hidden="true" />
+                        <span className="text-[11px] font-medium">Photo not yet verified</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#555E5B]">
                     <span>{stay.district}</span>
                     <span aria-hidden="true">·</span>
@@ -398,6 +415,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                         <Plus className="h-4 w-4" />
                       </button>
                     </div>
+                  </div>
                   </div>
                 </article>
               );
