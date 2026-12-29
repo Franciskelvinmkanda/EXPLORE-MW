@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ALL_AMENITIES } from '../data/catalog';
+import { REFERENCE_ACCOMMODATIONS } from '../data/accommodations';
 import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
 import { MalawiMap } from './MalawiMap';
 
@@ -48,7 +49,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
   useEffect(() => {
     const baseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
     if (!baseUrl || !baseUrl.startsWith('http')) {
-      setStays([]);
+      setStays(REFERENCE_ACCOMMODATIONS);
       return;
     }
 
@@ -101,8 +102,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
             Places to stay
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Browse approved accommodation listings across Malawi. Paid placement is always labelled
-            independently from verification, and bookings happen directly with each provider.
+            Explore a growing directory of hotels, resorts, lodges, guesthouses and camps across Malawi. These reference listings are sourced from public tourism directories; EXPLORE MW verification is shown separately, and bookings are handled directly by each provider.
           </p>
         </div>
 
@@ -202,7 +202,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
         {/* Results Count */}
         {!loading && stays.length > 0 && (
           <p className="text-xs text-[#555E5B] tabular-nums">
-            Showing {filteredStays.length} of {stays.length} approved listings · Default sort:
+            Showing {filteredStays.length} of {stays.length} directory listings · Default sort:
             region, then name
           </p>
         )}
@@ -218,8 +218,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
               No accommodation listings available yet
             </h2>
             <p className="mx-auto mt-1.5 max-w-md text-sm text-[#555E5B]">
-              Verified accommodation listings will appear here once connected to the live directory
-              API and approved through review.
+              Publicly sourced accommodation references will appear here when available.
             </p>
           </div>
         ) : filteredStays.length === 0 ? (
