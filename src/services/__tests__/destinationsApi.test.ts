@@ -43,9 +43,9 @@ describe('destinationsApi pagination & coordinate integrity', () => {
     expect(result.items).toHaveLength(56);
   });
 
-  it('contains 46 published destinations with 31 verified coordinates and 15 unverified nulls', () => {
+  it('contains 56 catalogue destinations with 31 verified coordinates and 25 unverified nulls', () => {
     const all = getReferenceDestinations();
-    expect(all).toHaveLength(46);
+    expect(all).toHaveLength(56);
     expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(31);
     expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(25);
 
@@ -96,7 +96,7 @@ describe('destinationsApi pagination & coordinate integrity', () => {
     for (const destination of pictured) {
       expect(destination.images[0].source_name).toBeTruthy();
       expect(destination.images[0].licence_note).toBeTruthy();
-      expect(destination.images[0].source_url).toMatch(/^https:\\/\\/commons\\.wikimedia\\.org\\/wiki\\/File:/);
+      expect(destination.images[0].source_url).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
     }
     expect(new Set(pictured.map((destination) => destination.images[0].url)).size).toBe(pictured.length);
   });
