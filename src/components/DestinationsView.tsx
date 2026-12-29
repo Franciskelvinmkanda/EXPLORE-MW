@@ -5,10 +5,11 @@ import {
   type ApiDestinationDTO,
   type DestinationCategory,
 } from '../services/destinationsApi';
-import type { RegionSlug, SaveableItemType } from '../types';
+import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
 
 interface DestinationsViewProps {
   destinations: ApiDestinationDTO[];
+  accommodations: AccommodationRecord[];
   loading: boolean;
   dataSource: 'live-api' | 'reference-fallback';
   pagesFetched: number;
@@ -36,6 +37,7 @@ interface DestinationsViewProps {
 
 export function DestinationsView({
   destinations,
+  accommodations,
   loading,
   activeCategory,
   onChangeCategory,
@@ -67,6 +69,21 @@ export function DestinationsView({
       return matchCat && matchRegion && matchCoord && matchQuery;
     });
   }, [destinations, activeCategory, regionFilter, coordFilter, query]);
+
+  const filteredAccommodations = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return accommodations.filter((stay) => {
+      const matchRegion = regionFilter === 'all' || stay.regionSlug === regionFilter;
+      const matchQuery =
+        !q ||
+        stay.name.toLowerCase().includes(q) ||
+        stay.district.toLowerCase().includes(q) ||
+        stay.regionName.toLowerCase().includes(q) ||
+        stay.summary.toLowerCase().includes(q) ||
+        stay.accommodationType.toLowerCase().includes(q);
+      return matchRegion && matchQuery;
+    });
+  }, [accommodations, regionFilter, query]);
 
   const hasFilters =
     activeCategory !== 'all' ||
@@ -172,7 +189,7 @@ export function DestinationsView({
           >
             All categories
           </button>
-          {(Object.keys(CATEGORY_META).filter((cat) => cat !== 'accommodation') as DestinationCategory[]).map((cat) => {
+          {(Object.keys(CATEGORY_META) as DestinationCategory[]).map((cat) => {
             const meta = CATEGORY_META[cat];
             const active = activeCategory === cat;
             return (
@@ -199,6 +216,88 @@ export function DestinationsView({
               <div key={i} className="h-72 animate-pulse rounded-xl bg-slate-200" />
             ))}
           </div>
+        ) : activeCategory === 'accommodation' ? (
+          filteredAccommodations.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
+              <p className="font-display text-base font-semibold text-primary">
+                No accommodation listings match those filters.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setRegionFilter('all');
+                }}
+                className="mt-4 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white"
+              >
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs text-slate-500 tabular-nums">
+                Showing {filteredAccommodations.length} of {accommodations.length} accommodation listings
+              </p>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredAccommodations.map((stay) => {
+                  const isSaved = savedIds.has(stay.id);
+                  return (
+                    <article key={stay.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-5">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                          <MapPin className="h-3 w-3" />
+                          {stay.accommodationType}
+                        </span>
+                        <span className="text-[11px] text-slate-500">{stay.priceDisplay}</span>
+                      </div>
+                      <h2 className="mt-4 font-display text-lg font-bold text-primary">{stay.name}</h2>
+                      <p className="mt-1 text-xs text-slate-500">{stay.district} · {stay.regionName}</p>
+                      <p className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{stay.summary}</p>
+                      <p className="mt-3 text-[11px] text-slate-500">
+                        Directory reference · Contact the property to confirm current details.
+                      </p>
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                        <a href={stay.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
+                          Listing source <ArrowRight className="h-3.5 w-3.5" />
+                        </a>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onToggleSave({
+                              itemType: 'accommodation',
+                              refId: stay.id,
+                              title: stay.name,
+                              subtitle: `${stay.district} · ${stay.accommodationType}`,
+                              regionName: stay.regionName,
+                            })}
+                            aria-label={isSaved ? `Remove ${stay.name}` : `Save ${stay.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                          >
+                            {isSaved ? <BookmarkCheck className="h-4 w-4 text-primary" /> : <Bookmark className="h-4 w-4" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onAddToTrip({
+                              itemType: 'accommodation',
+                              refId: stay.id,
+                              title: stay.name,
+                              locationLabel: `${stay.district}, ${stay.regionName}`,
+                              mapX: stay.mapX,
+                              mapY: stay.mapY,
+                            })}
+                            aria-label={`Add ${stay.name} to trip`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                          >
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </>
+          )
         ) : filtered.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
             <p className="font-display text-base font-semibold text-primary">
