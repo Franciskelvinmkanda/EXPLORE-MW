@@ -39,21 +39,21 @@ describe('destinationsApi pagination & coordinate integrity', () => {
 
     expect(calls).toHaveLength(3);
     expect(result.pagesFetched).toBe(3);
-    expect(result.totalReported).toBe(44);
-    expect(result.items).toHaveLength(44);
+    expect(result.totalReported).toBe(46);
+    expect(result.items).toHaveLength(46);
   });
 
-  it('contains 44 published destinations with exactly 31 verified coordinates and 13 unverified nulls', () => {
+  it('contains 46 published destinations with 31 verified coordinates and 15 unverified nulls', () => {
     const all = getReferenceDestinations();
-    expect(all).toHaveLength(44);
+    expect(all).toHaveLength(46);
     expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(31);
-    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(13);
+    expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(15);
 
     const verified = all.filter((d) => d.location.coordinates_verified);
     const unverified = all.filter((d) => !d.location.coordinates_verified);
 
     expect(verified).toHaveLength(31);
-    expect(unverified).toHaveLength(13);
+    expect(unverified).toHaveLength(15);
 
     for (const d of verified) {
       expect(typeof d.location.latitude).toBe('number');
