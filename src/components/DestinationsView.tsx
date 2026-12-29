@@ -232,13 +232,20 @@ export function DestinationsView({
                     onClick={() => onOpenDetail(dest)}
                     className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 text-left"
                   >
-                    <img
-                      src={dest.images[0]?.url}
-                      alt={dest.images[0]?.alt || dest.name}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                    />
+                    {dest.images[0]?.url ? (
+                      <img
+                        src={dest.images[0].url}
+                        alt={dest.images[0].alt || dest.name}
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
+                        <MapPin className="h-6 w-6" aria-hidden="true" />
+                        <span className="text-[11px] font-medium">Photo not yet verified</span>
+                      </span>
+                    )}
                   </button>
 
                   <div className="flex flex-1 flex-col p-4">
