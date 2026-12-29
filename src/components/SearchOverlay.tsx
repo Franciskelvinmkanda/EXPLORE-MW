@@ -90,12 +90,18 @@ export function SearchOverlay({
                 }}
                 className="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-slate-50"
               >
-                <img
-                  src={dest.images[0]?.url}
-                  alt={dest.name}
-                  referrerPolicy="no-referrer"
-                  className="h-11 w-14 shrink-0 rounded-lg object-cover bg-slate-100"
-                />
+                {dest.images[0]?.url ? (
+                  <img
+                    src={dest.images[0].url}
+                    alt={dest.images[0].alt || dest.name}
+                    referrerPolicy="no-referrer"
+                    className="h-11 w-14 shrink-0 rounded-lg object-cover bg-slate-100"
+                  />
+                ) : (
+                  <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/5 text-primary">
+                    <MapPin className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                )
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-primary">{dest.name}</p>
                   <p className="flex items-center gap-1 text-xs text-slate-500">
