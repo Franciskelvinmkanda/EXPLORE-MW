@@ -980,12 +980,18 @@ export function MalawiMap3D({
         >
           {/* Photograph */}
           <div className="relative h-auto w-28 shrink-0 bg-slate-200 md:h-36 md:w-full">
-            <img
-              src={activePreviewDest.images[0]?.url}
-              alt={activePreviewDest.images[0]?.alt || activePreviewDest.name}
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover"
-            />
+            {activePreviewDest.images[0]?.url ? (
+              <img
+                src={activePreviewDest.images[0].url}
+                alt={activePreviewDest.images[0].alt || activePreviewDest.name}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-full min-h-24 items-center justify-center bg-amber-50 text-amber-700">
+                <Building2 className="h-8 w-8" aria-hidden="true" />
+              </div>
+            )}
             <button
               type="button"
               onClick={handleDismissPreview}
@@ -1043,7 +1049,7 @@ export function MalawiMap3D({
                 onClick={() => onExploreDestination(activePreviewDest)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-primary-hover md:mt-3.5 md:gap-2 md:px-4 md:py-2.5 md:text-xs"
               >
-                Explore destination
+                {activePreviewDest.destination_type === 'accommodation' ? 'View accommodation' : 'Explore destination'}
                 <ArrowRight className="h-3 w-3 md:h-3.5 md:w-3.5" />
               </button>
             </div>
