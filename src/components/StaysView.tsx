@@ -296,10 +296,10 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                   className="flex flex-col overflow-hidden rounded-lg border border-[#E4E5E2] bg-white transition-colors hover:border-slate-300"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100">
-                    {stay.galleryImages?.[0]?.url ? (
+                    {stay.galleryImages?.some((image) => image.reuseApproved && image.url) ? (
                       <img
-                        src={stay.galleryImages[0].url}
-                        alt={stay.galleryImages[0].alt || stay.name}
+                        src={stay.galleryImages.find((image) => image.reuseApproved && image.url)!.url}
+                        alt={stay.galleryImages.find((image) => image.reuseApproved && image.url)!.alt || stay.name}
                         loading="lazy"
                         referrerPolicy="no-referrer"
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
@@ -451,9 +451,9 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 </button>
               </div>
 
-              {selectedStay.galleryImages?.length ? (
+              {selectedStay.galleryImages?.some((image) => image.reuseApproved && image.url) ? (
                 <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2">
-                  {selectedStay.galleryImages.slice(0, 3).map((photo, index) => (
+                  {selectedStay.galleryImages.filter((photo) => photo.reuseApproved && photo.url).slice(0, 3).map((photo, index) => (
                     <a
                       key={photo.url}
                       href={photo.url}
@@ -481,8 +481,8 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 </div>
               )}
               <p className="mt-2 text-[10px] text-slate-500">
-                {selectedStay.galleryImages?.length
-                  ? 'Property photos from the provider’s official website.'
+                {selectedStay.galleryImages?.some((image) => image.reuseApproved && image.url)
+                  ? 'Provider photographs approved for reuse, with source links.'
                   : 'Provider-owned photographs are not embedded until reuse permission is confirmed. Visit the provider website to view the original property gallery.'}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#252B29]">
