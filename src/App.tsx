@@ -312,11 +312,14 @@ export function App() {
         )}
 
         {route === 'stays' && (
-          <StaysView
-            savedIds={savedIds}
-            onToggleSave={handleToggleSave}
-            onAddToTrip={handleAddToTrip}
-          />
+          <>
+            <StaysView
+              savedIds={savedIds}
+              onToggleSave={handleToggleSave}
+              onAddToTrip={handleAddToTrip}
+            />
+            <NearbyPlaces />
+          </>
         )}
 
         {route === 'experiences' && (
