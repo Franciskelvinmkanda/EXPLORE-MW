@@ -452,29 +452,39 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                 </button>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2">
-                {selectedStay.galleryImages?.[0] ? (
-                  <a href={selectedStay.galleryImages[0].url} target="_blank" rel="noreferrer" className="group relative col-span-2 row-span-2 min-h-52 overflow-hidden rounded-lg bg-slate-100 sm:min-h-80">
-                    <img src={selectedStay.galleryImages[0].url} alt={selectedStay.galleryImages[0].alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                  </a>
-                ) : (
-                  <div className="col-span-2 row-span-2 min-h-52 overflow-hidden rounded-lg bg-slate-100 sm:min-h-80"><GooglePlacePhoto placeName={selectedStay.name} district={selectedStay.district} regionName={selectedStay.regionName} /></div>
-                )}
-                {[1, 2].map((index) => {
-                  const photo = selectedStay.galleryImages?.[index];
-                  return photo ? (
-                    <a key={index} href={photo.url} target="_blank" rel="noreferrer" className="group relative min-h-24 overflow-hidden rounded-lg bg-slate-100 sm:min-h-0">
-                      <img src={photo.url} alt={photo.alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              {selectedStay.galleryImages?.length ? (
+                <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:grid-rows-2">
+                  {selectedStay.galleryImages.slice(0, 3).map((photo, index) => (
+                    <a
+                      key={photo.url}
+                      href={photo.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`group relative min-h-24 overflow-hidden rounded-lg bg-slate-100 sm:min-h-0 ${index === 0 ? 'col-span-2 row-span-2 min-h-52 sm:min-h-80' : ''}`}
+                    >
+                      <img
+                        src={photo.url}
+                        alt={photo.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
                     </a>
-                  ) : (
-                    <div key={index} className="flex min-h-24 items-center justify-center rounded-lg bg-slate-100 text-slate-400 sm:min-h-0">
-                      <ImageOff className="h-5 w-5" />
-                    </div>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-5">
+                  <GooglePlacePhoto
+                    layout="gallery"
+                    placeName={selectedStay.name}
+                    district={selectedStay.district}
+                    regionName={selectedStay.regionName}
+                  />
+                </div>
+              )}
               <p className="mt-2 text-[10px] text-slate-500">
-                {selectedStay.galleryImages?.length ? 'Property photos from the provider’s official website.' : 'Property photography is awaiting verification. No unrelated or generated photos are shown.'}
+                {selectedStay.galleryImages?.length
+                  ? 'Property photos from the provider’s official website.'
+                  : 'Google Places photos are shown only when the property can be matched. Photographer attribution is displayed where supplied.'}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#252B29]">
                 {selectedStay.description}
