@@ -65,7 +65,7 @@ export default {
       if (zoom < 0 || zoom > 15 || x < 0 || y < 0 || x >= tileCount || y >= tileCount) {
         return new Response('Terrain tile coordinates are out of range.', { status: 400 });
       }
-      const cache = caches.default;
+      const cache = (caches as unknown as { default: Cache }).default;
       const cacheKey = new Request(new URL(url.pathname, url.origin).toString());
       let cached: Response | undefined;
       try {
