@@ -344,11 +344,7 @@ export function DestinationsView({
                   key={dest.id}
                   className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onOpenDetail(dest)}
-                    className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 text-left"
-                  >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
                     {dest.images[0]?.url ? (
                       <img
                         src={dest.images[0].url}
@@ -358,12 +354,19 @@ export function DestinationsView({
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                     ) : (
-                      <span className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
-                        <MapPin className="h-6 w-6" aria-hidden="true" />
-                        <span className="text-[11px] font-medium">Photo not yet verified</span>
-                      </span>
+                      <GooglePlacePhoto
+                        placeName={dest.name}
+                        district={dest.district.name}
+                        regionName={dest.region.name}
+                      />
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => onOpenDetail(dest)}
+                      aria-label={`View details for ${dest.name}`}
+                      className="absolute inset-0 z-10 h-full w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary"
+                    />
+                  </div>
 
                   <div className="flex flex-1 flex-col p-4">
                     <p className="text-xs text-slate-500">
