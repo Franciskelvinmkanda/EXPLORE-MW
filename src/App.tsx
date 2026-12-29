@@ -277,19 +277,21 @@ export function App() {
 
       <main>
         {route === 'explore' && (
-          <MapHomeExperience
-            destinations={destinations}
-            loading={dataLoading}
-            dataSource={dataSource}
-            pagesFetched={pagesFetched}
-            activeCategory={activeCategory}
-            onChangeCategory={setActiveCategory}
-            selectedDestination={selectedMapDest}
-            onSelectDestination={setSelectedMapDest}
-            onExploreDestination={(dest) => setDetailDest(dest)}
-            onNavigate={(next) => setRoute(next)}
-          />
-          <NearbyPlaces destinations={destinations} />
+          <>
+            <MapHomeExperience
+              destinations={destinations}
+              loading={dataLoading}
+              dataSource={dataSource}
+              pagesFetched={pagesFetched}
+              activeCategory={activeCategory}
+              onChangeCategory={setActiveCategory}
+              selectedDestination={selectedMapDest}
+              onSelectDestination={setSelectedMapDest}
+              onExploreDestination={(dest) => setDetailDest(dest)}
+              onNavigate={(next) => setRoute(next)}
+            />
+            <NearbyPlaces destinations={destinations} />
+          </>
         )}
 
         {route !== 'explore' && (
