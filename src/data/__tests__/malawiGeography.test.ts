@@ -100,14 +100,14 @@ describe('malawiGeography projection and relief model', () => {
     );
   });
 
-  it('projects all 31 verified destinations accurately onto the photorealistic 3D terrain image', () => {
+  it('projects all 41 verified destinations accurately onto the photorealistic 3D terrain image', () => {
     const verified = getReferenceDestinations().filter(
       (d) =>
         d.location.coordinates_verified &&
         typeof d.location.latitude === 'number' &&
         typeof d.location.longitude === 'number'
     );
-    expect(verified).toHaveLength(31);
+    expect(verified).toHaveLength(41);
 
     for (const dest of verified) {
       const uv = latLngToTerrainUV(dest.location.latitude!, dest.location.longitude!);
