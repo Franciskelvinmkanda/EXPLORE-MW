@@ -1,13 +1,13 @@
-const heroLakeMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Island_in_the_malawi_lake.jpg?width=1800';
-const destNyikaPlateau = 'https://commons.wikimedia.org/wiki/Special:FilePath/Nyika_grassland.jpg?width=1600';
-const destMountMulanje = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mount_Mulanje_%2815507716559%29.jpg?width=1800';
-const destLiwondeRiver = 'https://commons.wikimedia.org/wiki/Special:FilePath/Elephants_in_Liwonde_National_Park.JPG?width=1400';
-const destZombaPlateau = 'https://commons.wikimedia.org/wiki/Special:FilePath/Zomba_Plateau_seen_from_south.jpg?width=1600';
-const destLikomaIsland = 'https://commons.wikimedia.org/wiki/Special:FilePath/Ilala_in_Likoma_Island.jpg?width=1600';
+const heroLakeMalawi = 'https://upload.wikimedia.org/wikipedia/commons/0/0c/Island_in_the_malawi_lake.jpg';
+const destNyikaPlateau = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Nyika_grassland.jpg/1280px-Nyika_grassland.jpg';
+const destMountMulanje = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Mount_Mulanje_%2815507716559%29.jpg/1280px-Mount_Mulanje_%2815507716559%29.jpg';
+const destLiwondeRiver = 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Elephants_in_Liwonde_National_Park.JPG';
+const destZombaPlateau = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Zomba_Plateau_seen_from_south.jpg/1280px-Zomba_Plateau_seen_from_south.jpg';
+const destLikomaIsland = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Ilala_in_Likoma_Island.jpg/1280px-Ilala_in_Likoma_Island.jpg';
 const catWildlifeMalawi = destLiwondeRiver;
-const catLakeshoreMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mumbo_Island_jetty.jpg?width=1600';
-const catHeritageMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Chongoni_rock_art.jpg?width=1400';
-const catCultureMalawi = 'https://commons.wikimedia.org/wiki/Special:FilePath/Mganda_dance.jpg?width=1400';
+const catLakeshoreMalawi = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mumbo_Island_jetty.jpg/1280px-Mumbo_Island_jetty.jpg';
+const catHeritageMalawi = 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Chongoni_rock_art.jpg';
+const catCultureMalawi = 'https://upload.wikimedia.org/wikipedia/commons/7/71/Mganda_dance.jpg';
 const catChongoniHills = catHeritageMalawi;
 import type { RegionSlug } from '../types';
 
