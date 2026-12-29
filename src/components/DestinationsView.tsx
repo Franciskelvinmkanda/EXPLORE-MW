@@ -247,10 +247,10 @@ export function DestinationsView({
                   return (
                     <article key={stay.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-slate-300">
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
-                        {stay.galleryImages?.[0]?.url ? (
+                        {stay.galleryImages?.some((image) => image.reuseApproved && image.url) ? (
                           <img
-                            src={stay.galleryImages[0].url}
-                            alt={stay.galleryImages[0].alt || stay.name}
+                            src={stay.galleryImages.find((image) => image.reuseApproved && image.url)!.url}
+                            alt={stay.galleryImages.find((image) => image.reuseApproved && image.url)!.alt || stay.name}
                             loading="lazy"
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
