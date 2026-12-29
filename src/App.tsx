@@ -10,6 +10,7 @@ import { GuidesView } from './components/GuidesView';
 import { Header, type AppRoute } from './components/Header';
 import { LegalPageView } from './components/LegalPageView';
 import { MapHomeExperience } from './components/MapHomeExperience';
+import { NearbyPlaces } from './components/NearbyPlaces';
 import { SearchOverlay } from './components/SearchOverlay';
 import { StaysView } from './components/StaysView';
 import { TripPlannerView } from './components/TripPlannerView';
@@ -288,6 +289,7 @@ export function App() {
             onExploreDestination={(dest) => setDetailDest(dest)}
             onNavigate={(next) => setRoute(next)}
           />
+          <NearbyPlaces />
         )}
 
         {route !== 'explore' && (
