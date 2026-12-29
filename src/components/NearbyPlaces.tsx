@@ -121,7 +121,7 @@ export function NearbyPlaces({ destinations }: { destinations: ApiDestinationDTO
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
           >
             {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
-            {loading ? 'Finding places…' : searched ? 'Refresh nearby places' : 'Use my location'}
+            {loading ? 'Finding places…' : searched && originLabel === 'your current location' ? 'Refresh nearby places' : 'Use my location'}
           </button>
         </div>
 
@@ -229,7 +229,7 @@ export function NearbyPlaces({ destinations }: { destinations: ApiDestinationDTO
             )}
             <p className="text-[11px] leading-relaxed text-slate-500">
               Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="font-medium underline">OpenStreetMap contributors</a>, available under the Open Database Licence (ODbL).
-              Your location is sent to OpenStreetMap only when you search and is not saved by EXPLORE MW. Listings may be incomplete or out of date; confirm details with the provider before travelling.
+              Search coordinates are sent to OpenStreetMap only when you search and are not saved by EXPLORE MW. Listings may be incomplete or out of date; confirm details with the provider before travelling.
             </p>
           </div>
         )}
