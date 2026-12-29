@@ -3,7 +3,6 @@ import {
   BookmarkCheck,
   Building2,
   ExternalLink,
-  ImageOff,
   List,
   Map as MapIcon,
   Plus,
