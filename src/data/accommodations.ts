@@ -79,7 +79,7 @@ export const REFERENCE_ACCOMMODATIONS: AccommodationRecord[] = [
   record('stay-s-05', 'amaryllis-hotel', 'Amaryllis Hotel', 'southern-region', 'Southern Region', 'Blantyre', 'blantyre-city', 'Hotel', 'A hotel in Blantyre.', 'https://www.amaryllis.com/', 119, 354),
   record('stay-s-06', 'mkulumadzi-lodge', 'Mkulumadzi Lodge', 'southern-region', 'Southern Region', 'Chikwawa', 'majete-wildlife-reserve', 'Lodge', 'A safari lodge in the Majete area.', directorySource, 103, 382),
   record('stay-s-07', 'kuthengo-camp', 'Kuthengo Camp', 'southern-region', 'Southern Region', 'Machinga', 'liwonde-national-park', 'Campsite', 'A safari camp in Liwonde National Park.', directorySource, 155, 329),
-  record('stay-s-08', 'mumbo-island-camp', 'Mumbo Island Camp', 'southern-region', 'Southern Region', 'Mangochi', 'cape-maclear', 'Campsite', 'An island camp in Lake Malawi National Park.', directorySource, 169, 312),,
+  record('stay-s-08', 'mumbo-island-camp', 'Mumbo Island Camp', 'southern-region', 'Southern Region', 'Mangochi', 'cape-maclear', 'Campsite', 'An island camp in Lake Malawi National Park.', directorySource, 169, 312),
 
   // Additional properties referenced by Malawi Tourism's destination and touring guides.
   record('stay-s-09', 'mvuu-lodge', 'Mvuu Lodge', 'southern-region', 'Southern Region', 'Machinga', 'liwonde-national-park', 'Lodge', 'Safari lodge beside the Shire River in Liwonde National Park.', touringSource, 155, 329),
@@ -97,5 +97,8 @@ export const REFERENCE_ACCOMMODATIONS: AccommodationRecord[] = [
   record('stay-s-21', 'pumulani-lodge', 'Pumulani Lodge', 'southern-region', 'Southern Region', 'Mangochi', 'cape-maclear', 'Lodge', 'Lakeside lodge near Cape Maclear and Lake Malawi National Park.', hiddenGemsSource, 169, 312),
   record('stay-c-09', 'ntchisi-forest-lodge', 'Ntchisi Forest Lodge', 'central-region', 'Central Region', 'Ntchisi', 'ntchisi-forest-reserve', 'Eco-lodge', 'Forest lodge in the Ntchisi highlands.', touringSource, 140, 204),
   record('stay-c-10', 'dzalanyama-forest-house', 'Dzalanyama Forest House', 'central-region', 'Central Region', 'Lilongwe', 'dzalanyama-forest-reserve', 'Lodge', 'Forest accommodation in the Dzalanyama area west of Lilongwe.', touringSource, 93, 239),
-  record('stay-s-22', 'game-haven-lodge', 'Game Haven Lodge', 'southern-region', 'Southern Region', 'Blantyre', 'chimwenya-game-park', 'Lodge', 'Lodge accommodation associated with Chimwenya Game Park near Blantyre.', touringSource, 119, 354),
+  record('stay-s-22', 'game-haven-lodge', 'Game Haven Lodge', 'southern-region', 'Southern Region', 'Thyolo', 'chimwenya-game-park', 'Lodge', 'Lodge accommodation associated with Chimwenya Game Park in Thyolo.', touringSource, 128, 362),,
+
+  record('stay-n-09', 'kande-beach-resort', 'Kande Beach Resort', 'northern-region', 'Northern Region', 'Nkhata Bay', 'kande-beach', 'Hotel', 'Beach resort and campsite on the northern shore of Lake Malawi.', 'https://www.kandebeach.com/location/', 129, 116),
+  record('stay-c-11', 'dedza-pottery-lodge', 'Dedza Pottery Lodge', 'central-region', 'Central Region', 'Dedza', 'dedza-pottery', 'Hotel', 'Hotel and lodge accommodation at the Dedza Pottery craft centre.', 'https://www.dedza-pottery.com/contact-and-directions', 121, 250),
 ];
