@@ -3,6 +3,7 @@ const destMountMulanje = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/
 const destLiwondeRiver = 'https://upload.wikimedia.org/wikipedia/commons/b/bc/Elephants_in_Liwonde_National_Park.JPG';
 const destZombaPlateau = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Zomba_Plateau_seen_from_south.jpg/1280px-Zomba_Plateau_seen_from_south.jpg';
 const destLikomaIsland = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Ilala_in_Likoma_Island.jpg/1280px-Ilala_in_Likoma_Island.jpg';
+const destCapeMaclear = 'https://commons.wikimedia.org/wiki/Special:FilePath/Dugout_canoe.jpg?width=1280';
 const catWildlifeMalawi = destLiwondeRiver;
 const catLakeshoreMalawi = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Mumbo_Island_jetty.jpg/1280px-Mumbo_Island_jetty.jpg';
 const catHeritageMalawi = 'https://upload.wikimedia.org/wikipedia/commons/2/2a/Chongoni_rock_art.jpg';
@@ -142,6 +143,11 @@ const IMAGE_CREDITS: Record<string, { source_name: string; licence_note: string;
     source_name: 'Felefuchs',
     licence_note: 'CC BY-SA 3.0 · Wikimedia Commons',
     source_url: 'https://commons.wikimedia.org/wiki/File:Zomba_Plateau_seen_from_south.jpg',
+  },
+  [destCapeMaclear]: {
+    source_name: 'Hans Hillewaert',
+    licence_note: 'CC BY-SA 4.0 · Wikimedia Commons',
+    source_url: 'https://commons.wikimedia.org/wiki/File:Dugout_canoe.jpg',
   },
   [destLikomaIsland]: {
     source_name: 'Davidktorza',
@@ -1076,6 +1082,23 @@ const REFERENCE_DESTINATIONS: ApiDestinationDTO[] = [
     images: [],
     practical_information: 'Confirm visitor access, activities and opening arrangements with the operator.',
     source_name: 'Malawi Tourism · Touring Malawi',
+    updated_at: '2026-12-29T09:00:00Z',
+    is_reference_fallback: true,
+  },
+
+  {
+    id: 'mw-c-21',
+    slug: 'mwaya-beach',
+    name: 'Mwaya Beach',
+    summary: 'A named Lake Malawi beach between the Nkhata Bay and Nkhotakota lakeshore areas.',
+    description: 'Mwaya Beach is identified in geotagged Wikimedia Commons photography as a named beach on Lake Malawi between Nkhata Bay and Nkhotakota. The photo itself is not used in the catalogue; its geotag provides a reference point for this listing.',
+    destination_type: 'lakeshore',
+    region: { name: 'Central Region', slug: 'central-region' },
+    district: { name: 'Nkhotakota', slug: 'nkhotakota' },
+    location: { latitude: -12.166667, longitude: 34.016667, locality: 'Lake Malawi shoreline between Nkhata Bay and Nkhotakota', coordinates_verified: true },
+    images: [],
+    practical_information: 'Confirm public access and local facilities before visiting.',
+    source_name: 'Wikimedia Commons · geotagged Mwaya Beach photograph',
     updated_at: '2026-12-29T09:00:00Z',
     is_reference_fallback: true,
   }
