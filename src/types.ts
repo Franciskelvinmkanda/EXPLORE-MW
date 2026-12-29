@@ -75,6 +75,7 @@ export interface AccommodationRecord {
   premiumStatus: PremiumStatus;
   externalBookingLabel: string;
   contactNote: string;
+  sourceUrl: string;
   priceDisplay: string;
   lastChecked: string;
   mapX: number;
