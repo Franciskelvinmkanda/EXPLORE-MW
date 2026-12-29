@@ -39,20 +39,20 @@ describe('destinationsApi pagination & coordinate integrity', () => {
 
     expect(calls).toHaveLength(3);
     expect(result.pagesFetched).toBe(3);
-    expect(result.totalReported).toBe(56);
-    expect(result.items).toHaveLength(56);
+    expect(result.totalReported).toBe(57);
+    expect(result.items).toHaveLength(57);
   });
 
-  it('contains 56 catalogue destinations with 31 verified coordinates and 25 unverified nulls', () => {
+  it('contains 57 catalogue destinations with 32 verified coordinates and 25 unverified nulls', () => {
     const all = getReferenceDestinations();
-    expect(all).toHaveLength(56);
-    expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(31);
+    expect(all).toHaveLength(57);
+    expect(REFERENCE_DATASET_STATS.verifiedCount).toBe(32);
     expect(REFERENCE_DATASET_STATS.unverifiedCount).toBe(25);
 
     const verified = all.filter((d) => d.location.coordinates_verified);
     const unverified = all.filter((d) => !d.location.coordinates_verified);
 
-    expect(verified).toHaveLength(31);
+    expect(verified).toHaveLength(32);
     expect(unverified).toHaveLength(25);
 
     for (const d of verified) {
@@ -76,9 +76,9 @@ describe('destinationsApi pagination & coordinate integrity', () => {
         typeof d.location.longitude === 'number'
     );
 
-    expect(plottedPins).toHaveLength(31);
-    expect(new Set(plottedPins.map((d) => d.id)).size).toBe(31);
-    expect(new Set(plottedPins.map((d) => d.slug)).size).toBe(31);
+    expect(plottedPins).toHaveLength(32);
+    expect(new Set(plottedPins.map((d) => d.id)).size).toBe(32);
+    expect(new Set(plottedPins.map((d) => d.slug)).size).toBe(32);
     expect(plottedPins.some((d) => d.slug === 'nankoma-island')).toBe(true);
   });
 
@@ -86,6 +86,7 @@ describe('destinationsApi pagination & coordinate integrity', () => {
     const all = getReferenceDestinations();
     const pictured = all.filter((destination) => destination.images.length > 0);
     expect(pictured.map((destination) => destination.slug).sort()).toEqual([
+      'cape-maclear',
       'chongoni-rock-art-area',
       'likoma-island',
       'liwonde-national-park',
