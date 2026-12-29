@@ -6,6 +6,7 @@ import {
   type DestinationCategory,
 } from '../services/destinationsApi';
 import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
+import { GooglePlacePhoto } from './GooglePlacePhoto';
 
 interface DestinationsViewProps {
   destinations: ApiDestinationDTO[];
@@ -255,10 +256,7 @@ export function DestinationsView({
                             className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                           />
                         ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
-                            <MapPin className="h-6 w-6" aria-hidden="true" />
-                            <span className="text-[11px] font-medium">Photo not yet verified</span>
-                          </div>
+                          <GooglePlacePhoto placeName={stay.name} district={stay.district} regionName={stay.regionName} />
                         )}
                       </div>
                       <div className="flex flex-1 flex-col p-5">

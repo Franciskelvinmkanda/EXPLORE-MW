@@ -3,7 +3,6 @@ import {
   BookmarkCheck,
   Building2,
   ExternalLink,
-  ImageOff,
   List,
   Map as MapIcon,
   Plus,
@@ -16,6 +15,7 @@ import { ALL_AMENITIES } from '../data/catalog';
 import { REFERENCE_ACCOMMODATIONS } from '../data/accommodations';
 import type { AccommodationRecord, RegionSlug, SaveableItemType } from '../types';
 import { MalawiMap } from './MalawiMap';
+import { GooglePlacePhoto } from './GooglePlacePhoto';
 
 interface StaysViewProps {
   savedIds: Set<string>;
@@ -305,10 +305,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                         className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-primary/5 text-primary">
-                        <Building2 className="h-6 w-6" aria-hidden="true" />
-                        <span className="text-[11px] font-medium">Photo not yet verified</span>
-                      </div>
+                      <GooglePlacePhoto placeName={stay.name} district={stay.district} regionName={stay.regionName} />
                     )}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
@@ -460,10 +457,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
                     <img src={selectedStay.galleryImages[0].url} alt={selectedStay.galleryImages[0].alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                   </a>
                 ) : (
-                  <div className="col-span-2 row-span-2 flex min-h-52 flex-col items-center justify-center gap-2 rounded-lg bg-slate-100 text-slate-500 sm:min-h-80">
-                    <ImageOff className="h-7 w-7" />
-                    <span className="text-xs">No verified property photo yet</span>
-                  </div>
+                  <div className="col-span-2 row-span-2 min-h-52 overflow-hidden rounded-lg bg-slate-100 sm:min-h-80"><GooglePlacePhoto placeName={selectedStay.name} district={selectedStay.district} regionName={selectedStay.regionName} /></div>
                 )}
                 {[1, 2].map((index) => {
                   const photo = selectedStay.galleryImages?.[index];

@@ -12,7 +12,8 @@
     "run_worker_first": [
       "/api/*",
       "/terrain/*",
-      "/geo/*"
+      "/geo/*",
+      "/places/*"
     ]
   },
   "vars": {
