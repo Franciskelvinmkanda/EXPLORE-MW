@@ -57,7 +57,7 @@ export function NearbyPlaces() {
       (geoError) => {
         setLoading(false);
         setError(
-          geoError.code === geoError.PERMISSION_DENIED
+          geoError.code === 1
             ? 'Location permission was not granted. You can enable it in your browser settings and try again.'
             : 'Your location could not be determined. Check your device location settings and try again.',
         );
