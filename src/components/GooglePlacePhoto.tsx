@@ -109,11 +109,8 @@ export function GooglePlacePhoto({
     return (
       <div ref={containerRef} className="grid h-full min-h-52 grid-cols-2 grid-rows-2 gap-2 sm:min-h-80">
         {photos.length > 0 ? photos.map((photo, index) => (
-          <a
+          <div
             key={photo.uri}
-            href={photo.uri}
-            target="_blank"
-            rel="noopener noreferrer"
             className={`group relative min-h-24 overflow-hidden rounded-lg bg-slate-100 ${index === 0 ? 'col-span-2 row-span-2' : ''}`}
           >
             <img
@@ -139,7 +136,7 @@ export function GooglePlacePhoto({
                 Google Maps
               </a>
             </span>
-          </a>
+          </div>
         )) : (
           <div className="col-span-2 row-span-2 flex min-h-52 flex-col items-center justify-center gap-2 rounded-lg bg-primary/5 text-primary sm:min-h-80">
             <span className="text-[11px] font-medium">
