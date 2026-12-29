@@ -483,7 +483,7 @@ export function StaysView({ savedIds, onToggleSave, onAddToTrip }: StaysViewProp
               <p className="mt-2 text-[10px] text-slate-500">
                 {selectedStay.galleryImages?.length
                   ? 'Property photos from the provider’s official website.'
-                  : 'Google Places photos are shown only when the property can be matched. Photographer attribution is displayed where supplied.'}
+                  : 'Openly licensed photographs are shown only when the property can be matched. Photographer and licence credits are displayed.'}
               </p>
               <p className="mt-4 text-sm leading-relaxed text-[#252B29]">
                 {selectedStay.description}
