@@ -120,6 +120,13 @@ const providerWebsites: Record<string, string> = {
   'sunbird-ku-chawe': 'https://www.sunbirdmalawi.com/hotels/sunbird-ku-chawe.html',
   'sunbird-nkopola': 'https://www.sunbirdmalawi.com/hotels/sunbird-nkopola.html',
   'mvuu-lodge': 'https://cawsmw.com/lodges/mvuu-lodge/',
+  'tongole-wilderness-retreat': 'https://tongole.com/',
+  'rafiki-safari-camp': 'https://rafikicamp.com/',
+  'kuthengo-camp': 'https://www.robinpopesafaris.net/camps-lodges/kuthengo-camp/',
+  'mumbo-island-camp': 'https://mumboisland.com/',
+  'pumulani-lodge': 'https://www.robinpopesafaris.net/camps-lodges/pumulani-lodge/',
+  'makokola-retreat': 'https://makokola.com/',
+  'prote a-blantyre-ryalls': 'https://www.marriott.com/blzry',
 };
 
 const propertyGalleries: Record<string, AccommodationRecord['galleryImages']> = {
@@ -127,6 +134,21 @@ const propertyGalleries: Record<string, AccommodationRecord['galleryImages']> = 
     { url: 'https://static.wixstatic.com/media/9484a6_5e1b1314f5bb456cb1f7ac75feb86443~mv2_d_4000_3000_s_4_2.jpg/v1/fill/w_779%2Ch_584%2Cal_c%2Cq_85%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/9484a6_5e1b1314f5bb456cb1f7ac75feb86443~mv2_d_4000_3000_s_4_2.jpg', alt: 'Makuzi Beach Lodge lakeshore', sourceUrl: 'https://www.makuzibeachlodge.com/' },
     { url: 'https://static.wixstatic.com/media/9484a6_f85b02a4261d47adb1b1bd107ba84648~mv2.jpg/v1/fit/w_416%2Ch_234%2Cq_90%2Cenc_avif%2Cquality_auto/9484a6_f85b02a4261d47adb1b1bd107ba84648~mv2.jpg', alt: 'Makuzi Beach Lodge accommodation', sourceUrl: 'https://www.makuzibeachlodge.com/' },
     { url: 'https://static.wixstatic.com/media/9484a6_184dfab9309e419fafc40c394b031747~mv2.jpg/v1/fit/w_416%2Ch_234%2Cq_90%2Cenc_avif%2Cquality_auto/9484a6_184dfab9309e419fafc40c394b031747~mv2.jpg', alt: 'Makuzi Beach Lodge property', sourceUrl: 'https://www.makuzibeachlodge.com/' },
+  ],
+  'mumbo-island-camp': [
+    { url: 'https://mumboisland.com/wp-content/uploads/sites/6/2017/12/Mumbo-Accommodation-3.jpg', alt: 'Mumbo Island chalet deck overlooking Lake Malawi', sourceUrl: 'https://mumboisland.com/accommodation/' },
+    { url: 'https://mumboisland.com/wp-content/uploads/sites/6/2017/12/Mumbo-Accommodation-5.jpg', alt: 'Mumbo Island chalet interior', sourceUrl: 'https://mumboisland.com/accommodation/' },
+    { url: 'https://mumboisland.com/wp-content/uploads/sites/6/2017/12/Mumbo-Deck.jpg', alt: 'Mumbo Island communal deck', sourceUrl: 'https://mumboisland.com/accommodation/' },
+  ],
+  'pumulani-lodge': [
+    { url: 'https://www.robinpopesafaris.net/wp-content/uploads/camporlodge-pumulani-lodge-65-1000x563.jpg', alt: 'Pumulani Lodge villa bedroom and private deck', sourceUrl: 'https://www.robinpopesafaris.net/camps-lodges/pumulani-lodge/' },
+    { url: 'https://www.robinpopesafaris.net/wp-content/uploads/Pumulani-Lodge-Activity-10-1000x563.jpg', alt: 'Pumulani Lodge activity and lake view', sourceUrl: 'https://www.robinpopesafaris.net/camps-lodges/pumulani-lodge/' },
+    { url: 'https://www.robinpopesafaris.net/wp-content/uploads/safari-safari-october-54-1000x563.jpg', alt: 'Pumulani Lodge grounds and lake setting', sourceUrl: 'https://www.robinpopesafaris.net/camps-lodges/pumulani-lodge/' },
+  ],
+  'kuthengo-camp': [
+    { url: 'https://www.robinpopesafaris.net/wp-content/uploads/RPS-Kuthengo-118e-1000x563.jpg', alt: 'Kuthengo safari tent at dusk beside the Shire River', sourceUrl: 'https://www.robinpopesafaris.net/camps-lodges/kuthengo-camp/' },
+    { url: 'https://www.robinpopesafaris.net/wp-content/uploads/RPS-Kuthengo-116e-1000x563.jpg', alt: 'Kuthengo Camp accommodation tent', sourceUrl: 'https://www.robinpopesafaris.net/camps-lodges/kuthengo-camp/' },
+    { url: 'https://www.robinpopesafaris.net/wp-content/uploads/18-2-1000x563.jpg', alt: 'Riverside safari accommodation at Kuthengo', sourceUrl: 'https://www.robinpopesafaris.net/camps-lodges/kuthengo-camp/' },
   ],
   'kaya-mawa-lodge': [
     { url: 'https://greensafaris.com/img/kaya-mawa/accommodation/accommodation-standard-rooms.webp', alt: 'Kaya Mawa standard room', sourceUrl: 'https://greensafaris.com/kaya-mawa/' },
